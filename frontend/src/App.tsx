@@ -3,7 +3,7 @@ import ComingSoon from './components/ComingSoon';
 import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
 import Home from './Pages/Home';
-import Friend from './Pages/Friend';
+import Friends from './Pages/Friends';
 import Login from './Pages/Login';
 import Profile from './Pages/Profile';
 import SetupProfile from './Pages/SetupProfile';
@@ -26,7 +26,7 @@ export default function App() {
       {/* The app: login required, menu on the side */}
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Home />} />
-        <Route path="friends" element={<Friend />} />
+        <Route path="friends" element={<Friends />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
         <Route path="profile" element={<Profile />} />
