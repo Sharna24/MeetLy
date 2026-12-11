@@ -1,45 +1,43 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { SendFriendRequestDto } from '../dtos/send-friend-request.dto';
+import { SearchUsersDto } from '../dtos/search-users.dto';
+import { SendRequestDto } from '../dtos/send-request.dto';
 import { FriendsService } from '../services/friends.service';
-import { AuthRequest } from '../common/auth-request';
 
+// CONTROLLER (C): every route needs a login, and always uses req.user.sub (the logged-in user).
 @UseGuards(JwtAuthGuard)
 @Controller('friends')
 export class FriendsController {
   constructor(private readonly friends: FriendsService) {}
 
   @Get()
-  list(@Req() req: AuthRequest) { return this.friends.list(req.user.sub); }
+  overview(@Req() req: any) {
+    return this.friends.overview(req.user.sub);
+  }
 
-  @Get('requests/incoming')
-  incoming(@Req() req: AuthRequest) { return this.friends.incoming(req.user.sub); }
-
-  @Get('requests/outgoing')
-  outgoing(@Req() req: AuthRequest) { return this.friends.outgoing(req.user.sub); }
+  @Get('search')
+  search(@Req() req: any, @Query() query: SearchUsersDto) {
+    return this.friends.search(req.user.sub, query.q);
+  }
 
   @Post('requests')
-  send(@Req() req: AuthRequest, @Body() dto: SendFriendRequestDto) {
-    return this.friends.sendRequest(req.user.sub, dto.receiverId);
+  send(@Req() req: any, @Body() dto: SendRequestDto) {
+    return this.friends.sendRequest(req.user.sub, dto.userId);
   }
 
-  @Patch('requests/:id/accept')
-  accept(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
-    return this.friends.respond(req.user.sub, id, true);
-  }
-
-  @Patch('requests/:id/decline')
-  decline(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
-    return this.friends.respond(req.user.sub, id, false);
+  @Post('requests/:id/accept')
+  @HttpCode(200)
+  accept(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.friends.accept(req.user.sub, id);
   }
 
   @Delete('requests/:id')
-  cancel(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
-    return this.friends.cancel(req.user.sub, id);
+  decline(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.friends.removeRequest(req.user.sub, id);
   }
 
   @Delete(':id')
-  unfriend(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
+  unfriend(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.friends.unfriend(req.user.sub, id);
   }
 }

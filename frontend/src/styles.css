@@ -123,3 +123,20 @@ button.danger { background: #fdecea; color: #c0392b; }
 .tag { background: #ffd6a5; border-radius: 999px; padding: 1px 8px; font-size: .72rem; font-weight: 700; margin-left: 6px; }
 .mode label { font-weight: 500; margin: 8px 0; }
 .mode input { width: auto; margin-right: 6px; }
+
+/* ---------- Friends ---------- */
+.search-row { display: flex; gap: 10px; margin-bottom: 8px; }
+.search-row input { flex: 1; margin: 0; }
+.search-row button { margin: 0; }
+.people { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--lilac); border-radius: 14px; }
+.person-text { flex: 1; min-width: 0; }
+.person-text strong { overflow-wrap: anywhere; }
+.person-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.person-actions button { margin: 0; padding: 7px 14px; }
+.avatar.initial { display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--lilac); font-weight: 800; }
+.tag.faculty { background: var(--mint); }
+@media (max-width: 560px) {
+  .person { flex-wrap: wrap; }
+  .person-actions { width: 100%; justify-content: flex-start; }
+}

@@ -9,7 +9,7 @@ g.Path2D ??= class {};
 
 // pdf.js is the PDF engine inside Firefox. The legacy build is distributed as an ESM file.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const pdfjs = require('pdfjs-dist/legacy/build/pdf.mjs');
+const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
 
 const MAX_PAGES = 3;
 
