@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import PersonCard from '../components/PersonCard';
 import { errorMessage } from '../services/api';
 import { acceptRequest, getFriends, removeRequest, searchPeople, sendRequest, unfriend } from '../services/friendsApi';
@@ -155,7 +156,10 @@ export default function Friends() {
                     <button className="secondary" onClick={() => setConfirming(null)}>Keep</button>
                   </>
                 ) : (
-                  <button className="secondary" onClick={() => setConfirming(f.friendshipId)}>Unfriend</button>
+                  <>
+                    <Link to={`/pokes?friend=${f.user.id}`}><button disabled={busy}>💌 Poke</button></Link>
+                    <button className="secondary" onClick={() => setConfirming(f.friendshipId)}>Unfriend</button>
+                  </>
                 )}
               </PersonCard>
             ))}

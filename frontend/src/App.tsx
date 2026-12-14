@@ -4,6 +4,7 @@ import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
 import Home from './Pages/Home';
 import Friends from './Pages/Friends';
+import Pokes from './Pages/Pokes';
 import Login from './Pages/Login';
 import Profile from './Pages/Profile';
 import SetupProfile from './Pages/SetupProfile';
@@ -27,6 +28,7 @@ export default function App() {
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Home />} />
         <Route path="friends" element={<Friends />} />
+        <Route path="pokes" element={<Pokes />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
         <Route path="profile" element={<Profile />} />

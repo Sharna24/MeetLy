@@ -16,7 +16,7 @@ export interface PersonView {
 
 export type Relation = 'none' | 'friends' | 'request_sent' | 'request_received';
 
-const toPerson = (u: User): PersonView => ({
+export const toPerson = (u: User): PersonView => ({
   id: u.id,
   name: u.name,
   email: u.email,

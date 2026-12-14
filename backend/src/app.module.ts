@@ -4,8 +4,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth.module';
 import { UsersModule } from './modules/users.module';
-import { RoutineModule } from './modules/routine.module';   // add with the other imports
+import { RoutineModule } from './modules/routine.module';
 import { FriendsModule } from './modules/friends.module'; 
+import { PokesModule } from './modules/pokes.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -35,7 +36,8 @@ import { FriendsModule } from './modules/friends.module';
     UsersModule,
     AuthModule,
     RoutineModule,
-    FriendsModule
+    FriendsModule,
+    PokesModule,
   ],
 })
 export class AppModule {}

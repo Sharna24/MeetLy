@@ -1,5 +1,7 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
 import { navItems } from '../routes/navItems';
 
 interface Props {
@@ -9,6 +11,18 @@ interface Props {
 
 export default function Sidebar({ open, onNavigate }: Props) {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const [pokeCount, setPokeCount] = useState(0); // pokes waiting for my answer
+
+  // Ask for the number now, whenever the page changes, after a poke changes, and every 30 seconds.
+  useEffect(() => {
+    let current = true;
+    const refresh = () => getPokeCount().then((n) => current && setPokeCount(n)).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    window.addEventListener(POKES_CHANGED, refresh); // the Pokes page says "something changed"
+    return () => { current = false; clearInterval(timer); window.removeEventListener(POKES_CHANGED, refresh); };
+  }, [location.pathname]);
 
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
@@ -25,6 +39,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
           >
             <span className="nav-icon">{item.icon}</span>
             {item.label}
+            {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
           </NavLink>
         ))}
       </nav>
