@@ -1,0 +1,79 @@
+import { FormEvent, useState } from 'react';
+import { errorMessage } from '../services/api';
+import { sendPoke } from '../services/pokesApi';
+import { FriendRow } from '../types/friends';
+import { PickedTime } from '../types/pokes';
+import TimePicker from './TimePicker';
+
+interface Props {
+  friends: FriendRow[];
+  today: string;
+  lastDay: string;
+  friendId?: string;      // a friend chosen in advance (from the Friends page)
+  onSent: () => void;
+  onCancel: () => void;
+}
+
+const IDEAS = ['🍽️ Lunch?', '☕ Coffee?', '📚 Study together?', '💬 Just chat?'];
+
+// Send a poke in 3 steps: pick a friend, pick a time you are both free, say why.
+export default function PokeForm({ friends, today, lastDay, friendId, onSent, onCancel }: Props) {
+  const [friend, setFriend] = useState(friendId ?? '');
+  const [time, setTime] = useState<PickedTime | null>(null);
+  const [motive, setMotive] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!friend || !time || !motive.trim()) return;
+    setBusy(true);
+    setError('');
+    try {
+      await sendPoke(friend, motive.trim(), time);
+      onSent();
+    } catch (err) {
+      setError(errorMessage(err, 'Could not send the poke'));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="panel" onSubmit={onSubmit}>
+      <h2>Send a poke 💌</h2>
+
+      <label>Who?</label>
+      <select value={friend} onChange={(e) => { setFriend(e.target.value); setTime(null); }}>
+        <option value="">Choose a friend</option>
+        {friends.map((f) => (
+          <option key={f.user.id} value={f.user.id}>{f.user.name || f.user.email}</option>
+        ))}
+      </select>
+
+      {friend && (
+        <TimePicker key={friend} friendId={friend} today={today} lastDay={lastDay} onChange={setTime} />
+      )}
+
+      {friend && time && (
+        <>
+          <label>What for?</label>
+          <div className="chips ideas">
+            {IDEAS.map((idea) => (
+              <button type="button" key={idea} className="secondary" onClick={() => setMotive(idea.slice(idea.indexOf(' ') + 1))}>
+                {idea}
+              </button>
+            ))}
+          </div>
+          <input value={motive} onChange={(e) => setMotive(e.target.value)} maxLength={140} placeholder="Or write your own, like: Lunch at the canteen?" />
+        </>
+      )}
+
+      {error && <p className="error">{error}</p>}
+
+      <div className="form-actions">
+        <button disabled={busy || !friend || !time || !motive.trim()}>{busy ? 'Sending…' : 'Send poke'}</button>
+        <button type="button" className="secondary" onClick={onCancel} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+}

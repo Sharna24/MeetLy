@@ -140,3 +140,22 @@ button.danger { background: #fdecea; color: #c0392b; }
   .person { flex-wrap: wrap; }
   .person-actions { width: 100%; justify-content: flex-start; }
 }
+
+/* ---------- Pokes ---------- */
+.nav-badge { margin-left: auto; background: #e57373; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .75rem; font-weight: 800; }
+.pokes { display: flex; flex-direction: column; gap: 10px; }
+.poke { display: flex; gap: 12px; padding: 12px; border: 2px solid var(--lilac); border-radius: 14px; }
+.poke.needs { border-color: var(--pink); background: #fff7fb; }
+.poke.plan { border-color: #6cc4a1; background: rgba(181, 234, 215, .25); }
+.poke.history { opacity: .75; }
+.poke-body { flex: 1; min-width: 0; }
+.poke-motive { font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+.poke-when { margin: 2px 0 4px; font-weight: 600; }
+.poke .form-actions { margin-top: 8px; }
+.suggest { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--lilac); }
+.timepicker { margin: 8px 0; }
+button.day-chip { margin: 0; background: #fff; font-weight: 600; }
+button.day-chip.on { background: var(--pink); border-color: var(--pink); }
+.timepicker .days { margin-bottom: 10px; }
+.timepicker .chips { margin-bottom: 10px; }
+.ideas button { margin: 0; padding: 6px 12px; font-weight: 600; }
