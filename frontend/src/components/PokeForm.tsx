@@ -23,6 +23,7 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
   const [motive, setMotive] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const selectedFriend = friends.find((f) => f.user.id === friend);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -46,9 +47,17 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
       <select value={friend} onChange={(e) => { setFriend(e.target.value); setTime(null); }}>
         <option value="">Choose a friend</option>
         {friends.map((f) => (
-          <option key={f.user.id} value={f.user.id}>{f.user.name || f.user.email}</option>
+          <option key={f.user.id} value={f.user.id} disabled={f.user.ghostMode}>
+            {f.user.name || f.user.email}{f.user.ghostMode ? ' — 👻 Ghost Mode (unavailable)' : ''}
+          </option>
         ))}
       </select>
+
+      {selectedFriend?.user.ghostMode && (
+        <p className="muted small">
+          👻 {selectedFriend.user.name || selectedFriend.user.email} is in Ghost Mode right now, so they can't receive pokes. Choose another friend.
+        </p>
+      )}
 
       {friend && (
         <TimePicker key={friend} friendId={friend} today={today} lastDay={lastDay} onChange={setTime} />

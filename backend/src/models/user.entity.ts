@@ -41,7 +41,7 @@ export class User {
   profileComplete: boolean;
 
 
-  // @Column({ type: 'varchar', default: 'active' })
+  @Column({ type: 'varchar', default: 'active' })
   status: string; // 'active' | 'blocked'
 
   @Column({ default: 0 })
@@ -71,7 +71,11 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   lastLoginAt: Date | null;
 
-  
+  // User-controlled privacy setting: hides free slots and blocks incoming pokes.
+  // Unlike a block/suspension, the account stays active and admins can still see it.
+  @Column({ default: false })
+  ghostMode: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 }

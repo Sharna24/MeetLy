@@ -18,6 +18,9 @@ import AdminDashboardPage from './Pages/adminpages/AdminDashboardPage';
 import AllUsersPage from './Pages/adminpages/AllUsersPage';
 import ReportsPage from './Pages/adminpages/ReportsPage';
 import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
+import AdminNoticesPage from './Pages/adminpages/AdminNoticesPage';
+import Notices from './Pages/Notices';
+import Privacy from './Pages/Privacy';
 import { AdminRoute } from './routes/AdminRoute';
 
 
@@ -48,6 +51,7 @@ export default function App() {
         <Route path="users" element={<AllUsersPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
+        <Route path="notices" element={<AdminNoticesPage />} />
       </Route>
       {/* The app: login required, menu on the side */}
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
@@ -56,6 +60,9 @@ export default function App() {
         <Route path="pokes" element={<Pokes />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
+        <Route path="notices" element={<Notices />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="privacy/ghost-mode" element={<Privacy />} />
         <Route path="profile" element={<Profile />} />
 
         {/* Pages not built yet get a "coming soon" page. Replace the element when you build one. */}

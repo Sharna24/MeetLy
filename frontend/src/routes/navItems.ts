@@ -1,5 +1,13 @@
 // One list that drives BOTH the sidebar menu and the page routes.
 // To add a new page to the app, add one entry here.
+
+// A smaller option shown under a sidebar item (e.g. Ghost Mode under User Privacy).
+export interface NavChild {
+  path: string;
+  label: string;
+  icon: string;
+}
+
 export interface NavItem {
   path: string;          // the address, e.g. "/routine"
   label: string;         // the text in the menu
@@ -7,6 +15,7 @@ export interface NavItem {
   description: string;   // what this page will do (shown on the placeholder page)
   features?: string;     // which feature numbers from the project plan live here
   placeholder?: boolean;
+  children?: NavChild[]; // indented options inside this section
 }
 
 export const navItems: NavItem[] = [
@@ -18,5 +27,15 @@ export const navItems: NavItem[] = [
   { path: '/chat', label: 'Chat', icon: '💬', description: 'Chat with your friends in real time.', features: '9', placeholder: true },
   { path: '/feed', label: 'Feed', icon: '📸', description: 'Share posts and instants with your friends.', features: '10', placeholder: true },
   { path: '/notifications', label: 'Notifications', icon: '🔔', description: 'Friend requests, poke replies, messages and alerts.', features: '12', placeholder: true },
+  { path: '/notices', label: 'Noticeboard', icon: '📢', description: 'Read notices from admins.' },
+  {
+    path: '/privacy',
+    label: 'User Privacy',
+    icon: '🔒',
+    description: 'Control your privacy and visibility on Meetly.',
+    children: [
+      { path: '/privacy/ghost-mode', label: 'Ghost Mode', icon: '👻' },
+    ],
+  },
   { path: '/profile', label: 'Profile', icon: '🙂', description: 'Your profile and settings.', features: '11' },
 ];

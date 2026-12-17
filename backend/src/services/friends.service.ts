@@ -12,6 +12,8 @@ export interface PersonView {
   department: string | null;
   avatarUrl: string | null;
   role: string;
+  // True while this person has Ghost Mode on (they appear offline).
+  ghostMode: boolean;
 }
 
 export type Relation = 'none' | 'friends' | 'request_sent' | 'request_received';
@@ -23,6 +25,7 @@ export const toPerson = (u: User): PersonView => ({
   department: u.department,
   avatarUrl: u.avatarUrl,
   role: u.role,
+  ghostMode: u.ghostMode === true,
 });
 
 @Injectable()

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { UpdatePrivacyDto } from '../dtos/update-privacy.dto';
 import { UpdateProfileDto } from '../dtos/update-profile.dto';
 import { User } from '../models/user.entity';
 
@@ -28,6 +29,17 @@ export class UsersService {
       profileComplete: true,
     });
     return this.findById(id);
+  }
+
+  async updatePrivacy(id: string, dto: UpdatePrivacyDto) {
+    await this.users.update(id, { ghostMode: dto.ghostMode });
+    return this.findById(id);
+  }
+
+  // Used by features (pokes, availability) to hide a user who is in Ghost Mode.
+  async isGhostMode(id: string): Promise<boolean> {
+    const user = await this.users.findOne({ where: { id }, select: ['id', 'ghostMode'] });
+    return user?.ghostMode === true;
   }
 
   async deleteProfile(id: string) {

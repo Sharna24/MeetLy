@@ -8,6 +8,8 @@ import { RoutineModule } from './modules/routine.module';
 import { FriendsModule } from './modules/friends.module'; 
 import { PokesModule } from './modules/pokes.module';
 import { AdminModule } from './modules/admin.module';
+import { ReportsModule } from './modules/reports.module';
+import { NoticesModule } from './modules/notices.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -40,6 +42,8 @@ import { AdminModule } from './modules/admin.module';
     FriendsModule,
     PokesModule,
     AdminModule,
+    ReportsModule,
+    NoticesModule,
   ],
 })
 export class AppModule {}

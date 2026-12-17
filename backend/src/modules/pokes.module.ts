@@ -5,10 +5,12 @@ import { Poke } from '../models/poke.entity';
 import { PokesService } from '../services/pokes.service';
 import { FriendsModule } from './friends.module';
 import { RoutineModule } from './routine.module';
+import { UsersModule } from './users.module';
 
 @Module({
-  // FriendsModule gives us "are they friends?", RoutineModule gives us "when are they free?"
-  imports: [TypeOrmModule.forFeature([Poke]), FriendsModule, RoutineModule],
+  // FriendsModule gives us "are they friends?", RoutineModule gives us "when are they free?",
+  // UsersModule tells us whether a friend has Ghost Mode on.
+  imports: [TypeOrmModule.forFeature([Poke]), FriendsModule, RoutineModule, UsersModule],
   controllers: [PokesController],
   providers: [PokesService],
   exports: [PokesService],

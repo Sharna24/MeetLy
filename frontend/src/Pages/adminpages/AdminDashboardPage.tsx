@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../services/api';
+import { api, errorMessage } from '../../services/api';
 
 interface DashboardStats {
   totalUsers: number;
@@ -12,30 +12,80 @@ interface DashboardStats {
   mvp?: { id: string; name: string | null; email: string; score: number } | null;
 }
 
+interface FacultyRow {
+  id: string;
+  name: string | null;
+  email: string;
+  department: string | null;
+}
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [unverifiedFaculty, setUnverifiedFaculty] = useState<FacultyRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    api
-      .get('/admin/dashboard')
-      .then(({ data }) => setStats(data.stats || null))
-      .finally(() => setLoading(false));
+  const load = useCallback(async () => {
+    try {
+      const { data } = await api.get('/admin/dashboard');
+      setStats(data.stats || null);
+      setUnverifiedFaculty(data.unverifiedFaculty || []);
+      setError('');
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load summary.'));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleVerify = async (id: string) => {
+    setVerifyingId(id);
+    setError('');
+    try {
+      await api.patch(`/admin/users/${id}/verify`);
+      await load();
+    } catch (e) {
+      setError(errorMessage(e, 'Could not verify faculty account.'));
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
   if (loading) return <p style={{ color: '#9d174d' }}>Loading summary...</p>;
-  if (!stats) return <p style={{ color: '#be185d' }}>Could not load summary.</p>;
+  if (!stats) {
+    return <p style={{ color: '#be185d' }}>{error || 'Could not load summary.'}</p>;
+  }
 
   const cards = [
-    { label: 'Total Users', value: stats.totalUsers, sub: 'Registered students & admins' },
+    { label: 'Total Users', value: stats.totalUsers, sub: 'Registered accounts' },
     { label: 'Open Reports', value: stats.openReports, sub: `${stats.totalReports} total reports` },
     { label: 'Resolution Rate', value: `${stats.resolutionRate}%`, sub: 'Resolved vs total' },
-    { label: 'High Risk Accounts', value: stats.highRiskCount, sub: '2+ active warnings' },
+    { label: 'High Risk Accounts', value: stats.highRiskCount, sub: '2+ warnings, not blocked' },
     { label: 'Blocked Users', value: stats.blockedCount, sub: 'Currently suspended' },
   ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {error && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 10,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#b91c1c',
+            fontSize: 13,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       <div
         style={{
           display: 'grid',
@@ -99,6 +149,68 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1px solid #fbcfe8',
+          borderRadius: 16,
+          padding: 20,
+        }}
+      >
+        <h3 style={{ margin: '0 0 12px', color: '#9d174d' }}>
+          Unverified Faculty ({unverifiedFaculty.length})
+        </h3>
+        {unverifiedFaculty.length === 0 ? (
+          <p style={{ margin: 0, color: '#be185d', fontSize: 14 }}>
+            All faculty accounts are verified.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {unverifiedFaculty.map((f) => (
+              <div
+                key={f.id}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  background: '#fff5f7',
+                  border: '1px solid #fce7f3',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, color: '#831843' }}>{f.name || 'Unnamed'}</div>
+                  <div style={{ fontSize: 12, color: '#be185d' }}>
+                    {f.email}
+                    {f.department ? ` · ${f.department}` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={verifyingId === f.id}
+                  onClick={() => handleVerify(f.id)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: '#16a34a',
+                    color: '#ffffff',
+                    fontWeight: 600,
+                    fontSize: 12,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {verifyingId === f.id ? 'Verifying...' : 'Verify faculty'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link

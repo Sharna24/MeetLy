@@ -5,7 +5,7 @@ import { User } from '../types/user';
 interface AuthValue {
   user: User | null;
   loading: boolean;
-  loginWithGoogle: (credential: string) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<User>;
   logout: () => Promise<void>;
   setUser: (u: User | null) => void;
 }
@@ -33,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithGoogle = useCallback(async (credential: string) => {
     const r = await api.post<User>('/auth/google', { credential });
     setUser(r.data);
+    return r.data;
   }, []);
 
   const logout = useCallback(async () => {

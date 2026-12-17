@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import PersonCard from '../components/PersonCard';
 import { errorMessage } from '../services/api';
 import { acceptRequest, getFriends, removeRequest, searchPeople, sendRequest, unfriend } from '../services/friendsApi';
+import { createReport } from '../services/reportsApi';
 import { FriendsOverview, SearchResult } from '../types/friends';
 
 export default function Friends() {
@@ -61,6 +62,22 @@ export default function Friends() {
     }
   }
 
+  async function reportUser(userId: string, name: string) {
+    const category = window.prompt(`Report ${name} — category (e.g. Harassment, Spam, Fake profile):`);
+    if (category === null) return;
+    if (!category.trim()) return setError('A report category is required');
+    const note = window.prompt('Describe what happened:');
+    if (note === null) return;
+    if (!note.trim()) return setError('Please describe what happened');
+    try {
+      await createReport({ reportedUserId: userId, category: category.trim(), note: note.trim() });
+      setError('');
+      window.alert('Report submitted. An admin will review it.');
+    } catch (e) {
+      setError(errorMessage(e, 'Could not submit report'));
+    }
+  }
+
   if (!data) return error ? <p className="error">{error}</p> : <p className="center muted">Loading your friends…</p>;
 
   return (
@@ -102,6 +119,13 @@ export default function Friends() {
                     <button className="secondary" disabled={busy} onClick={() => act(() => removeRequest(p.linkId!))}>Decline</button>
                   </>
                 )}
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => reportUser(p.id, p.name || p.email)}
+                >
+                  Report
+                </button>
               </PersonCard>
             ))}
           </div>
@@ -157,8 +181,25 @@ export default function Friends() {
                   </>
                 ) : (
                   <>
-                    <Link to={`/pokes?friend=${f.user.id}`}><button disabled={busy}>💌 Poke</button></Link>
+                    {f.user.ghostMode ? (
+                      <button
+                        className="secondary"
+                        disabled
+                        title="This friend is in Ghost Mode, so they can't receive pokes right now"
+                      >
+                        💌 Poke
+                      </button>
+                    ) : (
+                      <Link to={`/pokes?friend=${f.user.id}`}><button disabled={busy}>💌 Poke</button></Link>
+                    )}
                     <button className="secondary" onClick={() => setConfirming(f.friendshipId)}>Unfriend</button>
+                    <button
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => reportUser(f.user.id, f.user.name || f.user.email)}
+                    >
+                      Report
+                    </button>
                   </>
                 )}
               </PersonCard>

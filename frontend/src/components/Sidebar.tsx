@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
@@ -30,17 +30,43 @@ export default function Sidebar({ open, onNavigate }: Props) {
 
       <nav className="nav">
         {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.path === '/'}   // "/" should only be active on the home page itself
-            onClick={onNavigate}
-            className={({ isActive }) => (isActive ? 'active' : '')}
-          >
-            <span className="nav-icon">{item.icon}</span>
-            {item.label}
-            {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
-          </NavLink>
+          <Fragment key={item.path}>
+            <NavLink
+              to={item.path}
+              // "/" should only be active on the home page itself; a section with
+              // children (User Privacy) highlights its child option when inside it.
+              end={item.path === '/' || !!item.children}
+              onClick={onNavigate}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              {item.label}
+              {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
+              {item.path === '/privacy' && user?.ghostMode && (
+                <span className="nav-ghost" title="Ghost Mode is on" aria-label="Ghost Mode is on">👻</span>
+              )}
+            </NavLink>
+
+            {item.children && (
+              <div className="nav-children">
+                {item.children.map((child) => (
+                  <NavLink
+                    key={child.path}
+                    to={child.path}
+                    end
+                    onClick={onNavigate}
+                    className={({ isActive }) => (isActive ? 'active' : '')}
+                  >
+                    <span className="nav-icon">{child.icon}</span>
+                    {child.label}
+                    {child.path === '/privacy/ghost-mode' && user?.ghostMode && (
+                      <span className="nav-on">ON</span>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </Fragment>
         ))}
       </nav>
 
@@ -48,7 +74,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
         {user?.avatarUrl && <img className="avatar small-avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
         <div className="user-text">
           <strong>{user?.name}</strong>
-          <div className="muted small">{user?.role}</div>
+          <div className="muted small">{user?.role}{user?.ghostMode ? ' · 👻 Ghost Mode' : ''}</div>
         </div>
       </div>
       <button className="secondary" onClick={logout}>Log out</button>

@@ -51,7 +51,11 @@ export class AuthService {
         avatarUrl: profile.picture ?? null,
         role,
         isVerified: role === 'student',
+        status: 'active',
       });
+    }
+    if (user.status === 'blocked') {
+      throw new ForbiddenException('Your account has been blocked by an admin');
     }
 
     const token = await this.jwt.signAsync({ sub: user.id, role: user.role });

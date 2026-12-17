@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage } from '../services/api';
 import { User } from '../types/user';
@@ -89,6 +89,10 @@ export default function Profile() {
             <li><span>Department</span> {user.department}</li>
             <li><span>{user.role === 'faculty' ? 'Initial' : 'Student ID'}</span> {user.studentId || '-'}</li>
             <li><span>Bio</span> {user.bio || '-'}</li>
+            <li>
+              <span>Ghost Mode</span> {user.ghostMode ? '👻 On' : 'Off'} ·{' '}
+              <Link to="/privacy/ghost-mode">Manage privacy</Link>
+            </li>
           </ul>
           {error && <p className="error">{error}</p>}
           <div className="form-actions">

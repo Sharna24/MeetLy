@@ -20,6 +20,7 @@ export default function PersonCard({ person, note, children }: Props) {
       <div className="person-text">
         <strong>{label}</strong>
         {person.role === 'faculty' && <span className="tag faculty">Faculty</span>}
+        {person.ghostMode && <span className="tag ghost">👻 Ghost Mode</span>}
         <div className="muted small">{person.email}</div>
         {(person.department || note) && (
           <div className="muted small">{[person.department, note].filter(Boolean).join(' · ')}</div>
