@@ -1,3 +1,4 @@
+import { AvailabilityModule } from './modules/availability.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -41,6 +42,7 @@ import { NoticesModule } from './modules/notices.module';
     RoutineModule,
     FriendsModule,
     PokesModule,
+    AvailabilityModule,
     AdminModule,
     ReportsModule,
     NoticesModule,
