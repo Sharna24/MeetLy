@@ -40,6 +40,38 @@ export class User {
   @Column({ default: false })
   profileComplete: boolean;
 
+
+  // @Column({ type: 'varchar', default: 'active' })
+  status: string; // 'active' | 'blocked'
+
+  @Column({ default: 0 })
+  warningCount: number;
+
+  @Column({ default: 0 })
+  blockCount: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  badgeTitle: string | null;
+
+  @Column({ type: 'simple-json', nullable: true })
+  warnings: { message: string; category: string; date: string }[] | null;
+
+  @Column({ default: 0 })
+  postCount: number;
+
+  @Column({ default: 0 })
+  commentCount: number;
+
+  @Column({ default: 0 })
+  pokeCount: number;
+
+  @Column({ default: 0 })
+  loginCount: number;
+
+  @Column({ type: 'timestamp', nullable: true })
+  lastLoginAt: Date | null;
+
+  
   @CreateDateColumn()
   createdAt: Date;
 }
