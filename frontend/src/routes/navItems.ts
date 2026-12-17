@@ -27,7 +27,7 @@ export const navItems: NavItem[] = [
   { path: '/pokes', label: 'Pokes', icon: '💌', description: 'Send hangout pokes, and accept, reject or suggest another time.', features: '7, 8' },
   { path: '/chat', label: 'Chat', icon: '💬', description: 'Chat with your friends in real time.', features: '9', placeholder: true },
   { path: '/feed', label: 'Feed', icon: '📸', description: 'Share posts and instants with your friends.', features: '10', placeholder: true },
-  { path: '/notifications', label: 'Notifications', icon: '🔔', description: 'Friend requests, poke replies, messages and alerts.', features: '12', placeholder: true },
+  { path: '/notifications', label: 'Notifications', icon: '🔔', description: 'Friend requests, poke replies, messages and alerts.', features: '12' },
   { path: '/notices', label: 'Noticeboard', icon: '📢', description: 'Read notices from admins.' },
   {
     path: '/privacy',

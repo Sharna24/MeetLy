@@ -1,3 +1,4 @@
+import { NotificationsModule } from './modules/notifications.module';
 import { AvailabilityModule } from './modules/availability.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -43,6 +44,7 @@ import { NoticesModule } from './modules/notices.module';
     FriendsModule,
     PokesModule,
     AvailabilityModule,
+    NotificationsModule,
     AdminModule,
     ReportsModule,
     NoticesModule,
