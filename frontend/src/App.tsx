@@ -12,6 +12,16 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import { navItems } from './routes/navItems';
 import Routine from './Pages/Routine';
 
+import AdminLoginPage from './Pages/adminpages/AdminLoginPage';
+import AdminLayout from './layouts/AdminLayout';
+import AdminDashboardPage from './Pages/adminpages/AdminDashboardPage';
+import AllUsersPage from './Pages/adminpages/AllUsersPage';
+import ReportsPage from './Pages/adminpages/ReportsPage';
+import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
+import { AdminRoute } from './routes/AdminRoute';
+
+
+
 export default function App() {
   return (
     <Routes>
@@ -23,7 +33,22 @@ export default function App() {
           element={<ProtectedRoute allowIncomplete><SetupProfile /></ProtectedRoute>}
         />
       </Route>
-
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+    {/* Admin area: admin role required, pink collapsible admin sidebar */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminLayout />
+          </AdminRoute>
+        }
+      >
+        <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route path="users" element={<AllUsersPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="profile" element={<AdminProfilePage />} />
+      </Route>
       {/* The app: login required, menu on the side */}
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Home />} />
