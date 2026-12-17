@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
+import { getUnreadCount, NOTIFICATIONS_CHANGED } from '../services/notificationsApi';
 import { navItems } from '../routes/navItems';
 
 interface Props {
@@ -13,6 +14,17 @@ export default function Sidebar({ open, onNavigate }: Props) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [pokeCount, setPokeCount] = useState(0); // pokes waiting for my answer
+  const [unreadCount, setUnreadCount] = useState(0); // notifications I have not read
+
+  // Same idea for the notification number: now, on every page change, after a change, every 30 seconds.
+  useEffect(() => {
+    let current = true;
+    const refresh = () => getUnreadCount().then((n) => current && setUnreadCount(n)).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+    return () => { current = false; clearInterval(timer); window.removeEventListener(NOTIFICATIONS_CHANGED, refresh); };
+  }, [location.pathname]);
 
   // Ask for the number now, whenever the page changes, after a poke changes, and every 30 seconds.
   useEffect(() => {
@@ -42,6 +54,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
               <span className="nav-icon">{item.icon}</span>
               {item.label}
               {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
+              {item.path === '/notifications' && unreadCount > 0 && <span className="nav-badge">{unreadCount}</span>}
               {item.path === '/privacy' && user?.ghostMode && (
                 <span className="nav-ghost" title="Ghost Mode is on" aria-label="Ghost Mode is on">👻</span>
               )}

@@ -6,6 +6,7 @@ import Home from './Pages/Home';
 import Friends from './Pages/Friends';
 import Pokes from './Pages/Pokes';
 import Together from './Pages/Together';
+import Notifications from './Pages/Notifications';
 import Login from './Pages/Login';
 import Profile from './Pages/Profile';
 import SetupProfile from './Pages/SetupProfile';
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="friends" element={<Friends />} />
         <Route path="pokes" element={<Pokes />} />
         <Route path="together" element={<Together />} />
+        <Route path="notifications" element={<Notifications />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
         <Route path="notices" element={<Notices />} />
