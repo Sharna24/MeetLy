@@ -189,3 +189,10 @@ button.day-chip.on { background: var(--pink); border-color: var(--pink); }
 .ghost-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: .9rem; }
 .ghost-links a { color: #7c3aed; font-weight: 700; text-decoration: none; }
 .ghost-links a:hover { text-decoration: underline; }
+/* ---- Home (who is free) and Find a time together ---- */
+.home-notes { margin-top: 16px; line-height: 1.7; }
+.pick { display: inline-flex; align-items: center; gap: 8px; margin: 0 8px 8px 0; padding: 8px 14px; border: 2px solid var(--lilac); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.pick input { width: auto; margin: 0; }
+.pick.on { background: var(--pink); border-color: var(--pink); }
+.pick.off { opacity: .6; cursor: not-allowed; }
+.pick:has(input:disabled:not(:checked)) { opacity: .6; cursor: not-allowed; }
