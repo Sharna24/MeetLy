@@ -9,13 +9,14 @@ export default function AdminLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/admin/login');
   };
 
   const adminNav = [
     { path: '/admin/profile', icon: '👤', label: 'Admin Profile' },
     { path: '/admin/users', icon: '👥', label: 'All Users' },
     { path: '/admin/reports', icon: '🚩', label: 'All Reports' },
+    { path: '/admin/notices', icon: '📢', label: 'Noticeboard' },
   ];
 
   return (

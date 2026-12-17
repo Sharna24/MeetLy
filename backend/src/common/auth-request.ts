@@ -1,3 +1,3 @@
 export interface AuthRequest {
-  user: { sub: string };
+  user: { sub: string; role?: string };
 }

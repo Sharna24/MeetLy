@@ -11,6 +11,7 @@ import { CreatePokeDto } from '../dtos/create-poke.dto';
 import { Poke } from '../models/poke.entity';
 import { FreeTimeService } from './free-time.service';
 import { FriendsService, toPerson } from './friends.service';
+import { UsersService } from './users.service';
 
 @Injectable()
 export class PokesService {
@@ -18,6 +19,7 @@ export class PokesService {
     @InjectRepository(Poke) private readonly pokes: Repository<Poke>,
     private readonly friends: FriendsService,
     private readonly freeTime: FreeTimeService,
+    private readonly users: UsersService,
   ) {}
 
   // ---------- reading ----------
@@ -60,6 +62,10 @@ export class PokesService {
   async sharedFree(me: string, friendId: string, date: string) {
     await this.requireFriends(me, friendId);
     this.assertDate(date);
+    // Ghost Mode: the friend's free slots are hidden from everyone else.
+    if (await this.users.isGhostMode(friendId)) {
+      throw new ForbiddenException('This friend is in Ghost Mode, so their free time is hidden right now');
+    }
     return { date, day: dayOfDate(date), slots: await this.availableSlots(me, friendId, date) };
   }
 
@@ -67,6 +73,10 @@ export class PokesService {
 
   async create(me: string, dto: CreatePokeDto) {
     await this.requireFriends(me, dto.friendId);
+    // Ghost Mode: a hidden friend cannot receive new pokes.
+    if (await this.users.isGhostMode(dto.friendId)) {
+      throw new ForbiddenException('This friend is in Ghost Mode and cannot receive pokes right now');
+    }
     await this.assertSlot(me, dto.friendId, dto.date, dto.startMin, dto.endMin);
 
     const now = nowInZone(POKE_TIMEZONE);
@@ -112,6 +122,11 @@ export class PokesService {
   // "How about this time instead?" The turn then passes to the other person.
   async counter(me: string, id: string, dto: CounterPokeDto) {
     const poke = await this.turn(me, id);
+    const otherId = poke.senderId === me ? poke.receiverId : poke.senderId;
+    // A counter is a new incoming poke for the other person, so Ghost Mode blocks it.
+    if (await this.users.isGhostMode(otherId)) {
+      throw new ForbiddenException('This friend is in Ghost Mode and cannot receive new pokes right now');
+    }
     if (poke.round >= MAX_COUNTERS) {
       throw new ConflictException(`The time was already changed ${MAX_COUNTERS} times. Accept it, reject it, or send a new poke`);
     }

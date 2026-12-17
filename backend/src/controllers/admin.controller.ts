@@ -1,7 +1,12 @@
-import { Controller, Get, Patch, Param, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../common/guards/admin.guard';
 import { AdminService } from '../services/admin.service';
+import { AdminUpdateProfileDto } from '../dtos/admin-update-profile.dto';
+import { WarnUserDto } from '../dtos/warn-user.dto';
+import { AssignBadgeDto } from '../dtos/assign-badge.dto';
+import { ResolveReportDto } from '../dtos/resolve-report.dto';
+import type { AuthRequest } from '../common/auth-request';
 
 @Controller('admin')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -13,18 +18,24 @@ export class AdminController {
     return this.adminService.getDashboardData();
   }
 
+  @Get('profile')
+  getProfile(@Req() req: AuthRequest) {
+    return this.adminService.getProfile(req.user.sub);
+  }
+
+  @Patch('profile')
+  updateProfile(@Req() req: AuthRequest, @Body() dto: AdminUpdateProfileDto) {
+    return this.adminService.updateProfile(req.user.sub, dto);
+  }
+
   @Patch('users/:id/verify')
   verifyFaculty(@Param('id') id: string) {
     return this.adminService.verifyFaculty(id);
   }
 
   @Patch('users/:id/warn')
-  warnUser(
-    @Param('id') id: string,
-    @Body('message') message: string,
-    @Body('category') category?: string,
-  ) {
-    return this.adminService.warnUser(id, message, category);
+  warnUser(@Param('id') id: string, @Body() dto: WarnUserDto) {
+    return this.adminService.warnUser(id, dto.message, dto.category);
   }
 
   @Patch('users/:id/block')
@@ -38,19 +49,12 @@ export class AdminController {
   }
 
   @Patch('users/:id/badge')
-  assignBadgeTitle(
-    @Param('id') id: string,
-    @Body('badgeTitle') badgeTitle: string | null,
-  ) {
-    return this.adminService.assignBadgeTitle(id, badgeTitle);
+  assignBadgeTitle(@Param('id') id: string, @Body() dto: AssignBadgeDto) {
+    return this.adminService.assignBadgeTitle(id, dto.badgeTitle ?? null);
   }
 
   @Patch('reports/:id')
-  resolveReport(
-    @Param('id') id: string,
-    @Body('status') status: 'dismissed' | 'warned' | 'blocked',
-    @Body('adminNote') adminNote?: string,
-  ) {
-    return this.adminService.resolveReport(id, status, adminNote);
+  resolveReport(@Param('id') id: string, @Body() dto: ResolveReportDto) {
+    return this.adminService.resolveReport(id, dto.status, dto.adminNote);
   }
 }

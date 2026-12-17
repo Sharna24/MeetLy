@@ -94,7 +94,7 @@ describe('Friends API', () => {
 
     it('shows only safe fields', async () => {
       const res = await a.get('/friends/search?q=bravo').expect(200);
-      expect(Object.keys(res.body.people[0]).sort()).toEqual(['avatarUrl', 'department', 'email', 'id', 'linkId', 'name', 'relation', 'role']);
+      expect(Object.keys(res.body.people[0]).sort()).toEqual(['avatarUrl', 'department', 'email', 'ghostMode', 'id', 'linkId', 'name', 'relation', 'role']);
     });
 
     it('treats % and _ as plain letters, not as wildcards', async () => {

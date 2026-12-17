@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, Patch, Query, Req, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { UpdatePrivacyDto } from '../dtos/update-privacy.dto';
 import { UpdateProfileDto } from '../dtos/update-profile.dto';
 import { UsersService } from '../services/users.service';
 import type { AuthRequest } from '../common/auth-request';
@@ -13,6 +14,23 @@ export class UsersController {
   @Patch('me')
   async updateMe(@Req() req: any, @Body() dto: UpdateProfileDto) {
     const user = await this.users.updateProfile(req.user.sub, dto);
+    if (!user) throw new UnauthorizedException('User no longer exists');
+    return user;
+  }
+
+  // Privacy & visibility settings (Ghost Mode toggle).
+  @UseGuards(JwtAuthGuard)
+  @Get('me/privacy')
+  async getPrivacy(@Req() req: AuthRequest) {
+    const user = await this.users.findById(req.user.sub);
+    if (!user) throw new UnauthorizedException('User no longer exists');
+    return { ghostMode: user.ghostMode === true };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me/privacy')
+  async updatePrivacy(@Req() req: AuthRequest, @Body() dto: UpdatePrivacyDto) {
+    const user = await this.users.updatePrivacy(req.user.sub, dto);
     if (!user) throw new UnauthorizedException('User no longer exists');
     return user;
   }

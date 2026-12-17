@@ -85,7 +85,11 @@ export default function AdminLoginPage() {
               onSuccess={async (res) => {
                 setError('');
                 try {
-                  await loginWithGoogle(res.credential!);
+                  const loggedIn = await loginWithGoogle(res.credential!);
+                  if (loggedIn.role !== 'admin') {
+                    setError('This Google account is not an admin account.');
+                    return;
+                  }
                   navigate('/admin/dashboard', { replace: true });
                 } catch (e) {
                   setError(errorMessage(e, 'Admin sign-in failed'));

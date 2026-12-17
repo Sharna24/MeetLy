@@ -1,26 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../services/api';
+import { api, errorMessage } from '../../services/api';
+import { User } from '../../types/user';
 
 export default function AdminProfilePage() {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name || '');
-  const [department, setDepartment] = useState(user?.department || 'Administration');
+  const [department, setDepartment] = useState(user?.department || '');
   const [bio, setBio] = useState(user?.bio || '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  // Keep the form in sync if the logged-in user changes (e.g. after saving).
+  useEffect(() => {
+    if (!editing && user) {
+      setName(user.name || '');
+      setDepartment(user.department || '');
+      setBio(user.bio || '');
+    }
+  }, [user, editing]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setMessage('');
+    setError('');
     try {
-      await api.patch('/admin/profile', { name, department, bio });
-      setMessage('Profile updated! Refresh to see changes everywhere.');
+      const { data } = await api.patch<User>('/admin/profile', { name, department, bio });
+      setUser(data);
+      setName(data.name || '');
+      setDepartment(data.department || '');
+      setBio(data.bio || '');
+      setMessage('Profile updated!');
       setEditing(false);
-    } catch {
-      setMessage('Could not update profile. Please try again.');
+    } catch (err) {
+      setError(errorMessage(err, 'Could not update profile. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -66,7 +82,7 @@ export default function AdminProfilePage() {
             {(name || user?.name || 'A')[0].toUpperCase()}
           </div>
           <div>
-            <h3 style={{ margin: 0, color: '#9d174d' }}>{name || user?.name || 'Admin'}</h3>
+            <h3 style={{ margin: 0, color: '#9d174d' }}>{user?.name || name || 'Admin'}</h3>
             <div style={{ color: '#be185d', fontSize: 14 }}>{user?.email}</div>
             <span
               style={{
@@ -121,19 +137,38 @@ export default function AdminProfilePage() {
         </div>
       )}
 
+      {error && (
+        <div
+          style={{
+            marginBottom: 16,
+            padding: '10px 12px',
+            borderRadius: 10,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#b91c1c',
+            fontSize: 13,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       {!editing ? (
         <div style={{ display: 'grid', gap: 12, fontSize: 14, color: '#831843' }}>
+          <div>
+            <strong>Name:</strong> {user?.name || '—'}
+          </div>
           <div>
             <strong>Role:</strong> {user?.role}
           </div>
           <div>
-            <strong>Department:</strong> {department || 'Administration'}
+            <strong>Department:</strong> {user?.department || '—'}
           </div>
           <div>
-            <strong>Bio:</strong> {bio || 'No bio added yet.'}
+            <strong>Bio:</strong> {user?.bio || 'No bio added yet.'}
           </div>
           <div>
-            <strong>Account Status:</strong> Active
+            <strong>Account Status:</strong> {user?.status === 'blocked' ? 'Blocked' : 'Active'}
           </div>
         </div>
       ) : (
@@ -144,6 +179,7 @@ export default function AdminProfilePage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              maxLength={100}
               style={{
                 padding: '8px 12px',
                 borderRadius: 10,
@@ -160,6 +196,7 @@ export default function AdminProfilePage() {
               type="text"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
+              maxLength={100}
               style={{
                 padding: '8px 12px',
                 borderRadius: 10,
@@ -207,7 +244,13 @@ export default function AdminProfilePage() {
             </button>
             <button
               type="button"
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setEditing(false);
+                setError('');
+                setName(user?.name || '');
+                setDepartment(user?.department || '');
+                setBio(user?.bio || '');
+              }}
               style={{
                 padding: '8px 16px',
                 borderRadius: 10,

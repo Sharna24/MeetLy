@@ -1,20 +1,34 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { DataSource } from 'typeorm';
+import { User } from '../../models/user.entity';
 
-// Runs before a protected route: reads the login cookie and checks it is valid.
+// Runs before a protected route: reads the login cookie, checks it is valid,
+// and reloads the user so blocks and role changes take effect immediately.
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService) {}
+  constructor(private readonly jwt: JwtService, private readonly dataSource: DataSource) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
     const token = req.cookies?.token;
     if (!token) throw new UnauthorizedException('Not logged in');
+    let payload: { sub: string; role?: string };
     try {
-      req.user = await this.jwt.verifyAsync(token); // { sub, role }
+      payload = await this.jwt.verifyAsync(token);
     } catch {
       throw new UnauthorizedException('Login expired');
     }
+
+    const user = await this.dataSource
+      .getRepository(User)
+      .findOne({ where: { id: payload.sub }, select: ['id', 'role', 'status'] });
+    if (!user) throw new UnauthorizedException('User no longer exists');
+    if (user.status === 'blocked') {
+      throw new ForbiddenException('Your account has been blocked');
+    }
+
+    req.user = { sub: user.id, role: user.role };
     return true;
   }
 }

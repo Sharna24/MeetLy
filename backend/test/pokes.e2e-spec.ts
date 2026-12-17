@@ -181,7 +181,7 @@ describe('Pokes API', () => {
 
     it('only shows safe fields about the other person', async () => {
       const other = (await overview(a)).waitingForThem[0].other;
-      expect(Object.keys(other).sort()).toEqual(['avatarUrl', 'department', 'email', 'id', 'name', 'role']);
+      expect(Object.keys(other).sort()).toEqual(['avatarUrl', 'department', 'email', 'ghostMode', 'id', 'name', 'role']);
     });
 
     it('allows at most 3 unanswered pokes for one friend', async () => {

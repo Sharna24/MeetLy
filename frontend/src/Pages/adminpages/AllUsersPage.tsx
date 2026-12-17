@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api';
+import { useCallback, useEffect, useState } from 'react';
+import { api, errorMessage } from '../../services/api';
 
 interface UserRow {
   id: string;
@@ -8,9 +8,11 @@ interface UserRow {
   department: string | null;
   role: string;
   status: string;
+  isVerified: boolean;
   warningCount: number;
   blockCount: number;
   badgeTitle: string | null;
+  ghostMode?: boolean;
 }
 
 export default function AllUsersPage() {
@@ -18,25 +20,44 @@ export default function AllUsersPage() {
   const [filter, setFilter] = useState<'all' | 'active' | 'blocked'>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const { data } = await api.get('/admin/dashboard');
       setUsers(data.allUsers || []);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load users.'));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
+
+  const runAction = async (action: () => Promise<unknown>, fallback: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      await action();
+      await loadData();
+    } catch (e) {
+      setError(errorMessage(e, fallback));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleWarn = async (id: string) => {
     const message = window.prompt('Enter warning message for this user:');
-    if (!message) return;
-    await api.patch(`/admin/users/${id}/warn`, { message, category: 'Policy Warning' });
-    loadData();
+    if (!message || !message.trim()) return;
+    await runAction(
+      () => api.patch(`/admin/users/${id}/warn`, { message: message.trim(), category: 'Policy Warning' }),
+      'Could not warn user.',
+    );
   };
 
   const handleToggleBlock = async (user: UserRow) => {
@@ -44,17 +65,29 @@ export default function AllUsersPage() {
       user.status === 'blocked'
         ? `/admin/users/${user.id}/unblock`
         : `/admin/users/${user.id}/block`;
-    await api.patch(endpoint);
-    loadData();
+    await runAction(
+      () => api.patch(endpoint),
+      user.status === 'blocked' ? 'Could not unblock user.' : 'Could not block user.',
+    );
   };
 
   const handleBadge = async (user: UserRow) => {
     const title = window.prompt('Assign badge title (leave empty to clear):', user.badgeTitle || '');
     if (title === null) return;
-    await api.patch(`/admin/users/${user.id}/badge`, {
-      badgeTitle: title.trim() || null,
-    });
-    loadData();
+    await runAction(
+      () =>
+        api.patch(`/admin/users/${user.id}/badge`, {
+          badgeTitle: title.trim() || null,
+        }),
+      'Could not update badge.',
+    );
+  };
+
+  const handleVerify = async (user: UserRow) => {
+    await runAction(
+      () => api.patch(`/admin/users/${user.id}/verify`),
+      'Could not verify faculty account.',
+    );
   };
 
   const filtered = users.filter((u) => {
@@ -127,6 +160,22 @@ export default function AllUsersPage() {
         />
       </div>
 
+      {error && (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: '10px 12px',
+            borderRadius: 10,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#b91c1c',
+            fontSize: 13,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead>
@@ -141,83 +190,152 @@ export default function AllUsersPage() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((u) => (
-              <tr key={u.id} style={{ borderBottom: '1px solid #fce7f3' }}>
-                <td style={{ padding: 10 }}>
-                  <div style={{ fontWeight: 600, color: '#831843' }}>{u.name || 'Unnamed'}</div>
-                  <div style={{ fontSize: 12, color: '#be185d', opacity: 0.75 }}>{u.email}</div>
-                </td>
-                <td style={{ padding: 10 }}>{u.department || '—'}</td>
-                <td style={{ padding: 10, textTransform: 'capitalize' }}>{u.role}</td>
-                <td style={{ padding: 10 }}>
-                  <span
-                    style={{
-                      padding: '3px 10px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      background: u.status === 'blocked' ? '#ffe4e6' : '#dcfce7',
-                      color: u.status === 'blocked' ? '#be123c' : '#166534',
-                    }}
-                  >
-                    {u.status}
-                  </span>
-                </td>
-                <td style={{ padding: 10 }}>{u.warningCount || 0}</td>
-                <td style={{ padding: 10 }}>{u.badgeTitle || '—'}</td>
-                <td style={{ padding: 10 }}>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleWarn(u.id)}
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: 8,
-                        border: '1px solid #f9a8d4',
-                        background: '#fff5f7',
-                        color: '#be185d',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 600,
-                      }}
-                    >
-                      Warn
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleBlock(u)}
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: 8,
-                        border: 'none',
-                        background: u.status === 'blocked' ? '#16a34a' : '#db2777',
-                        color: '#ffffff',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {u.status === 'blocked' ? 'Unblock' : 'Block'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleBadge(u)}
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: 8,
-                        border: '1px solid #fbcfe8',
-                        background: '#fdf2f8',
-                        color: '#9d174d',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                      }}
-                    >
-                      Badge
-                    </button>
-                  </div>
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={7} style={{ padding: 20, textAlign: 'center', color: '#be185d' }}>
+                  No users match this view.
                 </td>
               </tr>
-            ))}
+            )}
+            {filtered.map((u) => {
+              const status = u.status === 'blocked' ? 'blocked' : 'active';
+              return (
+                <tr key={u.id} style={{ borderBottom: '1px solid #fce7f3' }}>
+                  <td style={{ padding: 10 }}>
+                    <div style={{ fontWeight: 600, color: '#831843' }}>
+                      {u.name || 'Unnamed'}
+                      {u.ghostMode && (
+                        <span
+                          title="This user has Ghost Mode on (voluntary privacy setting)"
+                          style={{
+                            marginLeft: 6,
+                            fontSize: 11,
+                            padding: '2px 7px',
+                            borderRadius: 999,
+                            background: '#ede9fe',
+                            color: '#5b21b6',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          👻 Ghost Mode
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#be185d', opacity: 0.75 }}>{u.email}</div>
+                  </td>
+                  <td style={{ padding: 10 }}>{u.department || '—'}</td>
+                  <td style={{ padding: 10, textTransform: 'capitalize' }}>
+                    {u.role}
+                    {u.role === 'faculty' && (
+                      <span
+                        title={u.isVerified ? 'Verified faculty' : 'Waiting for verification'}
+                        style={{
+                          marginLeft: 6,
+                          fontSize: 11,
+                          padding: '2px 7px',
+                          borderRadius: 999,
+                          background: u.isVerified ? '#dcfce7' : '#fef3c7',
+                          color: u.isVerified ? '#166534' : '#92400e',
+                        }}
+                      >
+                        {u.isVerified ? 'Verified' : 'Pending'}
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ padding: 10 }}>
+                    <span
+                      style={{
+                        padding: '3px 10px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                        background: status === 'blocked' ? '#ffe4e6' : '#dcfce7',
+                        color: status === 'blocked' ? '#be123c' : '#166534',
+                      }}
+                    >
+                      {status}
+                    </span>
+                  </td>
+                  <td style={{ padding: 10 }}>{u.warningCount || 0}</td>
+                  <td style={{ padding: 10 }}>{u.badgeTitle || '—'}</td>
+                  <td style={{ padding: 10 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {u.role === 'faculty' && !u.isVerified && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleVerify(u)}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: 8,
+                            border: 'none',
+                            background: '#16a34a',
+                            color: '#ffffff',
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 600,
+                          }}
+                        >
+                          Verify
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleWarn(u.id)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: 8,
+                          border: '1px solid #f9a8d4',
+                          background: '#fff5f7',
+                          color: '#be185d',
+                          cursor: 'pointer',
+                          fontSize: 12,
+                          fontWeight: 600,
+                        }}
+                      >
+                        Warn
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleToggleBlock(u)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: 8,
+                          border: 'none',
+                          background: status === 'blocked' ? '#16a34a' : '#db2777',
+                          color: '#ffffff',
+                          cursor: 'pointer',
+                          fontSize: 12,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {status === 'blocked' ? 'Unblock' : 'Block'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleBadge(u)}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: 8,
+                          border: '1px solid #fbcfe8',
+                          background: '#fdf2f8',
+                          color: '#9d174d',
+                          cursor: 'pointer',
+                          fontSize: 12,
+                        }}
+                      >
+                        Badge
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

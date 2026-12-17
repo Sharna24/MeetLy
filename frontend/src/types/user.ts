@@ -9,4 +9,6 @@ export interface User {
   studentId: string | null;
   bio: string | null;
   profileComplete: boolean;
+  status?: 'active' | 'blocked';
+  ghostMode?: boolean;
 }

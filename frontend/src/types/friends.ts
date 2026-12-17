@@ -6,6 +6,7 @@ export interface Person {
   department: string | null;
   avatarUrl: string | null;
   role: 'student' | 'faculty' | 'admin';
+  ghostMode?: boolean;
 }
 
 export type Relation = 'none' | 'friends' | 'request_sent' | 'request_received';
