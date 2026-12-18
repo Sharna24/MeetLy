@@ -21,10 +21,18 @@ export interface ParsedClass {
   endMin: number;
 }
 
+// A table cell that could not be read. Kept so that a second reading of the picture can fill the gap.
+export interface CellProblem {
+  warning: string;
+  code: string | null;
+  day: Day;
+}
+
 export interface ParseResult {
   classes: ParsedClass[];
   warnings: string[];
   session: string | null; // e.g. "FALL 2026", if the page says it
+  problems?: CellProblem[]; // the unreadable cells (same as some of the warnings, with day and course)
 }
 
 const DAY_NAMES: { full: string; day: Day }[] = [
@@ -134,6 +142,8 @@ function repairCodes(found: { cls: { courseCode: string } }[]) {
 
 export function parseSchedule(rawItems: TextItem[]): ParseResult {
   const warnings: string[] = [];
+  const problems: CellProblem[] = [];
+  const codeIn = (t: string) => /[A-Z]{2,4}\s?\d{3,4}[A-Z]?/.exec(t.toUpperCase())?.[0].replace(/\s/g, '') ?? null;
   const clean = deskew(rawItems.filter((i) => i.text.trim() !== ''));
 
   // The page may say which session this is.
@@ -239,7 +249,11 @@ export function parseSchedule(rawItems: TextItem[]): ParseResult {
     // ask the student to add that class by hand than to guess a time.
     const cellMid = list.reduce((sum, i) => sum + cy(i), 0) / list.length;
     if (Math.abs(cellMid - row.y) > lineH * 2.5) {
-      if (/[A-Za-z]{2,}\s?\d{3}/.test(text)) warnings.push(`Could not find the time for this class, please add it by hand: "${text}"`);
+      if (/[A-Za-z]{2,}\s?\d{3}/.test(text)) {
+        const warning = `Could not find the time for this class, please add it by hand: "${text}"`;
+        warnings.push(warning);
+        problems.push({ warning, code: codeIn(text), day: day as Day });
+      }
       continue;
     }
 
@@ -265,7 +279,9 @@ export function parseSchedule(rawItems: TextItem[]): ParseResult {
       });
     }
     if (!matched && /[A-Za-z]{2,}\s?\d{3}/.test(text)) {
-      warnings.push(`Could not read this cell, please add it by hand: "${text}"`);
+      const warning = `Could not read this cell, please add it by hand: "${text}"`;
+      warnings.push(warning);
+      problems.push({ warning, code: codeIn(text), day: day as Day });
     }
   }
 
@@ -287,5 +303,38 @@ export function parseSchedule(rawItems: TextItem[]): ParseResult {
 
   const uniqueWarnings = [...new Set(warnings)]; // the same class on two days warns once
   if (classes.length === 0 && uniqueWarnings.length === 0) uniqueWarnings.push('No classes were found in the table.');
-  return { classes, warnings: uniqueWarnings, session };
+  return { classes, warnings: uniqueWarnings, session, problems };
+}
+
+// Two readings of the same picture rarely fail in the same places (one may garble a time label,
+// the other may lose a class name). This joins them: the first (better) reading stays as it is,
+// and the second one only adds days that the first did not have for that course and section.
+// A "could not read" warning disappears when the other reading found that class on that day.
+export function mergeParseResults(first: ParseResult, second: ParseResult): ParseResult {
+  const classes: ParsedClass[] = first.classes.map((c) => ({ ...c, days: [...c.days] }));
+  const sameCourse = (a: ParsedClass, b: ParsedClass) => a.courseCode === b.courseCode && a.section === b.section;
+  const sameSlot = (a: ParsedClass, b: ParsedClass) =>
+    sameCourse(a, b) && a.faculty === b.faculty && a.room === b.room && a.startMin === b.startMin && a.endMin === b.endMin;
+
+  for (const c of second.classes) {
+    const taken = new Set(classes.filter((k) => sameCourse(k, c)).flatMap((k) => k.days));
+    const days = c.days.filter((d) => !taken.has(d));
+    if (days.length === 0) continue;
+    const same = classes.find((k) => sameSlot(k, c));
+    if (same) same.days.push(...days);
+    else classes.push({ ...c, days });
+  }
+
+  const order = DAY_NAMES.map((d) => d.day);
+  const sorted = classes
+    .map((c) => ({ ...c, days: [...c.days].sort((a, b) => order.indexOf(a) - order.indexOf(b)) }))
+    .sort((a, b) => a.startMin - b.startMin || a.courseCode.localeCompare(b.courseCode));
+
+  const resolved = (p: CellProblem) => !!p.code && sorted.some((c) => c.courseCode === p.code && c.days.includes(p.day));
+  const cellWarnings = new Set([...(first.problems ?? []), ...(second.problems ?? [])].map((p) => p.warning));
+  const problems = [...(first.problems ?? []), ...(second.problems ?? [])].filter((p) => !resolved(p));
+  const general = [...first.warnings, ...second.warnings].filter((w) => !cellWarnings.has(w));
+  const warnings = [...new Set([...general, ...problems.map((p) => p.warning)])];
+  if (sorted.length === 0 && warnings.length === 0) warnings.push('No classes were found in the table.');
+  return { classes: sorted, warnings, session: first.session ?? second.session, problems };
 }

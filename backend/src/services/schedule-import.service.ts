@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { rangesOverlap, formatMinutes } from '../common/time';
-import { ParsedClass, ParseResult, parseSchedule } from './schedule-parser';
+import { ParsedClass, ParseResult, mergeParseResults, parseSchedule } from './schedule-parser';
 import { OcrReader } from './ocr-reader';
 import { readPdf } from './pdf-reader';
 import { RoutineService } from './routine.service';
@@ -50,10 +50,11 @@ export class ScheduleImportService implements OnModuleDestroy {
       result = parseSchedule(await readPdf(file));
     } else {
       result = parseSchedule(await this.ocr.read(file));
-      // Nothing (or only some) found? Try again with a black-and-white version of the picture.
+      // Nothing (or only some) found? Read it again as a black-and-white picture. The two readings
+      // usually miss different cells, so we join them instead of choosing one.
       if (result.classes.length === 0 || result.warnings.length > 0) {
         const second = parseSchedule(await this.ocr.read(file, true));
-        if (better(second, result)) result = second;
+        result = better(second, result) ? mergeParseResults(second, result) : mergeParseResults(result, second);
       }
     }
 
