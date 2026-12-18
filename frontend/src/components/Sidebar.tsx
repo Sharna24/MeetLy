@@ -3,6 +3,8 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
 import { getUnreadCount, NOTIFICATIONS_CHANGED } from '../services/notificationsApi';
+import { CHAT_CHANGED, getChatUnread } from '../services/chatApi';
+import { closeSocket, getSocket } from '../services/socket';
 import { navItems } from '../routes/navItems';
 
 interface Props {
@@ -15,6 +17,28 @@ export default function Sidebar({ open, onNavigate }: Props) {
   const location = useLocation();
   const [pokeCount, setPokeCount] = useState(0); // pokes waiting for my answer
   const [unreadCount, setUnreadCount] = useState(0); // notifications I have not read
+  const [chatCount, setChatCount] = useState(0); // chat messages I have not read
+
+  // The chat number: now, whenever chat says "something changed", and every 30 seconds.
+  useEffect(() => {
+    let current = true;
+    const refresh = () => getChatUnread().then((n) => current && setChatCount(n)).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    window.addEventListener(CHAT_CHANGED, refresh);
+    return () => { current = false; clearInterval(timer); window.removeEventListener(CHAT_CHANGED, refresh); };
+  }, [location.pathname]);
+
+  // The live connection is opened once while you are logged in. When a message arrives or is read,
+  // it tells the chat number to refresh. It is closed again when you log out.
+  useEffect(() => {
+    const socket = getSocket();
+    const bump = () => window.dispatchEvent(new Event(CHAT_CHANGED));
+    socket.on('chat:new', bump);
+    socket.on('chat:read', bump);
+    socket.on('chat:deleted', bump);
+    return () => { socket.off('chat:new', bump); socket.off('chat:read', bump); socket.off('chat:deleted', bump); closeSocket(); };
+  }, []);
 
   // Same idea for the notification number: now, on every page change, after a change, every 30 seconds.
   useEffect(() => {
@@ -55,6 +79,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
               {item.label}
               {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
               {item.path === '/notifications' && unreadCount > 0 && <span className="nav-badge">{unreadCount}</span>}
+              {item.path === '/chat' && chatCount > 0 && <span className="nav-badge">{chatCount}</span>}
               {item.path === '/privacy' && user?.ghostMode && (
                 <span className="nav-ghost" title="Ghost Mode is on" aria-label="Ghost Mode is on">👻</span>
               )}
