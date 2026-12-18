@@ -3,7 +3,8 @@ import { join } from 'path';
 import { TextItem } from '../src/common/text-items';
 import { OcrReader } from '../src/services/ocr-reader';
 import { readPdf } from '../src/services/pdf-reader';
-import { parseSchedule } from '../src/services/schedule-parser';
+import { Day } from '../src/config/routine.config';
+import { ParsedClass, ParseResult, mergeParseResults, parseSchedule } from '../src/services/schedule-parser';
 
 jest.setTimeout(120_000);
 
@@ -102,5 +103,48 @@ describe('reading a picture (OCR)', () => {
     const result = parseSchedule(await ocr.read(blank));
     expect(result.classes).toEqual([]);
     expect(result.warnings.length).toBeGreaterThan(0);
+  });
+});
+// A picture is read twice (normal and black-and-white). The two readings miss different cells,
+// so they are joined. These tests use made-up classes.
+describe('mergeParseResults (joining two readings of one picture)', () => {
+  const cls = (code: string, days: Day[], startMin: number, endMin: number): ParsedClass =>
+    ({ courseCode: code, section: '05', faculty: 'ABC', room: '10B-16C', type: 'class', days, startMin, endMin });
+  const result = (classes: ParsedClass[], problems: { code: string; day: Day }[] = []): ParseResult => ({
+    classes,
+    session: null,
+    problems: problems.map((p) => ({ ...p, warning: `Could not read this cell, please add it by hand: "${p.code} -05 -ABC- 10B-16C"` })),
+    warnings: problems.map((p) => `Could not read this cell, please add it by hand: "${p.code} -05 -ABC- 10B-16C"`),
+  });
+
+  it('adds a class that only the second reading found', () => {
+    const merged = mergeParseResults(result([cls('CSE221', ['MON', 'WED'], 750, 830)]), result([cls('CSE260', ['MON', 'WED'], 480, 560)]));
+    expect(merged.classes.map((c) => c.courseCode)).toEqual(['CSE260', 'CSE221']); // sorted by start time
+  });
+
+  it('adds days the first reading missed, without repeating days it already has', () => {
+    const merged = mergeParseResults(result([cls('CSE221', ['WED'], 750, 830)]), result([cls('CSE221', ['MON', 'WED'], 750, 830)]));
+    expect(merged.classes).toHaveLength(1);
+    expect(merged.classes[0].days).toEqual(['MON', 'WED']);
+  });
+
+  it('keeps the first reading when the second disagrees about the time on the same day', () => {
+    const merged = mergeParseResults(result([cls('CSE221', ['MON'], 750, 830)]), result([cls('CSE221', ['MON'], 840, 920)]));
+    expect(merged.classes).toHaveLength(1);
+    expect(merged.classes[0].startMin).toBe(750);
+  });
+
+  it('removes a "could not read" warning when the other reading found that class on that day', () => {
+    const first = result([cls('CSE221', ['MON', 'WED'], 750, 830)], [{ code: 'CSE260', day: 'MON' }, { code: 'CSE260', day: 'WED' }]);
+    const second = result([cls('CSE260', ['MON'], 480, 560)]);
+    const merged = mergeParseResults(first, second);
+    expect(merged.warnings).toHaveLength(1); // Monday is fixed, Wednesday is still unknown
+    expect(merged.warnings[0]).toMatch(/CSE260/);
+    expect(merged.problems).toEqual([expect.objectContaining({ code: 'CSE260', day: 'WED' })]);
+  });
+
+  it('keeps general warnings (for example, no table found)', () => {
+    const first: ParseResult = { classes: [], warnings: ['Could not find the weekly table'], session: null, problems: [] };
+    expect(mergeParseResults(first, result([cls('CSE221', ['MON'], 750, 830)])).warnings).toEqual(['Could not find the weekly table']);
   });
 });
