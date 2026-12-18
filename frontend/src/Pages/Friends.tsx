@@ -192,6 +192,7 @@ export default function Friends() {
                     ) : (
                       <Link to={`/pokes?friend=${f.user.id}`}><button disabled={busy}>💌 Poke</button></Link>
                     )}
+                    <Link to={`/chat?friend=${f.user.id}`}><button className="secondary" disabled={busy}>💬 Message</button></Link>
                     <button className="secondary" onClick={() => setConfirming(f.friendshipId)}>Unfriend</button>
                     <button
                       className="secondary"
