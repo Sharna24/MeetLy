@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
 import { announceChat, deleteMessage, getConversations, getThread, markThreadRead, sendMessage } from '../services/chatApi';
+import ReportFlow from '../components/ReportFlow';
 import { getSocket } from '../services/socket';
 import { ChatMessage, Conversation, Thread } from '../types/chat';
+import { ReportTarget } from '../types/reports';
 
 const MAX_LENGTH = 1000; // the same limit as the backend
 
@@ -12,6 +14,11 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'num
 const dayText = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
 const nameOf = (p: { name: string | null; email: string }) => p.name || p.email;
+
+// Clicks on buttons/links inside a reportable card should not open the Report popup.
+function isInteractive(target: EventTarget | null) {
+  return target instanceof HTMLElement && Boolean(target.closest('button, a, input, select, textarea, label'));
+}
 
 function Avatar({ person }: { person: { name: string | null; email: string; avatarUrl: string | null } }) {
   return person.avatarUrl ? (
@@ -34,6 +41,7 @@ export default function Chat() {
   const [sending, setSending] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null); // message waiting for "Unsend? Yes / No"
   const [live, setLive] = useState(false); // is the live connection working?
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null); // message being reported
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true); // scroll to the bottom after the next change?
@@ -69,6 +77,7 @@ export default function Chat() {
     setThread(null);
     setConfirmId(null);
     setText('');
+    setReportTarget(null);
     if (friendId) loadThread(friendId);
   }, [friendId, loadThread]);
 
@@ -244,7 +253,24 @@ export default function Chat() {
                   return (
                     <div key={m.id}>
                       {(!prev || !sameDay(prev.createdAt, m.createdAt)) && <div className="chat-day">{dayText(m.createdAt)}</div>}
-                      <div className={`bubble-row ${mine ? 'mine' : ''}`}>
+                      <div
+                        className={`bubble-row ${mine ? 'mine' : ''} ${!mine ? 'reportable' : ''}`}
+                        title={!mine ? 'Double-click to report' : undefined}
+                        onDoubleClick={
+                          !mine
+                            ? (e) => {
+                                if (isInteractive(e.target)) return;
+                                setReportTarget({
+                                  itemType: 'message',
+                                  itemId: m.id,
+                                  accusedId: thread.friend.id,
+                                  accusedName: nameOf(thread.friend),
+                                  preview: m.body,
+                                });
+                              }
+                            : undefined
+                        }
+                      >
                         <div className={`bubble ${mine ? 'mine' : ''}`}>
                           <div className="bubble-text">{m.body}</div>
                           <div className="bubble-meta">
@@ -252,6 +278,7 @@ export default function Chat() {
                             {mine && m.id === lastMine?.id && m.read && ' · Seen'}
                           </div>
                         </div>
+                        {!mine && <span className="report-hint">Double-click to report</span>}
                         {mine && (
                           confirmId === m.id ? (
                             <span className="bubble-confirm small">
@@ -289,6 +316,17 @@ export default function Chat() {
           )}
         </div>
       </div>
+
+      {/* Report modal + optional "Do you also want to block...?" prompt */}
+      <ReportFlow
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onBlocked={(blockedId) => {
+          // Blocking hides the conversation; close it and refresh the list.
+          if (blockedId === friendId) setParams({});
+          loadList();
+        }}
+      />
     </div>
   );
 }

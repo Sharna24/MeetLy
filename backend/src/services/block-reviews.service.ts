@@ -117,6 +117,7 @@ export class BlockReviewsService {
       if (!user) throw new NotFoundException('User not found');
 
       user.status = 'active';
+      user.suspendedUntil = null;
       await users.save(user);
 
       request.status = 'approved';

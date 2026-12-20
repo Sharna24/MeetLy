@@ -93,6 +93,10 @@ export default function Profile() {
               <span>Ghost Mode</span> {user.ghostMode ? '👻 On' : 'Off'} ·{' '}
               <Link to="/privacy/ghost-mode">Manage privacy</Link>
             </li>
+            <li>
+              <span>Blocked users</span>{' '}
+              <Link to="/privacy/blocked-users">Manage blocked users</Link>
+            </li>
           </ul>
           {error && <p className="error">{error}</p>}
           <div className="form-actions">

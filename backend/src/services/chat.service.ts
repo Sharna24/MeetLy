@@ -154,7 +154,11 @@ export class ChatService {
   // Chatting is only for friends (and never with yourself). Returns the friend.
   private async assertCanChat(me: string, friendId: string): Promise<User> {
     if (friendId === me) throw new BadRequestException('You cannot chat with yourself');
-    if (!(await this.friends.areFriends(me, friendId))) throw new ForbiddenException('You can only message your friends');
+    if (!(await this.friends.areFriends(me, friendId))) {
+      // A block in either direction hides the conversation and stops new messages.
+      if (await this.friends.areBlocked(me, friendId)) throw new ForbiddenException('You cannot message this user because of a block');
+      throw new ForbiddenException('You can only message your friends');
+    }
     const friend = await this.users.findOneBy({ id: friendId });
     if (!friend || friend.status === 'blocked') throw new ForbiddenException('You can only message your friends');
     return friend;

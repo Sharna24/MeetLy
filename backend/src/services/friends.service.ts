@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { Friendship } from '../models/friendship.entity';
 import { User } from '../models/user.entity';
+import { BlocksService } from './blocks.service';
 
 // The part of a user that other students may see. Never send the whole User row.
 export interface PersonView {
@@ -33,6 +34,7 @@ export class FriendsService {
   constructor(
     @InjectRepository(Friendship) private readonly links: Repository<Friendship>,
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly blocks: BlocksService,
   ) {}
 
   // Everything the Friends page needs in one call.
@@ -42,12 +44,17 @@ export class FriendsService {
       relations: { requester: true, addressee: true },
       order: { createdAt: 'DESC' },
     });
+    // Blocking only HIDES the friendship (in both directions). The row stays in the database,
+    // so unblocking brings the friendship back without a new request.
+    const hidden = new Set(await this.blocks.hiddenPeerIds(me));
     const friends: { friendshipId: string; since: Date | null; user: PersonView }[] = [];
     const incoming: { id: string; createdAt: Date; user: PersonView }[] = [];
     const outgoing: { id: string; createdAt: Date; user: PersonView }[] = [];
     for (const r of rows) {
       const iAmRequester = r.requesterId === me;
-      const other = toPerson(iAmRequester ? r.addressee : r.requester);
+      const otherUser = iAmRequester ? r.addressee : r.requester;
+      if (hidden.has(otherUser.id)) continue;
+      const other = toPerson(otherUser);
       if (r.status === 'accepted') friends.push({ friendshipId: r.id, since: r.acceptedAt, user: other });
       else if (iAmRequester) outgoing.push({ id: r.id, createdAt: r.createdAt, user: other });
       else incoming.push({ id: r.id, createdAt: r.createdAt, user: other });
@@ -68,9 +75,12 @@ export class FriendsService {
       .orderBy('u.name', 'ASC')
       .limit(10)
       .getMany();
-    if (found.length === 0) return { people: [] };
+    // People on either side of a block never appear in search results.
+    const hidden = new Set(await this.blocks.hiddenPeerIds(me));
+    const visible = found.filter((u) => !hidden.has(u.id));
+    if (visible.length === 0) return { people: [] };
 
-    const ids = found.map((u) => u.id);
+    const ids = visible.map((u) => u.id);
     const links = await this.links
       .createQueryBuilder('f')
       .where(
@@ -82,7 +92,7 @@ export class FriendsService {
       .getMany();
 
     return {
-      people: found.map((u) => {
+      people: visible.map((u) => {
         const link = links.find((l) => l.requesterId === u.id || l.addresseeId === u.id);
         let relation: Relation = 'none';
         if (link?.status === 'accepted') relation = 'friends';
@@ -96,6 +106,9 @@ export class FriendsService {
     if (targetId === me) throw new BadRequestException('You cannot add yourself as a friend');
     const target = await this.users.findOneBy({ id: targetId });
     if (!target || !target.isVerified) throw new NotFoundException('That person was not found');
+    if (await this.blocks.blockedEitherWay(me, targetId)) {
+      throw new ForbiddenException('You cannot send a friend request to this user');
+    }
 
     const existing = await this.between(me, targetId);
     if (existing) {
@@ -116,6 +129,9 @@ export class FriendsService {
     const link = await this.mine(me, id);
     if (link.status !== 'pending') throw new ConflictException('This request was already accepted');
     if (link.addresseeId !== me) throw new ForbiddenException('Only the person who received the request can accept it');
+    if (await this.blocks.blockedEitherWay(link.requesterId, link.addresseeId)) {
+      throw new ForbiddenException('You cannot accept a request from this user');
+    }
     link.status = 'accepted';
     link.acceptedAt = new Date();
     await this.links.save(link);
@@ -144,17 +160,33 @@ export class FriendsService {
   }
 
   // Used by other features (pokes, chat...): are these two people friends?
+  // A block on either side makes them "not friends" for every feature (chat, pokes,
+  // availability/free time, routine visibility, feed) while keeping the friendship row.
   async areFriends(a: string, b: string) {
+    if (await this.blocks.blockedEitherWay(a, b)) return false;
     const link = await this.between(a, b);
     return link?.status === 'accepted';
   }
 
-  // The ids of all my friends.
+  // Explicit block check so callers can give a clearer message than "not friends".
+  areBlocked(a: string, b: string) {
+    return this.blocks.blockedEitherWay(a, b);
+  }
+
+  // Ids hidden from me because of a block (in either direction).
+  hiddenPeerIds(me: string) {
+    return this.blocks.hiddenPeerIds(me);
+  }
+
+  // The ids of all my friends (blocked pairs excluded).
   async friendIds(me: string): Promise<string[]> {
     const rows = await this.links.find({
       where: [{ requesterId: me, status: 'accepted' }, { addresseeId: me, status: 'accepted' }],
     });
-    return rows.map((r) => (r.requesterId === me ? r.addresseeId : r.requesterId));
+    const hidden = new Set(await this.blocks.hiddenPeerIds(me));
+    return rows
+      .map((r) => (r.requesterId === me ? r.addresseeId : r.requesterId))
+      .filter((id) => !hidden.has(id));
   }
 
   // The link between two people, whichever of them sent the request.

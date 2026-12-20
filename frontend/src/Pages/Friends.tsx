@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import PersonCard from '../components/PersonCard';
 import { errorMessage } from '../services/api';
 import { acceptRequest, getFriends, removeRequest, searchPeople, sendRequest, unfriend } from '../services/friendsApi';
-import { createReport } from '../services/reportsApi';
+import { createUserReport } from '../services/reportsApi';
 import { FriendsOverview, SearchResult } from '../types/friends';
 
 export default function Friends() {
@@ -70,7 +70,7 @@ export default function Friends() {
     if (note === null) return;
     if (!note.trim()) return setError('Please describe what happened');
     try {
-      await createReport({ reportedUserId: userId, category: category.trim(), note: note.trim() });
+      await createUserReport({ reportedUserId: userId, category: category.trim(), note: note.trim() });
       setError('');
       window.alert('Report submitted. An admin will review it.');
     } catch (e) {

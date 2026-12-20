@@ -76,6 +76,7 @@ export default function App() {
         <Route path="notices" element={<Notices />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="privacy/ghost-mode" element={<Privacy />} />
+        <Route path="privacy/blocked-users" element={<Privacy />} />
         <Route path="privacy/routine-sharing" element={<RoutineSharing />} />
         <Route path="friends/:id/routine" element={<FriendRoutine />} />
         <Route path="feed" element={<Feed />} />

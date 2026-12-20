@@ -22,6 +22,9 @@ export function describe(type: NotificationType, who: string, extra?: string): {
     case 'task_assigned': return { message: `${who} assigned you an admin task`, link: '/admin/tasks' };
     case 'task_due_soon': return { message: `${who}: a task is due soon`, link: '/admin/tasks' };
     case 'task_overdue': return { message: `${who}: a task is overdue`, link: '/admin/tasks' };
+    case 'account_warning': return { message: `${who} sent you a moderation warning`, link: '/notifications' };
+    case 'account_suspended': return { message: `Your account was suspended by ${who}`, link: '/notifications' };
+    case 'report_outcome': return { message: `${who}: update on your report`, link: '/notifications' };
   }
 }
 

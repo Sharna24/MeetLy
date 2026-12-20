@@ -54,7 +54,7 @@ export class AdminController {
   }
 
   @Patch('reports/:id')
-  resolveReport(@Param('id') id: string, @Body() dto: ResolveReportDto) {
-    return this.adminService.resolveReport(id, dto.status, dto.adminNote);
+  resolveReport(@Req() req: AuthRequest, @Param('id') id: string, @Body() dto: ResolveReportDto) {
+    return this.adminService.resolveReport(id, dto.status, dto.adminNote, req.user.sub);
   }
 }

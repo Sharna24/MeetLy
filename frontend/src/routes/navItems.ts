@@ -36,6 +36,7 @@ export const navItems: NavItem[] = [
     description: 'Control your privacy and visibility on Meetly.',
     children: [
       { path: '/privacy/ghost-mode', label: 'Ghost Mode', icon: '👻' },
+      { path: '/privacy/blocked-users', label: 'Blocked users', icon: '🚫' },
       { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: '📅' },
     ],
   },

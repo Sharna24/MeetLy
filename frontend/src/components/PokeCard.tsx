@@ -12,6 +12,13 @@ interface Props {
   today: string;
   lastDay: string;
   onChanged: () => void; // called after any action, so the page reloads
+  // Called when the user double-clicks a poke someone else sent them (to open the Report popup).
+  onReport?: (poke: PokeView) => void;
+}
+
+// Clicks on buttons inside a reportable poke should not open the Report popup.
+function isInteractive(target: EventTarget | null) {
+  return target instanceof HTMLElement && Boolean(target.closest('button, a, input, select, textarea, label'));
 }
 
 // What happened to a poke that is over, in words.
@@ -22,8 +29,10 @@ function endText(p: PokeView): string {
   return 'Nobody answered in time';
 }
 
-export default function PokeCard({ poke, kind, today, lastDay, onChanged }: Props) {
+export default function PokeCard({ poke, kind, today, lastDay, onChanged, onReport }: Props) {
   const name = poke.other.name || poke.other.email;
+  // Only a poke the other person sent to me can be reported (I cannot report my own poke).
+  const reportable = !poke.iAmSender && Boolean(onReport);
   const [suggesting, setSuggesting] = useState(false);
   const [time, setTime] = useState<PickedTime | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,7 +58,18 @@ export default function PokeCard({ poke, kind, today, lastDay, onChanged }: Prop
         : kind === 'plan' ? `Plan with ${name}` : `${name}`;
 
   return (
-    <div className={`poke ${kind}`}>
+    <div
+      className={`poke ${kind} ${reportable ? 'reportable' : ''}`}
+      title={reportable ? 'Double-click to report' : undefined}
+      onDoubleClick={
+        reportable
+          ? (e) => {
+              if (!isInteractive(e.target)) onReport?.(poke);
+            }
+          : undefined
+      }
+    >
+      {reportable && <span className="report-hint">Double-click to report</span>}
       {poke.other.avatarUrl ? (
         <img className="avatar" src={poke.other.avatarUrl} alt="" referrerPolicy="no-referrer" />
       ) : (

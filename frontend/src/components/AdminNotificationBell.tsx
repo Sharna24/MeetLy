@@ -20,6 +20,9 @@ const ICONS: Record<NotificationType, string> = {
   task_assigned: '📋',
   task_due_soon: '⏰',
   task_overdue: '🚨',
+  account_warning: '⚠️',
+  account_suspended: '⛔',
+  report_outcome: '📨',
 };
 
 function timeAgo(iso: string): string {
