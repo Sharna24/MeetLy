@@ -56,6 +56,18 @@ export class User {
   @Column({ type: 'simple-json', nullable: true })
   warnings: { message: string; category: string; date: string }[] | null;
 
+  // Suspension details from moderation actions. suspendedAt is kept forever so the
+  // report history can show "ever suspended and when"; suspendedUntil is the expiry time
+  // (null for an indefinite block).
+  @Column({ type: 'timestamptz', nullable: true })
+  suspendedAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  suspendedUntil: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  suspensionReason: string | null;
+
   @Column({ default: 0 })
   postCount: number;
 

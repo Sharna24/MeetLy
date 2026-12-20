@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import BlockedUsers from '../components/BlockedUsers';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
 import { updatePrivacy } from '../services/privacyApi';
@@ -15,6 +16,8 @@ export default function Privacy() {
 
   const ghost = user.ghostMode === true;
   const ghostPage = location.pathname.endsWith('/ghost-mode');
+  const blockedPage = location.pathname.endsWith('/blocked-users');
+  const pageTitle = ghostPage ? 'Ghost Mode' : blockedPage ? 'Blocked users' : 'User Privacy';
 
   async function toggleGhost() {
     if (busy) return;
@@ -42,16 +45,18 @@ export default function Privacy() {
       <div className="page-head">
         <div>
           <div className="muted small">
-            🔒 User Privacy{ghostPage ? ' › 👻 Ghost Mode' : ''}
+            🔒 User Privacy{ghostPage ? ' › 👻 Ghost Mode' : ''}{blockedPage ? ' › 🚫 Blocked users' : ''}
           </div>
-          <h1>{ghostPage ? 'Ghost Mode' : 'User Privacy'}</h1>
+          <h1>{pageTitle}</h1>
         </div>
         {ghost && <span className="ghost-status">👻 Ghost Mode is ON</span>}
       </div>
 
       <p className="muted">Privacy &amp; visibility settings for your Meetly account.</p>
 
-      <section className="panel ghost-card" id="ghost-mode">
+      {blockedPage && <BlockedUsers />}
+
+      {!blockedPage && <section className="panel ghost-card" id="ghost-mode">
         <div className="ghost-head">
           <div>
             <h2>👻 Ghost Mode</h2>
@@ -115,15 +120,18 @@ export default function Privacy() {
             Ghost Mode is completely user-controlled. Unlike a block or suspension from an admin, it does not restrict your access or delete your account — admins can still see that your account exists and manage it from the admin panel.
           </p>
         </div>
-      </section>
+      </section>}
 
       <div className="ghost-links">
-        {ghostPage ? (
-          <Link to="/privacy">← Back to User Privacy</Link>
-        ) : (
-          <Link to="/privacy/ghost-mode">👻 Open Ghost Mode →</Link>
+        {ghostPage && <Link to="/privacy">← Back to User Privacy</Link>}
+        {blockedPage && <Link to="/privacy">← Back to User Privacy</Link>}
+        {!ghostPage && !blockedPage && (
+          <>
+            <Link to="/privacy/ghost-mode">👻 Open Ghost Mode →</Link>
+            <Link to="/privacy/blocked-users">🚫 Blocked users →</Link>
+          </>
         )}
-        <Link to="/profile">Profile</Link>
+        {!blockedPage && <Link to="/profile">Profile</Link>}
       </div>
     </div>
   );

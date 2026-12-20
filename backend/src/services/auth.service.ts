@@ -59,6 +59,12 @@ export class AuthService {
         status: 'active',
       });
     }
+    // A timed suspension ends automatically once its end time has passed.
+    if (user.status === 'blocked' && user.suspendedUntil && new Date(user.suspendedUntil).getTime() <= Date.now()) {
+      user.status = 'active';
+      user.suspendedUntil = null;
+      user = (await this.users.reactivateAfterSuspension(user.id)) ?? user;
+    }
     if (user.status === 'blocked') {
       // Tell the login page about the latest block-review appeal so it can show the right popup:
       // ask for a review, say it is pending, or say it was rejected.

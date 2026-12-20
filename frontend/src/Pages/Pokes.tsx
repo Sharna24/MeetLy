@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PokeCard from '../components/PokeCard';
 import PokeForm from '../components/PokeForm';
+import ReportFlow from '../components/ReportFlow';
 import { errorMessage } from '../services/api';
 import { getFriends } from '../services/friendsApi';
 import { getPokes } from '../services/pokesApi';
 import { FriendRow } from '../types/friends';
 import { PokesOverview, PokeView } from '../types/pokes';
+import { ReportTarget } from '../types/reports';
 
 export default function Pokes() {
   const [data, setData] = useState<PokesOverview | null>(null);
@@ -15,6 +17,8 @@ export default function Pokes() {
   const [params, setParams] = useSearchParams();
   const [sending, setSending] = useState(false);
   const [friendId, setFriendId] = useState<string | undefined>();
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -45,6 +49,16 @@ export default function Pokes() {
     await load();
   }
 
+  function openReport(poke: PokeView) {
+    setReportTarget({
+      itemType: 'poke',
+      itemId: poke.id,
+      accusedId: poke.other.id,
+      accusedName: poke.other.name || poke.other.email,
+      preview: poke.motive,
+    });
+  }
+
   if (!data) return error ? <p className="error">{error}</p> : <p className="center muted">Loading your pokes…</p>;
 
   const { today, lastDay } = data;
@@ -56,7 +70,7 @@ export default function Pokes() {
         <h2>{title} {badge && <span className="badge">{list.length}</span>}</h2>
         <div className="pokes">
           {list.map((p) => (
-            <PokeCard key={p.id} poke={p} kind={kind} today={today} lastDay={lastDay} onChanged={load} />
+            <PokeCard key={p.id} poke={p} kind={kind} today={today} lastDay={lastDay} onChanged={load} onReport={openReport} />
           ))}
         </div>
       </div>
@@ -70,6 +84,7 @@ export default function Pokes() {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {notice && <p className="success-note" role="status">{notice}</p>}
 
       {sending && (
         <PokeForm friends={friends} today={today} lastDay={lastDay} friendId={friendId} onSent={changed} onCancel={() => { setSending(false); setFriendId(undefined); }} />
@@ -96,6 +111,16 @@ export default function Pokes() {
       {section('Plans', data.upcoming, 'plan')}
       {section('Waiting for their answer', data.waitingForThem, 'waiting')}
       {section('History', data.history, 'history')}
+
+      {/* Report popup + optional "Do you also want to block...?" prompt */}
+      <ReportFlow
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onBlocked={() => {
+          setNotice('User blocked. Their pokes and activity are now hidden from you.');
+          load();
+        }}
+      />
     </div>
   );
 }

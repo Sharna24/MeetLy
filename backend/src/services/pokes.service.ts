@@ -27,11 +27,13 @@ export class PokesService {
   // Everything the Pokes page needs in one call, sorted into the boxes the page shows.
   async overview(me: string) {
     const now = nowInZone(POKE_TIMEZONE);
-    const rows = await this.pokes.find({
+    // A block in either direction hides the conversation: drop pokes with that person.
+    const hidden = new Set(await this.friends.hiddenPeerIds(me));
+    const rows = (await this.pokes.find({
       where: [{ senderId: me }, { receiverId: me }],
       relations: { sender: true, receiver: true },
       order: { updatedAt: 'DESC' },
-    });
+    })).filter((p) => !hidden.has(p.senderId === me ? p.receiverId : p.senderId));
     const views = rows.map((p) => this.view(p, me, now));
     const byTime = (a: { date: string; startMin: number }, b: { date: string; startMin: number }) =>
       a.date.localeCompare(b.date) || a.startMin - b.startMin;
@@ -160,6 +162,10 @@ export class PokesService {
   private async requireFriends(me: string, friendId: string) {
     if (friendId === me) throw new BadRequestException('You cannot poke yourself');
     if (!(await this.friends.areFriends(me, friendId))) {
+      // Blocked pairs cannot see each other's free time or send pokes.
+      if (await this.friends.areBlocked(me, friendId)) {
+        throw new ForbiddenException('You cannot plan with this user because of a block');
+      }
       throw new ForbiddenException('You can only plan with your friends');
     }
   }
@@ -227,6 +233,9 @@ export class PokesService {
     if (poke.status !== 'pending') throw new ConflictException(`This poke was already ${poke.status}`);
     if (this.isExpired(poke, nowInZone(POKE_TIMEZONE))) throw new ConflictException('This poke has passed. Send a new one');
     const otherId = poke.senderId === me ? poke.receiverId : poke.senderId;
+    if (await this.friends.areBlocked(me, otherId)) {
+      throw new ForbiddenException('You cannot respond to this poke because of a block');
+    }
     if (!(await this.friends.areFriends(me, otherId))) throw new ForbiddenException('You are no longer friends');
     if (poke.proposedById === me) throw new ForbiddenException('You are waiting for the other person to answer');
     return poke;

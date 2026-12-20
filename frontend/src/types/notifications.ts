@@ -8,7 +8,10 @@ export type NotificationType =
   | 'poke_cancelled'
   | 'task_assigned'
   | 'task_due_soon'
-  | 'task_overdue';
+  | 'task_overdue'
+  | 'account_warning'
+  | 'account_suspended'
+  | 'report_outcome';
 
 // One alert as the backend sends it.
 export interface NotificationItem {

@@ -22,10 +22,15 @@ export class JwtAuthGuard implements CanActivate {
 
     const user = await this.dataSource
       .getRepository(User)
-      .findOne({ where: { id: payload.sub }, select: ['id', 'role', 'status'] });
+      .findOne({ where: { id: payload.sub }, select: ['id', 'role', 'status', 'suspendedUntil'] });
     if (!user) throw new UnauthorizedException('User no longer exists');
     if (user.status === 'blocked') {
-      throw new ForbiddenException('Your account has been blocked');
+      // A timed suspension ends automatically when its end time passes.
+      if (user.suspendedUntil && new Date(user.suspendedUntil).getTime() <= Date.now()) {
+        await this.dataSource.getRepository(User).update(user.id, { status: 'active', suspendedUntil: null });
+      } else {
+        throw new ForbiddenException('Your account has been blocked');
+      }
     }
 
     req.user = { sub: user.id, role: user.role };

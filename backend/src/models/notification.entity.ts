@@ -13,6 +13,9 @@ export const NOTIFICATION_TYPES = [
   'task_assigned',
   'task_due_soon',
   'task_overdue',
+  'account_warning',
+  'account_suspended',
+  'report_outcome',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

@@ -27,6 +27,7 @@ const SERIOUS_REPORT_WORDS = [
   'doxx',
   'impersonat',
   'fake profile',
+  'fake account',
   'assault',
   'self-harm',
   'suicide',

@@ -15,6 +15,9 @@ const ICONS: Record<NotificationType, string> = {
   task_assigned: '📋',
   task_due_soon: '⏰',
   task_overdue: '🚨',
+  account_warning: '⚠️',
+  account_suspended: '⛔',
+  report_outcome: '📨',
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", or the date for older alerts.

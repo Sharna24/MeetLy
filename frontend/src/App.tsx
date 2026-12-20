@@ -73,6 +73,7 @@ export default function App() {
         <Route path="notices" element={<Notices />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="privacy/ghost-mode" element={<Privacy />} />
+        <Route path="privacy/blocked-users" element={<Privacy />} />
         <Route path="profile" element={<Profile />} />
 
         {/* Pages not built yet get a "coming soon" page. Replace the element when you build one. */}

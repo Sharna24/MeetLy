@@ -82,6 +82,11 @@ export class AvailabilityService {
     if (!friendIds.every((id) => myFriends.has(id))) {
       throw new ForbiddenException('You can only plan with your friends');
     }
+    // Belt-and-braces: a blocked pair can never see each other's routine/free time here either.
+    const hiddenPeers = new Set(await this.friends.hiddenPeerIds(me));
+    if (friendIds.some((id) => hiddenPeers.has(id))) {
+      throw new ForbiddenException('You can only plan with your friends');
+    }
 
     // Blocked accounts are left out as if they were not there.
     const chosen = (await this.users.find({ where: { id: In(friendIds) } })).filter((u) => u.status !== 'blocked');

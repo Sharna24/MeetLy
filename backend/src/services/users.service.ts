@@ -42,6 +42,12 @@ export class UsersService {
     return user?.ghostMode === true;
   }
 
+  // Clears the end time once a suspension has expired; suspendedAt stays for history.
+  async reactivateAfterSuspension(id: string) {
+    await this.users.update(id, { status: 'active', suspendedUntil: null });
+    return this.findById(id);
+  }
+
   async deleteProfile(id: string) {
     const result = await this.users.delete(id);
     return result.affected === 1;
