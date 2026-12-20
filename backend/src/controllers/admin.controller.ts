@@ -44,8 +44,8 @@ export class AdminController {
   }
 
   @Patch('users/:id/unblock')
-  unblockUser(@Param('id') id: string) {
-    return this.adminService.unblockUser(id);
+  unblockUser(@Req() req: AuthRequest, @Param('id') id: string) {
+    return this.adminService.unblockUser(id, req.user.sub);
   }
 
   @Patch('users/:id/badge')

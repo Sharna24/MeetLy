@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import AdminNotificationBell from '../components/AdminNotificationBell';
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -16,12 +17,14 @@ export default function AdminLayout() {
     { path: '/admin/profile', icon: '👤', label: 'Admin Profile' },
     { path: '/admin/users', icon: '👥', label: 'All Users' },
     { path: '/admin/reports', icon: '🚩', label: 'All Reports' },
+    { path: '/admin/block-reviews', icon: '🔓', label: 'Block Reviews' },
+    { path: '/admin/tasks', icon: '🗂️', label: 'Tasks' },
     { path: '/admin/notices', icon: '📢', label: 'Noticeboard' },
   ];
 
   return (
     <div
-      className="shell"
+      className="shell admin-shell"
       style={{
         display: 'flex',
         minHeight: '100vh',
@@ -30,7 +33,7 @@ export default function AdminLayout() {
       }}
     >
       <aside
-        className="sidebar"
+        className="sidebar admin-sidebar"
         style={{
           width: sidebarOpen ? 240 : 72,
           transition: 'width 0.2s ease',
@@ -147,17 +150,23 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 24, overflowX: 'auto' }}>
+      <main className="admin-main" style={{ flex: 1, padding: 24, overflowX: 'auto', minWidth: 0 }}>
         <div
+          className="admin-header"
           style={{
             marginBottom: 20,
             paddingBottom: 12,
             borderBottom: '1px solid #fbcfe8',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
           }}
         >
-          <h2 style={{ margin: 0, color: '#9d174d' }}>
+          <h2 style={{ margin: 0, color: '#9d174d', fontSize: 'clamp(18px, 3vw, 24px)' }}>
             Welcome, Admin {user?.name || 'Admin'}
           </h2>
+          <AdminNotificationBell />
         </div>
         <Outlet />
       </main>

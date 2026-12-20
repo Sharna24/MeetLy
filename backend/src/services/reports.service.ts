@@ -1,15 +1,19 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Report } from '../models/report.entity';
 import { User } from '../models/user.entity';
 import { CreateReportDto } from '../dtos/create-report.dto';
+import { AdminTasksService } from './admin-tasks.service';
 
 @Injectable()
 export class ReportsService {
+  private readonly log = new Logger('Reports');
+
   constructor(
     @InjectRepository(Report) private reportsRepo: Repository<Report>,
     @InjectRepository(User) private usersRepo: Repository<User>,
+    private readonly tasks: AdminTasksService,
   ) {}
 
   async create(reporterId: string, dto: CreateReportDto) {
@@ -43,6 +47,15 @@ export class ReportsService {
       status: 'open',
       adminNote: null,
     });
-    return this.reportsRepo.save(report);
+    const saved = await this.reportsRepo.save(report);
+
+    // Every report creates a 24-hour admin review task (serious categories are high priority).
+    try {
+      await this.tasks.createFromReport(saved);
+    } catch (e) {
+      this.log.warn(`Could not create review task for report ${saved.id}: ${(e as Error).message}`);
+    }
+
+    return saved;
   }
 }

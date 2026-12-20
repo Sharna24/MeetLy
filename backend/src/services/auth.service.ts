@@ -1,12 +1,15 @@
-import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { User, UserRole } from '../models/user.entity';
+import { AdminTasksService } from './admin-tasks.service';
+import { BlockReviewsService } from './block-reviews.service';
 import { GoogleVerifier } from './google-verifier.service';
 import { UsersService } from './users.service';
 
 @Injectable()
 export class AuthService {
+  private readonly log = new Logger('Auth');
   private studentDomain: string;
   private facultyDomain: string;
 
@@ -14,6 +17,8 @@ export class AuthService {
     private readonly google: GoogleVerifier,
     private readonly users: UsersService,
     private readonly jwt: JwtService,
+    private readonly tasks: AdminTasksService,
+    private readonly blockReviews: BlockReviewsService,
     config: ConfigService,
   ) {
     this.studentDomain = (config.get<string>('STUDENT_DOMAIN') ?? 'g.bracu.ac.bd').toLowerCase();
@@ -55,7 +60,32 @@ export class AuthService {
       });
     }
     if (user.status === 'blocked') {
-      throw new ForbiddenException('Your account has been blocked by an admin');
+      // Tell the login page about the latest block-review appeal so it can show the right popup:
+      // ask for a review, say it is pending, or say it was rejected.
+      let reviewStatus: 'none' | 'pending' | 'rejected' = 'none';
+      try {
+        const latest = await this.blockReviews.latestForUser(user.id);
+        if (latest?.status === 'pending') reviewStatus = 'pending';
+        else if (latest?.status === 'rejected') reviewStatus = 'rejected';
+      } catch (e) {
+        this.log.warn(`Could not read block review status: ${(e as Error).message}`);
+      }
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        message: 'Sorry, your account is blocked by admin',
+        blocked: true,
+        reviewStatus,
+      });
+    }
+
+    // A faculty account waiting for verification becomes an admin task (created once).
+    if (user.role === 'faculty' && !user.isVerified) {
+      try {
+        await this.tasks.ensureFacultyVerificationTask(user);
+      } catch (e) {
+        this.log.warn(`Could not create faculty verification task: ${(e as Error).message}`);
+      }
     }
 
     const token = await this.jwt.signAsync({ sub: user.id, role: user.role });

@@ -12,6 +12,9 @@ const ICONS: Record<NotificationType, string> = {
   poke_rejected: '🙅',
   poke_counter: '🔁',
   poke_cancelled: '↩️',
+  task_assigned: '📋',
+  task_due_soon: '⏰',
+  task_overdue: '🚨',
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", or the date for older alerts.

@@ -252,3 +252,24 @@ button.day-chip.on { background: var(--pink); border-color: var(--pink); }
   .chat-back { display: inline-block; }
   .bubble { max-width: 85%; }
 }
+
+/* Admin area: on small screens the sidebar becomes a compact top navigation bar. */
+@media (max-width: 800px) {
+  .admin-shell { flex-direction: column; }
+  .admin-sidebar {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    border-right: none !important;
+    border-bottom: 1px solid #fbcfe8;
+    padding: 12px 14px !important;
+  }
+  .admin-sidebar > div:first-child > button { display: none; }
+  .admin-sidebar > div:first-child { margin-bottom: 10px !important; }
+  .admin-sidebar nav { flex-direction: row !important; flex-wrap: wrap; }
+  .admin-sidebar nav a { padding: 8px 10px !important; font-size: 13px; }
+  .admin-sidebar > div:last-child { flex-direction: row !important; align-items: center; flex-wrap: wrap; }
+  .admin-sidebar > div:last-child button { width: auto !important; }
+  .admin-main { padding: 16px 12px !important; }
+}

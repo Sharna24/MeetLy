@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -9,13 +10,19 @@ import { DataSource, Repository } from 'typeorm';
 import { User } from '../models/user.entity';
 import { Report } from '../models/report.entity';
 import { AdminUpdateProfileDto } from '../dtos/admin-update-profile.dto';
+import { AdminTasksService } from './admin-tasks.service';
+import { BlockReviewsService } from './block-reviews.service';
 
 @Injectable()
 export class AdminService {
+  private readonly log = new Logger('Admin');
+
   constructor(
     @InjectRepository(User) private usersRepo: Repository<User>,
     @InjectRepository(Report) private reportsRepo: Repository<Report>,
     private dataSource: DataSource,
+    private readonly tasks: AdminTasksService,
+    private readonly blockReviews: BlockReviewsService,
   ) {}
 
   async getDashboardData() {
@@ -96,7 +103,15 @@ export class AdminService {
       throw new BadRequestException('Only faculty accounts can be verified');
     }
     user.isVerified = true;
-    return this.usersRepo.save(user);
+    const saved = await this.usersRepo.save(user);
+
+    // Verifying the faculty member completes their verification task, if one exists.
+    try {
+      await this.tasks.completeForUser(user.id, 'faculty_verification');
+    } catch (e) {
+      this.log.warn(`Could not complete verification task: ${(e as Error).message}`);
+    }
+    return saved;
   }
 
   private applyWarning(user: User, message: string, category: string) {
@@ -126,12 +141,19 @@ export class AdminService {
     return this.usersRepo.save(user);
   }
 
-  async unblockUser(userId: string) {
+  async unblockUser(userId: string, adminId: string | null = null) {
     const user = await this.usersRepo.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
     if (user.status !== 'active') {
       user.status = 'active';
-      return this.usersRepo.save(user);
+      const saved = await this.usersRepo.save(user);
+      // Unblocking from All Users also closes any pending appeal and its reminders.
+      try {
+        await this.blockReviews.settlePendingForUser(userId, adminId);
+      } catch (e) {
+        this.log.warn(`Could not settle block review appeal: ${(e as Error).message}`);
+      }
+      return saved;
     }
     return user;
   }
@@ -148,7 +170,7 @@ export class AdminService {
     status: 'dismissed' | 'warned' | 'blocked',
     adminNote?: string,
   ) {
-    return this.dataSource.transaction(async (manager) => {
+    const saved = await this.dataSource.transaction(async (manager) => {
       const reports = manager.getRepository(Report);
       const users = manager.getRepository(User);
 
@@ -181,5 +203,13 @@ export class AdminService {
       }
       return reports.save(report);
     });
+
+    // The report is resolved, so its review task (if any) is done too.
+    try {
+      await this.tasks.completeForReport(reportId);
+    } catch (e) {
+      this.log.warn(`Could not complete review task for report ${reportId}: ${(e as Error).message}`);
+    }
+    return saved;
   }
 }

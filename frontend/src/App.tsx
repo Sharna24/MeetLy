@@ -22,6 +22,8 @@ import AllUsersPage from './Pages/adminpages/AllUsersPage';
 import ReportsPage from './Pages/adminpages/ReportsPage';
 import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
 import AdminNoticesPage from './Pages/adminpages/AdminNoticesPage';
+import AdminTasksPage from './Pages/adminpages/AdminTasksPage';
+import AdminBlockReviewsPage from './Pages/adminpages/AdminBlockReviewsPage';
 import Notices from './Pages/Notices';
 import Privacy from './Pages/Privacy';
 import { AdminRoute } from './routes/AdminRoute';
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="users" element={<AllUsersPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="block-reviews" element={<AdminBlockReviewsPage />} />
+        <Route path="tasks" element={<AdminTasksPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
         <Route path="notices" element={<AdminNoticesPage />} />
       </Route>

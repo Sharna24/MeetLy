@@ -15,5 +15,6 @@ import { NotificationsService } from '../services/notifications.service';
     { provide: FriendshipNotifier, inject: [DataSource], useFactory: (ds: DataSource) => new FriendshipNotifier(ds) },
     { provide: PokeNotifier, inject: [DataSource], useFactory: (ds: DataSource) => new PokeNotifier(ds) },
   ],
+  exports: [NotificationsService],
 })
 export class NotificationsModule {}

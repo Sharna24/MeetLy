@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Not, Repository } from 'typeorm';
 import { Notification, NotificationType } from '../models/notification.entity';
 import { User } from '../models/user.entity';
+import { RealtimeService } from './realtime.service';
 
 // Each person keeps at most this many alerts. Older ones are removed automatically.
 export const MAX_NOTIFICATIONS = 100;
@@ -18,6 +19,9 @@ export function describe(type: NotificationType, who: string, extra?: string): {
     case 'poke_rejected': return { message: `${who} turned down your poke`, link: '/pokes' };
     case 'poke_counter': return { message: `${who} suggested another time for your poke`, link: '/pokes' };
     case 'poke_cancelled': return { message: `${who} took back their poke`, link: '/pokes' };
+    case 'task_assigned': return { message: `${who} assigned you an admin task`, link: '/admin/tasks' };
+    case 'task_due_soon': return { message: `${who}: a task is due soon`, link: '/admin/tasks' };
+    case 'task_overdue': return { message: `${who}: a task is overdue`, link: '/admin/tasks' };
   }
 }
 
@@ -51,7 +55,58 @@ export async function createNotification(
 
 @Injectable()
 export class NotificationsService {
-  constructor(@InjectRepository(Notification) private readonly items: Repository<Notification>) {}
+  constructor(
+    @InjectRepository(Notification) private readonly items: Repository<Notification>,
+    private readonly realtime: RealtimeService,
+  ) {}
+
+  // Save an alert written by another service (the task scheduler, for example) and push it
+  // to every open browser tab of each recipient. Unlike createNotification(), the wording
+  // is supplied by the caller and there may be more than one recipient.
+  async notify(input: {
+    to: string[];
+    type: NotificationType;
+    message: string;
+    link: string;
+    actorId?: string | null;
+  }) {
+    const recipients = [...new Set(input.to)].filter(Boolean);
+    if (recipients.length === 0) return;
+
+    const rows = recipients.map((userId) =>
+      this.items.create({
+        userId,
+        actorId: input.actorId ?? null,
+        type: input.type,
+        message: input.message.slice(0, 240),
+        link: input.link.slice(0, 100),
+        readAt: null,
+      }),
+    );
+    const saved = await this.items.save(rows);
+
+    for (const n of saved) {
+      await this.trim(n.userId);
+      this.realtime.emitToUsers([n.userId], 'notification:new', {
+        id: n.id,
+        type: n.type,
+        message: n.message,
+        link: n.link,
+        read: false,
+        createdAt: n.createdAt,
+        actor: null,
+      });
+    }
+  }
+
+  // Keep only the newest MAX_NOTIFICATIONS for one person.
+  private trim(userId: string) {
+    return this.items.query(
+      `DELETE FROM notifications WHERE "userId" = $1 AND id NOT IN (
+         SELECT id FROM notifications WHERE "userId" = $1 ORDER BY "createdAt" DESC, id DESC LIMIT ${MAX_NOTIFICATIONS})`,
+      [userId],
+    );
+  }
 
   // Everything the Notifications page needs.
   async list(me: string) {

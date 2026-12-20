@@ -10,6 +10,9 @@ export const NOTIFICATION_TYPES = [
   'poke_rejected',
   'poke_counter',
   'poke_cancelled',
+  'task_assigned',
+  'task_due_soon',
+  'task_overdue',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
