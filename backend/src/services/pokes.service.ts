@@ -12,6 +12,7 @@ import { Poke } from '../models/poke.entity';
 import { FreeTimeService } from './free-time.service';
 import { FriendsService, toPerson } from './friends.service';
 import { UsersService } from './users.service';
+import { VisibilityService } from './visibility.service';
 
 @Injectable()
 export class PokesService {
@@ -20,6 +21,7 @@ export class PokesService {
     private readonly friends: FriendsService,
     private readonly freeTime: FreeTimeService,
     private readonly users: UsersService,
+    private readonly visibility: VisibilityService,
   ) {}
 
   // ---------- reading ----------
@@ -66,6 +68,7 @@ export class PokesService {
     if (await this.users.isGhostMode(friendId)) {
       throw new ForbiddenException('This friend is in Ghost Mode, so their free time is hidden right now');
     }
+    await this.assertShared(me, friendId);
     return { date, day: dayOfDate(date), slots: await this.availableSlots(me, friendId, date) };
   }
 
@@ -77,6 +80,7 @@ export class PokesService {
     if (await this.users.isGhostMode(dto.friendId)) {
       throw new ForbiddenException('This friend is in Ghost Mode and cannot receive pokes right now');
     }
+    await this.assertShared(me, dto.friendId);
     await this.assertSlot(me, dto.friendId, dto.date, dto.startMin, dto.endMin);
 
     const now = nowInZone(POKE_TIMEZONE);
@@ -127,6 +131,8 @@ export class PokesService {
     if (await this.users.isGhostMode(otherId)) {
       throw new ForbiddenException('This friend is in Ghost Mode and cannot receive new pokes right now');
     }
+    // A new time is checked against their free time, so it must respect their routine sharing (R4).
+    await this.assertShared(me, otherId);
     if (poke.round >= MAX_COUNTERS) {
       throw new ConflictException(`The time was already changed ${MAX_COUNTERS} times. Accept it, reject it, or send a new poke`);
     }
@@ -155,6 +161,14 @@ export class PokesService {
   }
 
   // ---------- rules used above ----------
+
+  // R4 Routine sharing: a friend who shares nothing with me hides their free time too,
+  // so I cannot see it or plan a time with them (checking a guessed time would give it away).
+  private async assertShared(me: string, friendId: string) {
+    if (await this.visibility.hidesRoutineFrom(friendId, me)) {
+      throw new ForbiddenException('This friend keeps their routine private, so you cannot see when they are free');
+    }
+  }
 
   // Pokes are only for friends (and never for yourself).
   private async requireFriends(me: string, friendId: string) {

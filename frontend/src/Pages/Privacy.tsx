@@ -123,6 +123,7 @@ export default function Privacy() {
         ) : (
           <Link to="/privacy/ghost-mode">👻 Open Ghost Mode →</Link>
         )}
+        <Link to="/privacy/routine-sharing">📅 Routine sharing →</Link>
         <Link to="/profile">Profile</Link>
       </div>
     </div>

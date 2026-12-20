@@ -130,7 +130,7 @@ button.danger { background: #fdecea; color: #c0392b; }
 .search-row button { margin: 0; }
 .people { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--lilac); border-radius: 14px; }
-.person-text { flex: 1; min-width: 0; }
+.person-text { flex: 1; min-width: 150px; } /* keep the name readable; extra buttons wrap instead */
 .person-text strong { overflow-wrap: anywhere; }
 .person-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .person-actions button { margin: 0; padding: 7px 14px; }
@@ -273,3 +273,41 @@ button.day-chip.on { background: var(--pink); border-color: var(--pink); }
   .admin-sidebar > div:last-child button { width: auto !important; }
   .admin-main { padding: 16px 12px !important; }
 }
+
+/* ---------- Feed: posts, instants, likes and comments (R10, R17) ---------- */
+.composer textarea { resize: vertical; }
+.composer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.composer-row > button { margin: 0 0 0 auto; }
+.file-pick { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 2px dashed var(--lilac); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.file-pick input { display: none; }
+.kind-pick { display: flex; flex-wrap: wrap; }
+.kind-pick .pick { margin-bottom: 0; }
+.composer-preview { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 10px; }
+.composer-preview img { max-height: 160px; max-width: 100%; border-radius: 12px; border: 2px solid var(--mint); }
+.feed { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.post { background: #fff; border-radius: 20px; padding: 18px 20px; border: 2px solid var(--lilac); box-shadow: 0 8px 30px rgba(195, 177, 225, .25); }
+.post.instant { border-color: var(--pink); background: linear-gradient(180deg, #fff 0%, var(--bg) 100%); }
+.post-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.post-who { flex: 1; min-width: 0; }
+.post-who strong { overflow-wrap: anywhere; }
+.post-head button { margin: 0; padding: 6px 12px; }
+.post-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 8px; }
+.post-img { display: block; max-width: 100%; max-height: 520px; margin: 10px auto 4px; border-radius: 14px; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.post-actions button { margin: 0; padding: 6px 14px; }
+.post-actions button.like.on { background: #ffe4ea; }
+.tag.instant { background: #ffe4ea; }
+.comments { border-top: 2px dashed var(--lilac); margin-top: 12px; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.comment { background: #faf7ff; border-radius: 12px; padding: 8px 12px; }
+.comment p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-delete { margin-left: 8px; font-size: .8rem; color: #c0392b; }
+.comment-form { display: flex; gap: 8px; }
+.comment-form input { margin: 0; }
+.comment-form button { margin: 0; }
+
+/* ---------- Routine sharing (R4) ---------- */
+.choice-list { display: flex; flex-direction: column; gap: 8px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 2px solid var(--lilac); border-radius: 14px; cursor: pointer; }
+.choice.on { border-color: var(--pink); background: var(--bg); }
+.choice input { width: auto; margin: 4px 0 0; }
+.share-friends { margin-top: 12px; }

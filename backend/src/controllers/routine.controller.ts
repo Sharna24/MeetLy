@@ -8,8 +8,10 @@ import { CreateEntryDto } from '../dtos/create-entry.dto';
 import { ImportConfirmDto } from '../dtos/import-confirm.dto';
 import { UpdateEntryDto } from '../dtos/update-entry.dto';
 import { FreeTimeService } from '../services/free-time.service';
+import { toPerson } from '../services/friends.service';
 import { RoutineService } from '../services/routine.service';
 import { ScheduleImportService } from '../services/schedule-import.service';
+import { VisibilityService } from '../services/visibility.service';
 
 // CONTROLLER (C): every route here needs a logged-in user (the guard),
 // and always uses req.user.sub (the logged-in user's id), never an id sent by the browser.
@@ -20,7 +22,15 @@ export class RoutineController {
     private readonly routine: RoutineService,
     private readonly freeTime: FreeTimeService,
     private readonly importer: ScheduleImportService,
+    private readonly visibility: VisibilityService,
   ) {}
+
+  // R4: a friend's routine, cut down to what they share with me (403 when they share nothing).
+  @Get('friends/:friendId')
+  async friendRoutine(@Req() req: any, @Param('friendId', ParseUUIDPipe) friendId: string) {
+    const { owner, access } = await this.visibility.assertRoutineAccess(req.user.sub, friendId);
+    return { person: toPerson(owner), ...(await this.freeTime.sharedView(friendId, access)) };
+  }
 
   @Get('entries')
   async list(@Req() req: any) {

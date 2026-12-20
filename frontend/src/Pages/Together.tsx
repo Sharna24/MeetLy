@@ -108,6 +108,9 @@ export default function Together() {
                 {result.hidden.length > 0 && (
                   <p className="muted small">👻 Left out (Ghost Mode): {result.hidden.map(name).join(', ')}</p>
                 )}
+                {result.notShared.length > 0 && (
+                  <p className="muted small">🔒 Left out (routine is private): {result.notShared.map(name).join(', ')}</p>
+                )}
                 {result.noRoutine.length > 0 && (
                   <p className="muted small">📅 Left out (no routine yet): {result.noRoutine.map(name).join(', ')}</p>
                 )}

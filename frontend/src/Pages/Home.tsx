@@ -87,6 +87,7 @@ export default function Home() {
           <p className="muted small home-notes">
             {data.busyCount > 0 && <>📚 {data.busyCount} {data.busyCount === 1 ? 'friend is' : 'friends are'} busy for the rest of today. </>}
             {data.hiddenCount > 0 && <>👻 {data.hiddenCount} {data.hiddenCount === 1 ? 'friend is' : 'friends are'} in Ghost Mode. </>}
+            {data.notSharedCount > 0 && <>🔒 {data.notSharedCount} {data.notSharedCount === 1 ? 'friend keeps their' : 'friends keep their'} routine private. </>}
             {data.noRoutineCount > 0 && <>📅 {data.noRoutineCount} {data.noRoutineCount === 1 ? 'friend has' : 'friends have'} not added a routine yet.</>}
           </p>
         </>

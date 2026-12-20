@@ -9,6 +9,7 @@ import { RoutineModule } from './routine.module';
 
 @Module({
   // FriendsModule: "who are my friends?"   RoutineModule: "what is their routine?"
+  // (The R4 sharing rule itself is the plain routineAccess() function from VisibilityService.)
   imports: [TypeOrmModule.forFeature([Poke, User]), FriendsModule, RoutineModule],
   controllers: [AvailabilityController],
   providers: [AvailabilityService],
