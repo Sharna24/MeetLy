@@ -12,6 +12,7 @@ export interface FreeNow {
   later: { person: Person; freeFromMin: number }[];
   busyCount: number;
   hiddenCount: number;
+  notSharedCount: number; // friends who keep their routine private from me (R4)
   noRoutineCount: number;
 }
 
@@ -20,6 +21,7 @@ export interface Together {
   date: string;
   day: Day;
   hidden: Person[];     // friends in Ghost Mode (left out)
+  notShared: Person[];  // friends who keep their routine private from me (left out, R4)
   noRoutine: Person[];  // friends without a routine (left out)
   needsMyRoutine: boolean;
   people: Person[];     // friends that were searched

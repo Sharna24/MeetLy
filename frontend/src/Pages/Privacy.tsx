@@ -129,6 +129,7 @@ export default function Privacy() {
           <>
             <Link to="/privacy/ghost-mode">👻 Open Ghost Mode →</Link>
             <Link to="/privacy/blocked-users">🚫 Blocked users →</Link>
+            <Link to="/privacy/routine-sharing">📅 Routine sharing →</Link>
           </>
         )}
         {!blockedPage && <Link to="/profile">Profile</Link>}

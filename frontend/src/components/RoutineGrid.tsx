@@ -8,7 +8,7 @@ interface Props {
   freeSlots: FreeSlot[];
   dayStartMin: number;
   dayEndMin: number;
-  onSelect: (entry: RoutineEntry) => void; // called when a class is clicked
+  onSelect?: (entry: RoutineEntry) => void; // called when a class is clicked; leave out for a read-only grid
 }
 
 // The weekly picture: 7 day columns, time going down, classes as coloured blocks,
@@ -64,6 +64,22 @@ export default function RoutineGrid({ entries, freeSlots, dayStartMin, dayEndMin
                   const top = y(e.startMin);
                   const h = y(e.endMin) - top;
                   if (h <= 0) return null;
+                  const label = (
+                    <>
+                      <strong>{e.courseCode}{e.section ? `-${e.section}` : ''}</strong>
+                      {e.room && <span>{e.room}</span>}
+                      {e.faculty && <span>{e.faculty}</span>}
+                    </>
+                  );
+                  const time = `${formatMin(e.startMin)} - ${formatMin(e.endMin)}`;
+                  // Read-only (a friend's routine): a plain block that cannot be clicked.
+                  if (!onSelect) {
+                    return (
+                      <div key={e.id} className={`rentry ${e.type}`} style={{ top, height: h }} title={`${e.courseCode} ${time}`}>
+                        {label}
+                      </div>
+                    );
+                  }
                   return (
                     <button
                       key={e.id}
@@ -71,11 +87,9 @@ export default function RoutineGrid({ entries, freeSlots, dayStartMin, dayEndMin
                       className={`rentry ${e.type}`}
                       style={{ top, height: h }}
                       onClick={() => onSelect(e)}
-                      title={`${e.courseCode} ${formatMin(e.startMin)} - ${formatMin(e.endMin)} (click to edit)`}
+                      title={`${e.courseCode} ${time} (click to edit)`}
                     >
-                      <strong>{e.courseCode}{e.section ? `-${e.section}` : ''}</strong>
-                      {e.room && <span>{e.room}</span>}
-                      {e.faculty && <span>{e.faculty}</span>}
+                      {label}
                     </button>
                   );
                 })}

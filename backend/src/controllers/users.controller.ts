@@ -3,12 +3,27 @@ import { Response } from 'express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { UpdatePrivacyDto } from '../dtos/update-privacy.dto';
 import { UpdateProfileDto } from '../dtos/update-profile.dto';
+import { UpdateRoutineSharingDto } from '../dtos/update-routine-sharing.dto';
 import { UsersService } from '../services/users.service';
+import { VisibilityService } from '../services/visibility.service';
 import type { AuthRequest } from '../common/auth-request';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(private readonly users: UsersService, private readonly visibility: VisibilityService) {}
+
+  // R4 Routine sharing: who may see my routine (all friends, picked friends, nobody) and how much.
+  @UseGuards(JwtAuthGuard)
+  @Get('me/routine-sharing')
+  routineSharing(@Req() req: AuthRequest) {
+    return this.visibility.getSettings(req.user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me/routine-sharing')
+  updateRoutineSharing(@Req() req: AuthRequest, @Body() dto: UpdateRoutineSharingDto) {
+    return this.visibility.updateSettings(req.user.sub, dto);
+  }
 
   @UseGuards(JwtAuthGuard)
   @Patch('me')

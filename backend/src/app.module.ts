@@ -18,6 +18,7 @@ import { AdminTasksModule } from './modules/admin-tasks.module';
 import { BlockReviewsModule } from './modules/block-reviews.module';
 import { BlocksModule } from './modules/blocks.module';
 import { RealtimeModule } from './modules/realtime.module';
+import { PostsModule } from './modules/posts.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -64,6 +65,7 @@ import { RealtimeModule } from './modules/realtime.module';
     AdminTasksModule,
     BlockReviewsModule,
     BlocksModule,
+    PostsModule,
   ],
 })
 export class AppModule {}

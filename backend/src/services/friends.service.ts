@@ -149,6 +149,14 @@ export class FriendsService {
     const link = await this.mine(me, id);
     if (link.status !== 'accepted') throw new ConflictException('This is a request, not a friendship. Decline or cancel it instead');
     await this.links.delete(link.id);
+    // R4: an ex-friend leaves each other's "selected friends" list, so becoming friends again
+    // does not silently bring back access to a routine.
+    for (const [owner, other] of [[link.requesterId, link.addresseeId], [link.addresseeId, link.requesterId]]) {
+      const user = await this.users.findOne({ where: { id: owner }, select: { id: true, routineSharedWith: true } });
+      if (user?.routineSharedWith?.includes(other)) {
+        await this.users.update(owner, { routineSharedWith: user.routineSharedWith.filter((id) => id !== other) });
+      }
+    }
   }
 
   // Used by other features (pokes, chat...): are these two people friends?

@@ -26,7 +26,7 @@ export const navItems: NavItem[] = [
   { path: '/together', label: 'Find a time', icon: '🔎', description: 'Find when you and several friends are all free.', features: '5' },
   { path: '/pokes', label: 'Pokes', icon: '💌', description: 'Send hangout pokes, and accept, reject or suggest another time.', features: '7, 8' },
   { path: '/chat', label: 'Chat', icon: '💬', description: 'Chat with your friends in real time.', features: '9', placeholder: true },
-  { path: '/feed', label: 'Feed', icon: '📸', description: 'Share posts and instants with your friends.', features: '10', placeholder: true },
+  { path: '/feed', label: 'Feed', icon: '📸', description: 'Share posts and instants with your friends.', features: '10, 17' },
   { path: '/notifications', label: 'Notifications', icon: '🔔', description: 'Friend requests, poke replies, messages and alerts.', features: '12' },
   { path: '/notices', label: 'Noticeboard', icon: '📢', description: 'Read notices from admins.' },
   {
@@ -37,6 +37,7 @@ export const navItems: NavItem[] = [
     children: [
       { path: '/privacy/ghost-mode', label: 'Ghost Mode', icon: '👻' },
       { path: '/privacy/blocked-users', label: 'Blocked users', icon: '🚫' },
+      { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: '📅' },
     ],
   },
   { path: '/profile', label: 'Profile', icon: '🙂', description: 'Your profile and settings.', features: '11' },

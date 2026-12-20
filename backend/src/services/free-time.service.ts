@@ -53,4 +53,23 @@ export class FreeTimeService {
       slots: computeFreeSlots(entries),
     };
   }
+
+  // R4: a friend's week, cut down to what they chose to share (VisibilityService decides "access").
+  async sharedView(ownerId: string, access: 'busy' | 'details') {
+    const entries = await this.routine.list(ownerId);
+    return {
+      semester: this.routine.semester,
+      access,
+      dayStartMin: DAY_START_MIN,
+      dayEndMin: DAY_END_MIN,
+      // Always: just the busy times, with no course, room or section.
+      busy: entries.map((e) => ({ dayOfWeek: e.dayOfWeek, startMin: e.startMin, endMin: e.endMin })),
+      // Only when they chose "show class details".
+      entries: access === 'details'
+        ? entries.map(({ id, courseCode, section, faculty, room, type, dayOfWeek, startMin, endMin }) =>
+            ({ id, courseCode, section, faculty, room, type, dayOfWeek, startMin, endMin }))
+        : [],
+      slots: computeFreeSlots(entries),
+    };
+  }
 }
