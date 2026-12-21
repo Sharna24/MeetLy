@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { Flag, ShieldAlert, X } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { createReport } from '../services/reportsApi';
 import {
@@ -90,13 +91,13 @@ export default function ReportModal({ target, onClose, onSubmitted }: Props) {
       <div className="modal report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
         <div className="modal-head">
           <div>
-            <h2 id="report-modal-title">Report {ITEM_LABEL[target.itemType]}</h2>
+            <h2 id="report-modal-title"><Flag size={20} /> Report {ITEM_LABEL[target.itemType]}</h2>
             <p className="muted small" style={{ margin: 0 }}>
               Reporting content from <strong>{target.accusedName}</strong>
             </p>
           </div>
           <button type="button" className="modal-x" aria-label="Close report popup" onClick={onClose} disabled={busy}>
-            ✕
+            <X size={18} />
           </button>
         </div>
 
@@ -150,7 +151,7 @@ export default function ReportModal({ target, onClose, onSubmitted }: Props) {
           </label>
           <div className="report-count muted small">{reason.length} / 500</div>
 
-          <p className="report-consent">🔒 The reported content will be shared with admins.</p>
+          <p className="report-consent"><ShieldAlert size={16} /> The reported content will be shared with admins.</p>
 
           {error && (
             <p className="error" role="alert">
@@ -163,7 +164,7 @@ export default function ReportModal({ target, onClose, onSubmitted }: Props) {
               Cancel
             </button>
             <button type="submit" disabled={busy}>
-              {busy ? 'Submitting…' : 'Submit report'}
+              <Flag size={16} /> {busy ? 'Submitting…' : 'Submit report'}
             </button>
           </div>
         </form>

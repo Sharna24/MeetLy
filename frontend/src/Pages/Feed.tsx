@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FileText, ImagePlus, Images, Lock, PenLine, Send, Timer, Trash2 } from 'lucide-react';
 import PostCard from '../components/PostCard';
 import { errorMessage } from '../services/api';
 import { createPost, getFeed } from '../services/postsApi';
@@ -68,11 +69,14 @@ export default function Feed() {
   return (
     <div>
       <div className="page-head">
-        <h1>Feed</h1>
+        <div>
+          <h1>Feed</h1>
+          <p className="page-sub">Posts and 24-hour instants from you and your friends.</p>
+        </div>
       </div>
 
       <form className="panel composer" onSubmit={submit}>
-        <h2>Share with your friends</h2>
+        <h2><PenLine size={18} /> Share with your friends</h2>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -84,33 +88,36 @@ export default function Feed() {
         {preview && (
           <div className="composer-preview">
             <img src={preview} alt="The picture you are about to post" />
-            <button type="button" className="secondary" onClick={clearImage}>Remove picture</button>
+            <button type="button" className="secondary sm" onClick={clearImage}><Trash2 size={15} /> Remove picture</button>
           </div>
         )}
         <div className="composer-row">
           <label className="file-pick">
-            📷 {image ? 'Change picture' : 'Add a picture'}
+            <ImagePlus size={17} /> {image ? 'Change picture' : 'Add a picture'}
             <input ref={fileInput} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
           </label>
-          <div className="kind-pick" role="radiogroup" aria-label="Post type">
-            <label className={`pick ${kind === 'post' ? 'on' : ''}`}>
-              <input type="radio" name="kind" checked={kind === 'post'} onChange={() => setKind('post')} /> 📝 Post
+          <div className="seg" role="radiogroup" aria-label="Post type">
+            <label className={kind === 'post' ? 'on' : ''}>
+              <input type="radio" name="kind" checked={kind === 'post'} onChange={() => setKind('post')} />
+              <FileText size={15} /> Post
             </label>
-            <label className={`pick ${kind === 'instant' ? 'on' : ''}`}>
-              <input type="radio" name="kind" checked={kind === 'instant'} onChange={() => setKind('instant')} /> ⏳ Instant (24h)
+            <label className={kind === 'instant' ? 'on' : ''}>
+              <input type="radio" name="kind" checked={kind === 'instant'} onChange={() => setKind('instant')} />
+              <Timer size={15} /> Instant · 24h
             </label>
           </div>
-          <button disabled={busy}>{busy ? 'Sharing…' : 'Share'}</button>
+          <button disabled={busy}><Send size={16} /> {busy ? 'Sharing…' : 'Share'}</button>
         </div>
-        <p className="muted small">🔒 Only your friends see it. Location and camera details are removed from every picture.</p>
+        <p className="muted small composer-note"><Lock size={14} /> Only your friends see it. Location and camera details are removed from every picture.</p>
         {error && <p className="error">{error}</p>}
       </form>
 
       {posts === null && !error && <p className="center muted">Loading the feed…</p>}
       {posts && posts.length === 0 && (
-        <div className="panel center">
-          <div className="big-emoji">📸</div>
-          <p className="muted">Nothing here yet. Share the first post, or <Link to="/friends">add some friends</Link>.</p>
+        <div className="panel center empty-state">
+          <div className="empty-icon pink"><Images /></div>
+          <h2>Nothing here yet</h2>
+          <p className="muted">Share the first post, or <Link to="/friends">add some friends</Link> to see theirs.</p>
         </div>
       )}
       {posts && posts.length > 0 && (

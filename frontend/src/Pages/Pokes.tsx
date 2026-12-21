@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { BellRing, CalendarCheck, HandHeart, History, Hourglass, Plus, UserPlus } from 'lucide-react';
 import PokeCard from '../components/PokeCard';
 import PokeForm from '../components/PokeForm';
 import ReportFlow from '../components/ReportFlow';
@@ -9,6 +10,14 @@ import { getPokes } from '../services/pokesApi';
 import { FriendRow } from '../types/friends';
 import { PokesOverview, PokeView } from '../types/pokes';
 import { ReportTarget } from '../types/reports';
+
+// A small icon in front of each list's heading.
+const SECTION_ICON = {
+  needs: <BellRing size={18} />,
+  plan: <CalendarCheck size={18} />,
+  waiting: <Hourglass size={18} />,
+  history: <History size={18} />,
+};
 
 export default function Pokes() {
   const [data, setData] = useState<PokesOverview | null>(null);
@@ -67,7 +76,7 @@ export default function Pokes() {
   const section = (title: string, list: PokeView[], kind: 'needs' | 'waiting' | 'plan' | 'history', badge = false) =>
     list.length > 0 && (
       <div className="panel">
-        <h2>{title} {badge && <span className="badge">{list.length}</span>}</h2>
+        <h2>{SECTION_ICON[kind]} {title} {badge && <span className="badge pink">{list.length}</span>}</h2>
         <div className="pokes">
           {list.map((p) => (
             <PokeCard key={p.id} poke={p} kind={kind} today={today} lastDay={lastDay} onChanged={load} onReport={openReport} />
@@ -79,8 +88,11 @@ export default function Pokes() {
   return (
     <div>
       <div className="page-head">
-        <h1>Pokes</h1>
-        {!sending && friends.length > 0 && <button onClick={() => setSending(true)}>💌 New poke</button>}
+        <div>
+          <h1>Pokes</h1>
+          <p className="page-sub">Ask a friend to hang out at a time you are both free.</p>
+        </div>
+        {!sending && friends.length > 0 && <button onClick={() => setSending(true)}><Plus size={16} /> New poke</button>}
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -91,19 +103,19 @@ export default function Pokes() {
       )}
 
       {friends.length === 0 && (
-        <div className="panel center">
-          <div className="big-emoji">💌</div>
+        <div className="panel center empty-state">
+          <div className="empty-icon pink"><HandHeart /></div>
           <h2>Poke a friend</h2>
-          <p>A poke is a "let's hang out" with a reason and a time you are both free. First, add a friend.</p>
-          <Link to="/friends"><button>Find friends</button></Link>
+          <p className="muted">A poke is a "let's hang out" with a reason and a time you are both free. First, add a friend.</p>
+          <Link to="/friends" className="btn"><UserPlus size={16} /> Find friends</Link>
         </div>
       )}
 
       {friends.length > 0 && nothing && !sending && (
-        <div className="panel center">
-          <div className="big-emoji">💌</div>
+        <div className="panel center empty-state">
+          <div className="empty-icon pink"><HandHeart /></div>
           <h2>No pokes yet</h2>
-          <p>Press <strong>New poke</strong>, choose a friend, and Meetly shows the times you are both free.</p>
+          <p className="muted">Press <strong>New poke</strong>, choose a friend, and Meetly shows the times you are both free.</p>
         </div>
       )}
 

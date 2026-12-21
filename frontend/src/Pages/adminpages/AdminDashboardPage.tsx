@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../../services/api';
 
@@ -225,7 +226,7 @@ export default function AdminDashboardPage() {
             fontSize: 14,
           }}
         >
-          Go to All Users →
+          Go to All Users <ArrowRight size={15} className="ico-inline" />
         </Link>
         <Link
           to="/admin/reports"
@@ -240,7 +241,7 @@ export default function AdminDashboardPage() {
             fontSize: 14,
           }}
         >
-          Review Open Reports →
+          Review Open Reports <ArrowRight size={15} className="ico-inline" />
         </Link>
       </div>
     </div>

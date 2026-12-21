@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { Heart, MessageCircle, Send, Timer, Trash2 } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { addComment, deleteComment, deletePost, getComments, postImageSrc, setLike } from '../services/postsApi';
 import { FeedPost, PostComment } from '../types/posts';
@@ -91,18 +92,20 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
             {timeAgo(post.createdAt)}
             {post.kind === 'instant' && post.expiresAt && (
               <span className="tag instant" title="Instants disappear 24 hours after they are posted">
-                ⏳ Instant · {hoursLeft(post.expiresAt)}h left
+                <Timer /> Instant · {hoursLeft(post.expiresAt)}h left
               </span>
             )}
           </div>
         </div>
         {post.mine && (confirming ? (
           <>
-            <button className="danger" disabled={busy} onClick={removePost}>Yes, delete</button>
-            <button className="secondary" disabled={busy} onClick={() => setConfirming(false)}>Keep</button>
+            <button className="danger sm" disabled={busy} onClick={removePost}>Yes, delete</button>
+            <button className="secondary sm" disabled={busy} onClick={() => setConfirming(false)}>Keep</button>
           </>
         ) : (
-          <button className="secondary" disabled={busy} onClick={() => setConfirming(true)}>Delete</button>
+          <button className="icon-btn" disabled={busy} onClick={() => setConfirming(true)} title="Delete post" aria-label="Delete post">
+            <Trash2 size={17} />
+          </button>
         ))}
       </header>
 
@@ -119,10 +122,10 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
           aria-pressed={post.likedByMe}
           aria-label={post.likedByMe ? 'Unlike' : 'Like'}
         >
-          {post.likedByMe ? '❤️' : '🤍'} {post.likeCount}
+          <Heart size={17} /> {post.likeCount}
         </button>
         <button className="secondary" disabled={busy} onClick={toggleComments} aria-expanded={comments !== null}>
-          💬 {post.commentCount} {post.commentCount === 1 ? 'comment' : 'comments'}
+          <MessageCircle size={17} /> {post.commentCount} {post.commentCount === 1 ? 'comment' : 'comments'}
         </button>
       </div>
 
@@ -133,8 +136,8 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
           {comments.length === 0 && <p className="muted small">No comments yet. Say something nice!</p>}
           {comments.map((c) => (
             <div className="comment" key={c.id}>
-              <div>
-                <strong>{c.author.name || c.author.email}</strong>{' '}
+              <div className="comment-top">
+                <strong>{c.author.name || c.author.email}</strong>
                 <span className="muted small">{timeAgo(c.createdAt)}</span>
                 {c.canDelete && (
                   <button className="link-btn comment-delete" disabled={busy} onClick={() => removeComment(c)}>
@@ -153,7 +156,7 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
               maxLength={500}
               aria-label="Write a comment"
             />
-            <button disabled={busy || !draft.trim()}>Send</button>
+            <button disabled={busy || !draft.trim()} aria-label="Send comment"><Send size={16} /></button>
           </form>
         </div>
       )}

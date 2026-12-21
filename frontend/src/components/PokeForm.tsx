@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { BookOpen, Coffee, HandHeart, MessagesSquare, Send, Utensils } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { sendPoke } from '../services/pokesApi';
 import { FriendRow } from '../types/friends';
@@ -14,7 +15,13 @@ interface Props {
   onCancel: () => void;
 }
 
-const IDEAS = ['🍽️ Lunch?', '☕ Coffee?', '📚 Study together?', '💬 Just chat?'];
+// Quick reasons the sender can tap instead of typing.
+const IDEAS = [
+  { text: 'Lunch?', icon: Utensils },
+  { text: 'Coffee?', icon: Coffee },
+  { text: 'Study together?', icon: BookOpen },
+  { text: 'Just chat?', icon: MessagesSquare },
+];
 
 // Send a poke in 3 steps: pick a friend, pick a time you are both free, say why.
 export default function PokeForm({ friends, today, lastDay, friendId, onSent, onCancel }: Props) {
@@ -41,21 +48,21 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
 
   return (
     <form className="panel" onSubmit={onSubmit}>
-      <h2>Send a poke 💌</h2>
+      <h2><HandHeart size={18} /> Send a poke</h2>
 
-      <label>Who?</label>
-      <select value={friend} onChange={(e) => { setFriend(e.target.value); setTime(null); }}>
+      <label htmlFor="poke-friend">Who?</label>
+      <select id="poke-friend" value={friend} onChange={(e) => { setFriend(e.target.value); setTime(null); }}>
         <option value="">Choose a friend</option>
         {friends.map((f) => (
           <option key={f.user.id} value={f.user.id} disabled={f.user.ghostMode}>
-            {f.user.name || f.user.email}{f.user.ghostMode ? ' — 👻 Ghost Mode (unavailable)' : ''}
+            {f.user.name || f.user.email}{f.user.ghostMode ? ' (Ghost Mode, unavailable)' : ''}
           </option>
         ))}
       </select>
 
       {selectedFriend?.user.ghostMode && (
-        <p className="muted small">
-          👻 {selectedFriend.user.name || selectedFriend.user.email} is in Ghost Mode right now, so they can't receive pokes. Choose another friend.
+        <p className="warn-list">
+          {selectedFriend.user.name || selectedFriend.user.email} is in Ghost Mode right now, so they can't receive pokes. Choose another friend.
         </p>
       )}
 
@@ -65,22 +72,22 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
 
       {friend && time && (
         <>
-          <label>What for?</label>
+          <label htmlFor="poke-motive">What for?</label>
           <div className="chips ideas">
             {IDEAS.map((idea) => (
-              <button type="button" key={idea} className="secondary" onClick={() => setMotive(idea.slice(idea.indexOf(' ') + 1))}>
-                {idea}
+              <button type="button" key={idea.text} className="secondary" onClick={() => setMotive(idea.text)}>
+                <idea.icon size={15} /> {idea.text}
               </button>
             ))}
           </div>
-          <input value={motive} onChange={(e) => setMotive(e.target.value)} maxLength={140} placeholder="Or write your own, like: Lunch at the canteen?" />
+          <input id="poke-motive" value={motive} onChange={(e) => setMotive(e.target.value)} maxLength={140} placeholder="Or write your own, like: Lunch at the canteen?" />
         </>
       )}
 
       {error && <p className="error">{error}</p>}
 
       <div className="form-actions">
-        <button disabled={busy || !friend || !time || !motive.trim()}>{busy ? 'Sending…' : 'Send poke'}</button>
+        <button disabled={busy || !friend || !time || !motive.trim()}><Send size={16} /> {busy ? 'Sending…' : 'Send poke'}</button>
         <button type="button" className="secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
     </form>

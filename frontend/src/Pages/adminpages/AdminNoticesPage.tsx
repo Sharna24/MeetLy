@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FileText, Link2 } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import {
   createNotice,
@@ -563,7 +564,7 @@ export default function AdminNoticesPage() {
                   }}
                 >
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: '#831843' }}>
-                    {a.type === 'pdf' ? '📄' : '🔗'} {a.name || a.url}
+                    {a.type === 'pdf' ? <FileText size={14} className="ico-inline" /> : <Link2 size={14} className="ico-inline" />} {a.name || a.url}
                     {a.type === 'link' && a.name && a.name !== a.url && (
                       <span style={{ color: '#be185d' }}> — {a.url}</span>
                     )}
@@ -747,7 +748,7 @@ export default function AdminNoticesPage() {
                             border: '1px solid #fbcfe8',
                           }}
                         >
-                          {a.type === 'pdf' ? '📄' : '🔗'} {a.name}
+                          {a.type === 'pdf' ? <FileText size={14} className="ico-inline" /> : <Link2 size={14} className="ico-inline" />} {a.name}
                         </a>
                       );
                     })}

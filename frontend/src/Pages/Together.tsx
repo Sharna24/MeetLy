@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CalendarX2, Clock3, Ghost, HandHeart, Lock, UserPlus, Users } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { getFreeNow, getTogether } from '../services/availabilityApi';
 import { getFriends } from '../services/friendsApi';
@@ -50,20 +51,23 @@ export default function Together() {
   return (
     <div>
       <div className="page-head">
-        <h1>Find a time together 🔎</h1>
+        <div>
+          <h1>Find a time together</h1>
+          <p className="page-sub">Pick friends and a day. Meetly finds the times you are all free.</p>
+        </div>
       </div>
 
       {friends.length === 0 ? (
-        <div className="panel center">
-          <div className="big-emoji">👯</div>
+        <div className="panel center empty-state">
+          <div className="empty-icon"><Users /></div>
           <p className="muted">You need friends first. Add a classmate, then come back.</p>
-          <Link to="/friends"><button>Find friends</button></Link>
+          <Link to="/friends" className="btn"><UserPlus size={16} /> Find friends</Link>
         </div>
       ) : (
         <>
           <div className="panel">
             <h2>1. Who is coming? <span className="muted small">(up to {MAX_FRIENDS})</span></h2>
-            <div className="people">
+            <div className="pick-list">
               {friends.map((f) => {
                 const on = chosen.includes(f.user.id);
                 const full = !on && chosen.length >= MAX_FRIENDS;
@@ -76,7 +80,7 @@ export default function Together() {
                       onChange={() => toggle(f.user.id)}
                     />
                     <span>{name(f.user)}</span>
-                    {f.user.ghostMode && <span className="tag ghost">👻 Ghost Mode</span>}
+                    {f.user.ghostMode && <span className="tag ghost"><Ghost /> Ghost Mode</span>}
                   </label>
                 );
               })}
@@ -105,14 +109,18 @@ export default function Together() {
                 {result.needsMyRoutine && (
                   <p className="warn-list">Add your own routine first, so we know when you are free. <Link to="/routine">Go to Routine</Link></p>
                 )}
-                {result.hidden.length > 0 && (
-                  <p className="muted small">👻 Left out (Ghost Mode): {result.hidden.map(name).join(', ')}</p>
-                )}
-                {result.notShared.length > 0 && (
-                  <p className="muted small">🔒 Left out (routine is private): {result.notShared.map(name).join(', ')}</p>
-                )}
-                {result.noRoutine.length > 0 && (
-                  <p className="muted small">📅 Left out (no routine yet): {result.noRoutine.map(name).join(', ')}</p>
+                {(result.hidden.length > 0 || result.notShared.length > 0 || result.noRoutine.length > 0) && (
+                  <ul className="home-notes">
+                    {result.hidden.length > 0 && (
+                      <li><Ghost size={16} /> Left out (Ghost Mode): {result.hidden.map(name).join(', ')}</li>
+                    )}
+                    {result.notShared.length > 0 && (
+                      <li><Lock size={16} /> Left out (routine is private): {result.notShared.map(name).join(', ')}</li>
+                    )}
+                    {result.noRoutine.length > 0 && (
+                      <li><CalendarX2 size={16} /> Left out (no routine yet): {result.noRoutine.map(name).join(', ')}</li>
+                    )}
+                  </ul>
                 )}
 
                 {!result.needsMyRoutine && result.people.length > 0 && result.slots.length === 0 && (
@@ -125,12 +133,14 @@ export default function Together() {
                     <div className="chips">
                       {result.slots.map((s) => (
                         <span key={s.startMin} className="chip">
-                          {formatMin(s.startMin)} - {formatMin(s.endMin)} ({durationText(s.endMin - s.startMin)})
+                          <Clock3 size={14} /> {formatMin(s.startMin)} - {formatMin(s.endMin)} ({durationText(s.endMin - s.startMin)})
                         </span>
                       ))}
                     </div>
                     {result.people.length === 1 ? (
-                      <Link to={`/pokes?friend=${result.people[0].id}`}><button>💌 Poke {name(result.people[0])}</button></Link>
+                      <div className="form-actions">
+                        <Link to={`/pokes?friend=${result.people[0].id}`} className="btn"><HandHeart size={16} /> Poke {name(result.people[0])}</Link>
+                      </div>
                     ) : (
                       <p className="muted small">Group pokes are coming later. For now, poke one friend at a time and pick one of these times.</p>
                     )}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Flag, Ghost, ShieldCheck, UserRound, X } from 'lucide-react';
 import { errorMessage } from '../../services/api';
 import {
   getBlockReviews,
@@ -262,7 +263,7 @@ export default function AdminBlockReviewsPage() {
             color: '#be185d',
           }}
         >
-          <div style={{ fontSize: 28, marginBottom: 8 }}>🕊️</div>
+          <div style={{ marginBottom: 8 }}><ShieldCheck size={30} /></div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'pending' ? 'No pending block review requests' : 'Nothing here yet'}
           </strong>
@@ -321,7 +322,7 @@ export default function AdminBlockReviewsPage() {
                         flexShrink: 0,
                       }}
                     >
-                      👤
+                      <UserRound size={20} />
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
@@ -341,7 +342,7 @@ export default function AdminBlockReviewsPage() {
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {request.report ? (
                   <span style={{ ...badgeBase, background: '#fff5f7', color: '#9d174d', border: '1px solid #fbcfe8' }}>
-                    🚩 {request.report.category}
+                    <Flag size={13} className="ico-inline" /> {request.report.category}
                   </span>
                 ) : (
                   <span style={{ ...badgeBase, background: '#f3f4f6', color: '#4b5563', border: '1px solid #e5e7eb' }}>
@@ -355,7 +356,7 @@ export default function AdminBlockReviewsPage() {
                 )}
                 {request.user?.ghostMode && (
                   <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                    👻 Ghost Mode
+                    <Ghost size={13} className="ico-inline" /> Ghost Mode
                   </span>
                 )}
               </div>
@@ -374,7 +375,7 @@ export default function AdminBlockReviewsPage() {
                   fontWeight: 700,
                 }}
               >
-                {request.status === 'pending' ? 'Click to review →' : 'View details →'}
+                {request.status === 'pending' ? 'Click to review' : 'View details'} <ArrowRight size={14} className="ico-inline" />
               </div>
             </button>
           ))}
@@ -420,7 +421,7 @@ export default function AdminBlockReviewsPage() {
                   flexShrink: 0,
                 }}
               >
-                ✕
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -470,7 +471,7 @@ export default function AdminBlockReviewsPage() {
                     fontSize: 22,
                   }}
                 >
-                  👤
+                  <UserRound size={22} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -547,7 +548,7 @@ export default function AdminBlockReviewsPage() {
                 >
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}>
-                      🚩 {selected.report.category}
+                      <Flag size={13} className="ico-inline" /> {selected.report.category}
                     </span>
                     <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8', textTransform: 'capitalize' }}>
                       Report status: {selected.report.status}

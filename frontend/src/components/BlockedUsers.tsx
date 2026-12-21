@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Ban, ShieldCheck } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { getBlockedUsers, unblockUser } from '../services/blocksApi';
 import { BlockedUserRow } from '../types/reports';
@@ -47,7 +48,7 @@ export default function BlockedUsers() {
     <section className="panel blocked-users" id="blocked-users" aria-labelledby="blocked-users-title">
       <div className="ghost-head">
         <div>
-          <h2 id="blocked-users-title">🚫 Blocked users</h2>
+          <h2 id="blocked-users-title"><Ban size={20} /> Blocked users</h2>
           <p className="muted small" style={{ margin: 0 }}>
             Users you have blocked. They cannot message, poke, or see your routine, free time, location, or posts —
             and you cannot see theirs. Your friendship is hidden while blocked and comes back when you unblock.
@@ -77,6 +78,7 @@ export default function BlockedUsers() {
 
       {rows !== null && rows.length === 0 && (
         <p className="muted blocked-empty">
+          <ShieldCheck size={18} />
           You have not blocked anyone. When you report something, you can choose to block that user from the
           follow-up popup.
         </p>

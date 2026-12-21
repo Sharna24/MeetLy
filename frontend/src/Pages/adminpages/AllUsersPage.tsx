@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Ghost } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 
 interface UserRow {
@@ -218,7 +219,7 @@ export default function AllUsersPage() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          👻 Ghost Mode
+                          <Ghost size={13} className="ico-inline" /> Ghost Mode
                         </span>
                       )}
                     </div>

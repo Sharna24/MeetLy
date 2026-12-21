@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlarmClock, CircleCheck, ClipboardList, Flag, Ghost, Medal, PartyPopper, TriangleAlert, UserRound, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../services/api';
@@ -493,7 +494,7 @@ export default function AdminTasksPage() {
           }}
         >
           <div style={{ fontSize: 28, marginBottom: 8 }}>
-            {activeTab === 'done' ? '✅' : activeTab === 'overdue' ? '🎉' : '🗂️'}
+            {activeTab === 'done' ? <CircleCheck size={30} /> : activeTab === 'overdue' ? <PartyPopper size={30} /> : <ClipboardList size={30} />}
           </div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'overdue'
@@ -589,7 +590,7 @@ export default function AdminTasksPage() {
                     }}
                     title={new Date(task.dueDate).toLocaleString()}
                   >
-                    {overdue ? '⚠ Overdue · ' : '⏰ Due '}
+                    {overdue ? <><TriangleAlert size={13} className="ico-inline" /> Overdue · </> : <><AlarmClock size={13} className="ico-inline" /> Due </>}
                     {formatDate(task.dueDate)}
                   </span>
                 </div>
@@ -619,7 +620,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        🚩 View report
+                        <Flag size={14} className="ico-inline" /> View report
                       </button>
                     )}
                     {task.relatedUser && (
@@ -637,7 +638,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        👤 View user
+                        <UserRound size={14} className="ico-inline" /> View user
                       </button>
                     )}
                   </div>
@@ -914,7 +915,7 @@ export default function AdminTasksPage() {
                   flexShrink: 0,
                 }}
               >
-                ✕
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -930,7 +931,7 @@ export default function AdminTasksPage() {
               </span>
               {taskIsOverdue(viewing) && (
                 <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5' }}>
-                  ⚠ Overdue
+                  <TriangleAlert size={13} className="ico-inline" /> Overdue
                 </span>
               )}
             </div>
@@ -996,7 +997,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    🚩 Open related report
+                    <Flag size={14} className="ico-inline" /> Open related report
                   </button>
                 )}
                 {viewing.relatedUser && (
@@ -1014,7 +1015,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    👤 Open related user
+                    <UserRound size={14} className="ico-inline" /> Open related user
                   </button>
                 )}
               </div>
@@ -1131,7 +1132,7 @@ export default function AdminTasksPage() {
         >
           <div style={{ ...modalCard, width: 'min(520px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843' }}>🚩 Related Report</h3>
+              <h3 style={{ margin: 0, color: '#831843' }}><Flag size={18} className="ico-inline" /> Related Report</h3>
               <button
                 type="button"
                 onClick={() => setReportPopup(null)}
@@ -1147,7 +1148,7 @@ export default function AdminTasksPage() {
                   fontWeight: 700,
                 }}
               >
-                ✕
+                <X size={16} className="ico-block" />
               </button>
             </div>
             <div style={{ display: 'grid', gap: 8, marginTop: 14, fontSize: 13 }}>
@@ -1191,7 +1192,7 @@ export default function AdminTasksPage() {
         >
           <div style={{ ...modalCard, width: 'min(480px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843' }}>👤 Related User</h3>
+              <h3 style={{ margin: 0, color: '#831843' }}><UserRound size={18} className="ico-inline" /> Related User</h3>
               <button
                 type="button"
                 onClick={() => setUserPopup(null)}
@@ -1207,7 +1208,7 @@ export default function AdminTasksPage() {
                   fontWeight: 700,
                 }}
               >
-                ✕
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -1230,7 +1231,7 @@ export default function AdminTasksPage() {
                     fontSize: 20,
                   }}
                 >
-                  👤
+                  <UserRound size={22} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -1268,12 +1269,12 @@ export default function AdminTasksPage() {
               </span>
               {userPopup.ghostMode && (
                 <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                  👻 Ghost Mode
+                  <Ghost size={13} className="ico-inline" /> Ghost Mode
                 </span>
               )}
               {userPopup.badgeTitle && (
                 <span style={{ ...badgeBase, background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>
-                  🏅 {userPopup.badgeTitle}
+                  <Medal size={13} className="ico-inline" /> {userPopup.badgeTitle}
                 </span>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, RefreshCw } from 'lucide-react';
 import { listAdminReports } from '../services/adminReportsApi';
 import { errorMessage } from '../services/api';
 import {
@@ -109,7 +110,7 @@ export default function ReportsTable() {
 
         <div className="reports-filter-actions">
           <button type="button" className="secondary" onClick={() => load(false)} disabled={loading}>
-            ↻ Refresh
+            <RefreshCw size={15} /> Refresh
           </button>
           {hasFilters && (
             <button type="button" className="secondary" onClick={clearFilters}>
@@ -126,7 +127,7 @@ export default function ReportsTable() {
 
       {flash && (
         <p className="success-note" role="status">
-          ✅ {flash}
+          {flash}
         </p>
       )}
 
@@ -171,7 +172,7 @@ export default function ReportsTable() {
                     onClick={() => setSort((s) => (s === 'desc' ? 'asc' : 'desc'))}
                     title="Sort by date"
                   >
-                    Date {sort === 'desc' ? '↓' : '↑'}
+                    <span className="th-sort-label">Date {sort === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}</span>
                     <span className="th-sort-sub">{sort === 'desc' ? 'Newest first' : 'Oldest first'}</span>
                   </button>
                 </th>
