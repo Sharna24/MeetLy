@@ -6,7 +6,7 @@ import { SosAlert } from '../models/sos-alert.entity';
 import { SosResponse } from '../models/sos-response.entity';
 import { TrustedContact } from '../models/trusted-contact.entity';
 import { User } from '../models/user.entity';
-import { VisibilityService } from './visibility.service';
+import { LocationVisibilityService } from './visibility.service';
 
 const MAX_TRUSTED = 5;
 
@@ -24,7 +24,7 @@ export class SosService {
     @InjectRepository(SosAlert) private readonly alerts: Repository<SosAlert>,
     @InjectRepository(SosResponse) private readonly responses: Repository<SosResponse>,
     @InjectRepository(User) private readonly users: Repository<User>,
-    private readonly visibility: VisibilityService,
+    private readonly visibility: LocationVisibilityService,
   ) {}
 
   // ---------- trusted friends ----------

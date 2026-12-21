@@ -6,7 +6,7 @@ import { SosResponse } from '../models/sos-response.entity';
 import { TrustedContact } from '../models/trusted-contact.entity';
 import { User } from '../models/user.entity';
 import { SosService } from '../services/sos.service';
-import { LocationModule } from './location.module'; // exports VisibilityService
+import { LocationModule } from './location.module'; // exports LocationVisibilityService
 
 @Module({
   imports: [TypeOrmModule.forFeature([TrustedContact, SosAlert, SosResponse, User]), LocationModule],
