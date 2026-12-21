@@ -1,5 +1,7 @@
 import { NotificationsModule } from './modules/notifications.module';
 import { ChatModule } from './modules/chat.module';
+import { GroupsModule } from './modules/groups.module';
+import { GroupPokesModule } from './modules/group-pokes.module';
 import { AvailabilityModule } from './modules/availability.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -59,6 +61,8 @@ import { PostsModule } from './modules/posts.module';
     AvailabilityModule,
     NotificationsModule,
     ChatModule,
+    GroupsModule,
+    GroupPokesModule,
     AdminModule,
     ReportsModule,
     NoticesModule,

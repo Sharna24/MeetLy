@@ -5,6 +5,7 @@ import MainLayout from './layouts/MainLayout';
 import Home from './Pages/Home';
 import Friends from './Pages/Friends';
 import Pokes from './Pages/Pokes';
+import GroupPokes from './Pages/GroupPokes';
 import Together from './Pages/Together';
 import Notifications from './Pages/Notifications';
 import Chat from './Pages/Chat';
@@ -70,6 +71,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="friends" element={<Friends />} />
         <Route path="pokes" element={<Pokes />} />
+        <Route path="group-pokes" element={<GroupPokes />} />
         <Route path="together" element={<Together />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="chat" element={<Chat />} />
