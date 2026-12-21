@@ -19,10 +19,20 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly tasks: AdminTasksService,
     private readonly blockReviews: BlockReviewsService,
-    config: ConfigService,
+    private readonly config: ConfigService,
   ) {
     this.studentDomain = (config.get<string>('STUDENT_DOMAIN') ?? 'g.bracu.ac.bd').toLowerCase();
     this.facultyDomain = (config.get<string>('FACULTY_DOMAIN') ?? 'bracu.ac.bd').toLowerCase();
+  }
+
+  // Emails listed in ADMIN_EMAILS (comma-separated) automatically get the admin role on login.
+  private isConfiguredAdmin(email: string): boolean {
+    const raw = this.config.get<string>('ADMIN_EMAILS') ?? '';
+    return raw
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean)
+      .includes(email.toLowerCase());
   }
 
   // Which role does this email get? Returns null if the domain is not allowed.
@@ -42,11 +52,12 @@ export class AuthService {
     }
 
     const email = profile.email.toLowerCase();
-    const role = this.roleForEmail(email);
-    if (!role) {
+    const domainRole = this.roleForEmail(email);
+    if (!domainRole) {
       throw new ForbiddenException('Please sign in with your BRAC University Google account');
     }
 
+    const shouldBeAdmin = this.isConfiguredAdmin(email);
     let user = await this.users.findByEmail(email);
     if (!user) {
       user = await this.users.create({
@@ -54,10 +65,12 @@ export class AuthService {
         googleId: profile.sub,
         name: profile.name ?? null,
         avatarUrl: profile.picture ?? null,
-        role,
-        isVerified: role === 'student',
+        role: shouldBeAdmin ? 'admin' : domainRole,
+        isVerified: shouldBeAdmin || domainRole === 'student',
         status: 'active',
       });
+    } else if (shouldBeAdmin && (user.role !== 'admin' || !user.isVerified)) {
+      user = (await this.users.promoteToAdmin(user.id)) ?? { ...user, role: 'admin', isVerified: true };
     }
     // A timed suspension ends automatically once its end time has passed.
     if (user.status === 'blocked' && user.suspendedUntil && new Date(user.suspendedUntil).getTime() <= Date.now()) {

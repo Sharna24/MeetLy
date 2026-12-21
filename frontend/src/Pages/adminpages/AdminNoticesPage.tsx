@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FileText, Link2 } from 'lucide-react';
+import { Download, FileText, Link2 } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 import {
   createNotice,
   deleteNotice,
+  downloadNoticePdf,
   getAdminNotices,
+  NoticeAttachment,
   NoticeAttachmentInput,
   NoticeItem,
   updateNotice,
@@ -43,6 +45,7 @@ export default function AdminNoticesPage() {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<NoticeAttachmentInput[]>([]);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkName, setLinkName] = useState('');
@@ -188,6 +191,18 @@ export default function AdminNoticesPage() {
 
   const removeAttachment = (index: number) => {
     setAttachments((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleDownloadPdf = async (attachment: NoticeAttachment) => {
+    setDownloadingId(attachment.id);
+    setError('');
+    try {
+      await downloadNoticePdf(attachment);
+    } catch (e) {
+      setError(errorMessage(e, `Could not download "${attachment.name}".`));
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const handleDelete = async (n: NoticeItem) => {
@@ -727,14 +742,58 @@ export default function AdminNoticesPage() {
                 {n.attachments.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>
                     {n.attachments.map((a) => {
-                      const href =
-                        a.type === 'pdf'
-                          ? `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`
-                          : a.url;
+                      if (a.type === 'pdf') {
+                        const href = `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`;
+                        const busy = downloadingId === a.id;
+                        return (
+                          <span key={a.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{
+                                padding: '4px 10px',
+                                borderRadius: 999,
+                                background: '#fce7f3',
+                                color: '#9d174d',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                textDecoration: 'none',
+                                border: '1px solid #fbcfe8',
+                              }}
+                            >
+                              <FileText size={14} className="ico-inline" /> {a.name}
+                            </a>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleDownloadPdf(a)}
+                              aria-label={`Download ${a.name}`}
+                              title={`Download ${a.name}`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                padding: '4px 10px',
+                                borderRadius: 999,
+                                background: '#ffffff',
+                                color: '#be185d',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                border: '1px solid #f9a8d4',
+                                cursor: busy ? 'wait' : 'pointer',
+                                marginTop: 0,
+                              }}
+                            >
+                              <Download size={13} className="ico-inline" /> {busy ? 'Downloading…' : 'Download'}
+                            </button>
+                          </span>
+                        );
+                      }
                       return (
                         <a
                           key={a.id}
-                          href={href}
+                          href={a.url}
                           target="_blank"
                           rel="noreferrer"
                           style={{
@@ -748,7 +807,7 @@ export default function AdminNoticesPage() {
                             border: '1px solid #fbcfe8',
                           }}
                         >
-                          {a.type === 'pdf' ? <FileText size={14} className="ico-inline" /> : <Link2 size={14} className="ico-inline" />} {a.name}
+                          <Link2 size={14} className="ico-inline" /> {a.name}
                         </a>
                       );
                     })}

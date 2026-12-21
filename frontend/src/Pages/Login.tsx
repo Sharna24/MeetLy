@@ -1,7 +1,7 @@
 import { GoogleLogin } from '@react-oauth/google';
 import { FormEvent, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Ban, BookUser, CalendarDays, CircleCheck, Flower2, GraduationCap, HandHeart, Hourglass, Lock, Users, X } from 'lucide-react';
+import { Ban, BookUser, CalendarDays, CircleCheck, Flower2, GraduationCap, HandHeart, Hourglass, Lock, ShieldCheck, UserRound, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { blockedLoginInfo, errorMessage } from '../services/api';
 import { requestBlockReview } from '../services/blockReviewsApi';
@@ -16,8 +16,9 @@ export default function Login() {
   const [reviewEmail, setReviewEmail] = useState('');
   const [reviewError, setReviewError] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
+  const [showRolePicker, setShowRolePicker] = useState(false);
 
-  if (!loading && user) return <Navigate to="/" replace />;
+  if (!loading && user && !showRolePicker) return <Navigate to="/" replace />;
 
   const closeBlockDialog = () => {
     if (reviewBusy) return;
@@ -86,7 +87,11 @@ export default function Login() {
               setError('');
               setBlockView(null);
               try {
-                await loginWithGoogle(res.credential!);
+                const loggedIn = await loginWithGoogle(res.credential!);
+                if (loggedIn.role === 'admin') {
+                  setShowRolePicker(true);
+                  return;
+                }
                 navigate('/');
               } catch (e) {
                 const blocked = blockedLoginInfo(e);
@@ -110,6 +115,49 @@ export default function Login() {
           <span><BookUser size={14} /> Faculty: @bracu.ac.bd</span>
         </p>
       </div>
+
+      {showRolePicker && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) navigate('/', { replace: true });
+          }}
+        >
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="role-picker-title">
+            <div className="modal-head">
+              <div className="modal-icon tone-violet"><ShieldCheck size={24} /></div>
+              <button
+                type="button"
+                className="modal-x"
+                aria-label="Continue as User"
+                onClick={() => navigate('/', { replace: true })}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <h2 id="role-picker-title">Where would you like to go?</h2>
+            <p className="muted">
+              Your account has admin access. Choose whether to open the Admin Dashboard or the regular User App.
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => navigate('/', { replace: true })}
+              >
+                <UserRound size={16} /> User App
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard', { replace: true })}
+              >
+                <ShieldCheck size={16} /> Admin Dashboard
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {blockView && (
         <div

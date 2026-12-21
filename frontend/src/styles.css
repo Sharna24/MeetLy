@@ -602,6 +602,10 @@ button.day-chip.on, button.day-chip.on:hover:not(:disabled) { background: var(--
 .notice-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .file-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-full); background: var(--brand-50); border: 1px solid var(--brand-100); color: var(--brand-800); font-size: .82rem; font-weight: 600; text-decoration: none; }
 .file-chip:hover { background: var(--brand-100); color: var(--brand-900); }
+.notice-file-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.file-chip-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--brand-200); color: var(--brand-700); font-size: .8rem; font-weight: 600; cursor: pointer; margin-top: 0; }
+.file-chip-btn:hover:not(:disabled) { background: var(--brand-50); color: var(--brand-900); border-color: var(--brand-300); }
+.file-chip-btn:disabled { opacity: .65; cursor: wait; }
 
 /* ---------- Login ---------- */
 .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; background: radial-gradient(900px 520px at 8% -8%, var(--pink-100) 0%, transparent 60%), radial-gradient(800px 480px at 105% 8%, var(--brand-100) 0%, transparent 55%), var(--bg); }

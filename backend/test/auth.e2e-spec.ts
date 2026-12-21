@@ -13,6 +13,7 @@ const FAKE: Record<string, GoogleProfile> = {
   'gmail': { sub: 'g-3', email: 'e2e-someone@gmail.com', emailVerified: true, name: 'Outsider' },
   'unverified': { sub: 'g-4', email: 'e2e-unverified@g.bracu.ac.bd', emailVerified: false },
   'lookalike': { sub: 'g-5', email: 'e2e-fake@g.bracu.ac.bd.evil.com', emailVerified: true },
+  'listed-admin': { sub: 'g-6', email: 'e2e-listed-admin@g.bracu.ac.bd', emailVerified: true, name: 'Listed Admin' },
 };
 const fakeVerifier = {
   async verify(token: string) {
@@ -31,6 +32,7 @@ describe('Login with BRAC University Google account', () => {
     process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgres://meetly:meetly@localhost:5432/meetly';
     process.env.STUDENT_DOMAIN = 'g.bracu.ac.bd';
     process.env.FACULTY_DOMAIN = 'bracu.ac.bd';
+    process.env.ADMIN_EMAILS = ' E2E-LISTED-ADMIN@g.bracu.ac.bd , other@g.bracu.ac.bd ';
     process.env.NODE_ENV = 'test';
 
     const mod = await Test.createTestingModule({ imports: [AppModule] })
@@ -123,5 +125,22 @@ describe('Login with BRAC University Google account', () => {
     await request(app.getHttpServer()).post('/auth/google').send({ credential: 'student-ok' }).expect(200);
     const rows = await db.query(`SELECT count(*)::int AS n FROM users WHERE email = 'e2e-student@g.bracu.ac.bd'`);
     expect(rows[0].n).toBe(1);
+  });
+
+  it('grants admin role automatically to emails listed in ADMIN_EMAILS', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/auth/google')
+      .send({ credential: 'listed-admin' })
+      .expect(200);
+    expect(res.body).toMatchObject({
+      email: 'e2e-listed-admin@g.bracu.ac.bd',
+      role: 'admin',
+      isVerified: true,
+    });
+    const cookie = res.headers['set-cookie'];
+    await request(app.getHttpServer())
+      .get('/admin/dashboard')
+      .set('Cookie', cookie)
+      .expect(200);
   });
 });
