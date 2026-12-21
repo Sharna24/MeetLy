@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
 import { ArrowLeft, CalendarClock, CalendarDays, Check, CircleCheck, CircleSlash, Clock3, Hourglass, Send, Undo2, X } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { acceptPoke, cancelPoke, counterPoke, rejectPoke } from '../services/pokesApi';
@@ -112,6 +114,12 @@ export default function PokeCard({ poke, kind, today, lastDay, onChanged, onRepo
         {kind === 'waiting' && poke.iAmSender && (
           <div className="form-actions">
             <button className="secondary" disabled={busy} onClick={() => run(() => cancelPoke(poke.id))}><Undo2 size={16} /> Take it back</button>
+          </div>
+        )}
+
+        {kind === 'plan' && (
+          <div className="form-actions">
+            <Link className="btn secondary" to={`/chat?friend=${poke.other.id}`}><MessageCircle size={16} /> Message {name}</Link>
           </div>
         )}
 

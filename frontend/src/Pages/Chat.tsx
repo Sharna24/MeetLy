@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
 import { announceChat, deleteMessage, getConversations, getThread, markThreadRead, sendMessage } from '../services/chatApi';
 import ReportFlow from '../components/ReportFlow';
+import GroupChat, { ChatTabs } from '../components/GroupChat';
+import { AttachButton, AttachPreview, ChatPicture } from '../components/ChatPicture';
 import { getSocket } from '../services/socket';
 import { ChatMessage, Conversation, Thread } from '../types/chat';
 import { ReportTarget } from '../types/reports';
@@ -38,6 +40,7 @@ export default function Chat() {
   const [list, setList] = useState<Conversation[] | null>(null);
   const [thread, setThread] = useState<Thread | null>(null);
   const [text, setText] = useState('');
+  const [picture, setPicture] = useState<File | null>(null); // a picture waiting to be sent
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null); // message waiting for "Unsend? Yes / No"
@@ -79,6 +82,7 @@ export default function Chat() {
     setConfirmId(null);
     setText('');
     setReportTarget(null);
+    setPicture(null); // forget the picture
     if (friendId) loadThread(friendId);
   }, [friendId, loadThread]);
 
@@ -143,13 +147,14 @@ export default function Chat() {
 
   async function send() {
     const body = text.trim();
-    if (!friendId || !body || sending) return;
+    if (!friendId || (!body && !picture) || sending) return;
     setSending(true);
     try {
-      const m = await sendMessage(friendId, body);
+      const m = await sendMessage(friendId, body, picture);
       stick.current = true;
       setThread((t) => (t && !t.messages.some((x) => x.id === m.id) ? { ...t, messages: [...t.messages, m] } : t));
       setText('');
+      setPicture(null); // picture sent
       setError('');
       loadList();
     } catch (e) {
@@ -187,6 +192,8 @@ export default function Chat() {
 
   // ---------- screen ----------
 
+  if (params.get('tab') === 'groups') return <GroupChat />;
+
   const lastMine = thread ? [...thread.messages].reverse().find((m) => m.senderId === me) : undefined;
 
   return (
@@ -197,6 +204,8 @@ export default function Chat() {
           {live ? 'Live' : 'Reconnecting…'}
         </span>
       </div>
+
+      <ChatTabs active="friends" />
 
       <div className={`chat ${friendId ? 'open' : ''}`}>
         {/* ---- the friends on the left ---- */}
@@ -217,7 +226,7 @@ export default function Chat() {
               <span className="chat-row-text">
                 <strong>{nameOf(c.friend)}</strong>
                 <span className="muted small chat-preview">
-                  {c.lastMessage ? `${c.lastMessage.senderId === me ? 'You: ' : ''}${c.lastMessage.body}` : 'Say hello'}
+                  {c.lastMessage ? `${c.lastMessage.senderId === me ? 'You: ' : ''}${c.lastMessage.body || 'Photo'}` : 'Say hello'}
                 </span>
               </span>
               {c.unread > 0 && <span className="nav-badge">{c.unread}</span>}
@@ -289,7 +298,8 @@ export default function Chat() {
                         }
                       >
                         <div className={`bubble ${mine ? 'mine' : ''}`}>
-                          <div className="bubble-text">{m.body}</div>
+                          {m.imageUrl && <ChatPicture url={m.imageUrl} />}
+                          {m.body && <div className="bubble-text">{m.body}</div>}
                           <div className="bubble-meta">
                             {clock(m.createdAt)}
                             {mine && m.id === lastMine?.id && m.read && <><CheckCheck size={13} aria-hidden="true" /> Seen</>}
@@ -318,7 +328,9 @@ export default function Chat() {
 
               {error && <p className="error chat-error">{error}</p>}
 
+              {picture && <AttachPreview file={picture} onRemove={() => setPicture(null)} disabled={sending} />}
               <div className="chat-compose">
+                <AttachButton onPick={(f) => { setPicture(f); setError(''); }} onError={setError} disabled={!thread || sending} />
                 <textarea
                   value={text}
                   maxLength={MAX_LENGTH}
@@ -330,7 +342,7 @@ export default function Chat() {
                   onKeyDown={onKey}
                   disabled={!thread}
                 />
-                <button type="button" onClick={send} disabled={!thread || sending || text.trim() === ''} aria-label="Send message">
+                <button type="button" onClick={send} disabled={!thread || sending || (text.trim() === '' && !picture)} aria-label="Send message">
                   <SendHorizontal size={18} /> <span className="send-label">Send</span>
                 </button>
               </div>
