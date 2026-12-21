@@ -46,11 +46,11 @@ export default function AdminProfilePage() {
     <div
       style={{
         background: '#ffffff',
-        border: '1px solid #fbcfe8',
+        border: '1px solid #ddd6fe',
         borderRadius: 16,
         padding: 24,
         maxWidth: 640,
-        boxShadow: '0 4px 16px rgba(219, 39, 119, 0.06)',
+        boxShadow: '0 4px 16px rgba(124, 58, 237, 0.06)',
       }}
     >
       <div
@@ -69,29 +69,29 @@ export default function AdminProfilePage() {
               width: 64,
               height: 64,
               borderRadius: '50%',
-              background: '#fce7f3',
-              color: '#be185d',
+              background: '#ede9fe',
+              color: '#6d28d9',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 28,
               fontWeight: 700,
-              border: '2px solid #f9a8d4',
+              border: '2px solid #c4b5fd',
             }}
           >
             {(name || user?.name || 'A')[0].toUpperCase()}
           </div>
           <div>
-            <h3 style={{ margin: 0, color: '#9d174d' }}>{user?.name || name || 'Admin'}</h3>
-            <div style={{ color: '#be185d', fontSize: 14 }}>{user?.email}</div>
+            <h3 style={{ margin: 0, color: '#5b21b6' }}>{user?.name || name || 'Admin'}</h3>
+            <div style={{ color: '#6d28d9', fontSize: 14 }}>{user?.email}</div>
             <span
               style={{
                 display: 'inline-block',
                 marginTop: 6,
                 padding: '2px 10px',
                 borderRadius: 999,
-                background: '#fce7f3',
-                color: '#be185d',
+                background: '#ede9fe',
+                color: '#6d28d9',
                 fontSize: 12,
                 fontWeight: 600,
               }}
@@ -109,7 +109,7 @@ export default function AdminProfilePage() {
               padding: '8px 16px',
               borderRadius: 10,
               border: 'none',
-              background: '#db2777',
+              background: '#7c3aed',
               color: '#ffffff',
               fontWeight: 600,
               cursor: 'pointer',
@@ -127,9 +127,9 @@ export default function AdminProfilePage() {
             marginBottom: 16,
             padding: '10px 12px',
             borderRadius: 10,
-            background: '#fdf2f8',
-            border: '1px solid #f9a8d4',
-            color: '#9d174d',
+            background: '#f5f3ff',
+            border: '1px solid #c4b5fd',
+            color: '#5b21b6',
             fontSize: 13,
           }}
         >
@@ -154,7 +154,7 @@ export default function AdminProfilePage() {
       )}
 
       {!editing ? (
-        <div style={{ display: 'grid', gap: 12, fontSize: 14, color: '#831843' }}>
+        <div style={{ display: 'grid', gap: 12, fontSize: 14, color: '#4c1d95' }}>
           <div>
             <strong>Name:</strong> {user?.name || '—'}
           </div>
@@ -173,7 +173,7 @@ export default function AdminProfilePage() {
         </div>
       ) : (
         <form onSubmit={handleSave} style={{ display: 'grid', gap: 14 }}>
-          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#9d174d', fontWeight: 600 }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>
             Name
             <input
               type="text"
@@ -183,14 +183,14 @@ export default function AdminProfilePage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
+                border: '1px solid #c4b5fd',
                 outline: 'none',
                 fontSize: 14,
               }}
             />
           </label>
 
-          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#9d174d', fontWeight: 600 }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>
             Department
             <input
               type="text"
@@ -200,14 +200,14 @@ export default function AdminProfilePage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
+                border: '1px solid #c4b5fd',
                 outline: 'none',
                 fontSize: 14,
               }}
             />
           </label>
 
-          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#9d174d', fontWeight: 600 }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>
             Bio
             <textarea
               value={bio}
@@ -217,7 +217,7 @@ export default function AdminProfilePage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
+                border: '1px solid #c4b5fd',
                 outline: 'none',
                 fontSize: 14,
                 resize: 'vertical',
@@ -233,7 +233,7 @@ export default function AdminProfilePage() {
                 padding: '8px 16px',
                 borderRadius: 10,
                 border: 'none',
-                background: '#db2777',
+                background: '#7c3aed',
                 color: '#ffffff',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -254,9 +254,9 @@ export default function AdminProfilePage() {
               style={{
                 padding: '8px 16px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
-                background: '#fff5f7',
-                color: '#be185d',
+                border: '1px solid #c4b5fd',
+                background: '#faf9ff',
+                color: '#6d28d9',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontSize: 13,

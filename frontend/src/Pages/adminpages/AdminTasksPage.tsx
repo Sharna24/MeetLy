@@ -59,20 +59,20 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
 const inputStyle: React.CSSProperties = {
   padding: '9px 12px',
   borderRadius: 10,
-  border: '1px solid #f9a8d4',
+  border: '1px solid #c4b5fd',
   outline: 'none',
   fontSize: 14,
   width: '100%',
   boxSizing: 'border-box',
   background: '#ffffff',
-  color: '#4a044e',
+  color: '#1f1b2d',
 };
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 12,
   fontWeight: 700,
-  color: '#9d174d',
+  color: '#5b21b6',
   marginBottom: 5,
 };
 
@@ -90,7 +90,7 @@ const badgeBase: React.CSSProperties = {
 const modalOverlay: React.CSSProperties = {
   position: 'fixed',
   inset: 0,
-  background: 'rgba(74, 4, 78, 0.45)',
+  background: 'rgba(31, 27, 45, 0.45)',
   display: 'grid',
   placeItems: 'center',
   padding: 16,
@@ -103,10 +103,10 @@ const modalCard: React.CSSProperties = {
   overflowY: 'auto',
   background: '#ffffff',
   borderRadius: 18,
-  border: '1px solid #fbcfe8',
+  border: '1px solid #ddd6fe',
   padding: 22,
   boxSizing: 'border-box',
-  boxShadow: '0 24px 60px rgba(74, 4, 78, 0.25)',
+  boxShadow: '0 24px 60px rgba(31, 27, 45, 0.25)',
 };
 
 function pad(n: number) {
@@ -367,7 +367,7 @@ export default function AdminTasksPage() {
       <div
         style={{
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 16,
           padding: 18,
           display: 'flex',
@@ -378,8 +378,8 @@ export default function AdminTasksPage() {
         }}
       >
         <div>
-          <h3 style={{ margin: 0, color: '#9d174d' }}>Task Scheduler</h3>
-          <p style={{ margin: '4px 0 0', color: '#be185d', fontSize: 13 }}>
+          <h3 style={{ margin: 0, color: '#5b21b6' }}>Task Scheduler</h3>
+          <p style={{ margin: '4px 0 0', color: '#6d28d9', fontSize: 13 }}>
             {counts.overdue > 0
               ? `${counts.overdue} overdue task${counts.overdue === 1 ? '' : 's'} need attention.`
               : 'Everything is on track.'}
@@ -392,7 +392,7 @@ export default function AdminTasksPage() {
             padding: '10px 16px',
             borderRadius: 10,
             border: 'none',
-            background: '#db2777',
+            background: '#7c3aed',
             color: '#ffffff',
             fontWeight: 700,
             fontSize: 14,
@@ -440,7 +440,7 @@ export default function AdminTasksPage() {
           gap: 8,
           flexWrap: 'wrap',
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 14,
           padding: 8,
         }}
@@ -462,10 +462,10 @@ export default function AdminTasksPage() {
                 padding: '8px 14px',
                 borderRadius: 10,
                 border: active
-                  ? `1px solid ${isOverdueTab ? '#fca5a5' : '#f9a8d4'}`
+                  ? `1px solid ${isOverdueTab ? '#fca5a5' : '#c4b5fd'}`
                   : '1px solid transparent',
-                background: active ? (isOverdueTab ? '#fee2e2' : '#fce7f3') : 'transparent',
-                color: active ? (isOverdueTab ? '#b91c1c' : '#be185d') : '#9d174d',
+                background: active ? (isOverdueTab ? '#fee2e2' : '#ede9fe') : 'transparent',
+                color: active ? (isOverdueTab ? '#b91c1c' : '#6d28d9') : '#5b21b6',
                 fontWeight: active ? 700 : 500,
                 fontSize: 13,
                 cursor: 'pointer',
@@ -478,8 +478,8 @@ export default function AdminTasksPage() {
                   padding: '1px 6px',
                   borderRadius: 999,
                   fontSize: 11,
-                  background: isOverdueTab && counts.overdue > 0 ? '#dc2626' : '#fce7f3',
-                  color: isOverdueTab && counts.overdue > 0 ? '#ffffff' : '#be185d',
+                  background: isOverdueTab && counts.overdue > 0 ? '#dc2626' : '#ede9fe',
+                  color: isOverdueTab && counts.overdue > 0 ? '#ffffff' : '#6d28d9',
                   boxSizing: 'border-box',
                 }}
               >
@@ -491,22 +491,22 @@ export default function AdminTasksPage() {
       </div>
 
       {loading ? (
-        <p style={{ color: '#9d174d' }}>Loading tasks...</p>
+        <p style={{ color: '#5b21b6' }}>Loading tasks...</p>
       ) : visibleTasks.length === 0 ? (
         <div
           style={{
             background: '#ffffff',
-            border: '1px dashed #f9a8d4',
+            border: '1px dashed #c4b5fd',
             borderRadius: 16,
             padding: 36,
             textAlign: 'center',
-            color: '#be185d',
+            color: '#6d28d9',
           }}
         >
           <div style={{ fontSize: 28, marginBottom: 8 }}>
             {activeTab === 'done' ? <CircleCheck size={30} /> : activeTab === 'overdue' ? <PartyPopper size={30} /> : <ClipboardList size={30} />}
           </div>
-          <strong style={{ color: '#9d174d' }}>
+          <strong style={{ color: '#5b21b6' }}>
             {activeTab === 'overdue'
               ? 'No overdue tasks'
               : activeTab === 'done'
@@ -534,7 +534,7 @@ export default function AdminTasksPage() {
                 key={task.id}
                 style={{
                   background: '#ffffff',
-                  border: overdue ? '1px solid #fca5a5' : '1px solid #fbcfe8',
+                  border: overdue ? '1px solid #fca5a5' : '1px solid #ddd6fe',
                   borderRadius: 16,
                   padding: 16,
                   display: 'flex',
@@ -542,7 +542,7 @@ export default function AdminTasksPage() {
                   gap: 10,
                   boxShadow: overdue
                     ? '0 6px 18px rgba(220, 38, 38, 0.08)'
-                    : '0 4px 14px rgba(219, 39, 119, 0.05)',
+                    : '0 4px 14px rgba(124, 58, 237, 0.05)',
                   minWidth: 0,
                 }}
               >
@@ -550,7 +550,7 @@ export default function AdminTasksPage() {
                   <h4
                     style={{
                       margin: 0,
-                      color: task.status === 'done' ? '#9ca3af' : '#831843',
+                      color: task.status === 'done' ? '#9ca3af' : '#4c1d95',
                       fontSize: 15,
                       lineHeight: 1.35,
                       textDecoration: task.status === 'done' ? 'line-through' : 'none',
@@ -569,7 +569,7 @@ export default function AdminTasksPage() {
                   <p
                     style={{
                       margin: 0,
-                      color: '#6b2153',
+                      color: '#4a4560',
                       fontSize: 13,
                       lineHeight: 1.45,
                       whiteSpace: 'pre-wrap',
@@ -588,15 +588,15 @@ export default function AdminTasksPage() {
                   <span style={{ ...badgeBase, ...STATUS_STYLES[task.status] }}>
                     {STATUS_LABELS[task.status]}
                   </span>
-                  <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8' }}>
+                  <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
                     {TYPE_LABELS[task.type]}
                   </span>
                   <span
                     style={{
                       ...badgeBase,
-                      background: overdue ? '#fee2e2' : task.status === 'done' ? '#f3f4f6' : '#fff5f7',
-                      color: overdue ? '#b91c1c' : task.status === 'done' ? '#4b5563' : '#9d174d',
-                      border: `1px solid ${overdue ? '#fca5a5' : '#fbcfe8'}`,
+                      background: overdue ? '#fee2e2' : task.status === 'done' ? '#f3f4f6' : '#faf9ff',
+                      color: overdue ? '#b91c1c' : task.status === 'done' ? '#4b5563' : '#5b21b6',
+                      border: `1px solid ${overdue ? '#fca5a5' : '#ddd6fe'}`,
                     }}
                     title={new Date(task.dueDate).toLocaleString()}
                   >
@@ -605,7 +605,7 @@ export default function AdminTasksPage() {
                   </span>
                 </div>
 
-                <div style={{ fontSize: 12, color: '#9d174d' }}>
+                <div style={{ fontSize: 12, color: '#5b21b6' }}>
                   {task.status === 'done'
                     ? `Completed ${task.completedAt ? formatDate(task.completedAt) : ''}`
                     : task.assignedTo
@@ -624,9 +624,9 @@ export default function AdminTasksPage() {
                           gap: 4,
                           padding: '4px 10px',
                           borderRadius: 8,
-                          border: '1px solid #f9a8d4',
-                          background: '#fff5f7',
-                          color: '#be185d',
+                          border: '1px solid #c4b5fd',
+                          background: '#faf9ff',
+                          color: '#6d28d9',
                           fontSize: 12,
                           fontWeight: 600,
                           textDecoration: 'none',
@@ -642,9 +642,9 @@ export default function AdminTasksPage() {
                         style={{
                           padding: '4px 10px',
                           borderRadius: 8,
-                          border: '1px solid #f9a8d4',
-                          background: '#fff5f7',
-                          color: '#be185d',
+                          border: '1px solid #c4b5fd',
+                          background: '#faf9ff',
+                          color: '#6d28d9',
                           fontSize: 12,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -660,9 +660,9 @@ export default function AdminTasksPage() {
                         style={{
                           padding: '4px 10px',
                           borderRadius: 8,
-                          border: '1px solid #f9a8d4',
-                          background: '#fff5f7',
-                          color: '#be185d',
+                          border: '1px solid #c4b5fd',
+                          background: '#faf9ff',
+                          color: '#6d28d9',
                           fontSize: 12,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -681,7 +681,7 @@ export default function AdminTasksPage() {
                     flexWrap: 'wrap',
                     marginTop: 'auto',
                     paddingTop: 8,
-                    borderTop: '1px solid #fce7f3',
+                    borderTop: '1px solid #ede9fe',
                   }}
                 >
                   {task.status !== 'done' && (
@@ -709,9 +709,9 @@ export default function AdminTasksPage() {
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      border: '1px solid #f9a8d4',
+                      border: '1px solid #c4b5fd',
                       background: '#ffffff',
-                      color: '#9d174d',
+                      color: '#5b21b6',
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -725,9 +725,9 @@ export default function AdminTasksPage() {
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      border: '1px solid #f9a8d4',
-                      background: '#fce7f3',
-                      color: '#be185d',
+                      border: '1px solid #c4b5fd',
+                      background: '#ede9fe',
+                      color: '#6d28d9',
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -763,7 +763,7 @@ export default function AdminTasksPage() {
       {formOpen && (
         <div style={modalOverlay} onMouseDown={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }}>
           <form style={modalCard} onSubmit={handleSubmit}>
-            <h3 style={{ margin: '0 0 14px', color: '#9d174d' }}>
+            <h3 style={{ margin: '0 0 14px', color: '#5b21b6' }}>
               {editing ? 'Edit Task' : 'Add Task'}
             </h3>
 
@@ -894,9 +894,9 @@ export default function AdminTasksPage() {
                 style={{
                   padding: '9px 16px',
                   borderRadius: 10,
-                  border: '1px solid #f9a8d4',
+                  border: '1px solid #c4b5fd',
                   background: '#ffffff',
-                  color: '#9d174d',
+                  color: '#5b21b6',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -910,7 +910,7 @@ export default function AdminTasksPage() {
                   padding: '9px 18px',
                   borderRadius: 10,
                   border: 'none',
-                  background: '#db2777',
+                  background: '#7c3aed',
                   color: '#ffffff',
                   fontWeight: 700,
                   cursor: saving ? 'wait' : 'pointer',
@@ -928,15 +928,15 @@ export default function AdminTasksPage() {
         <div style={modalOverlay} onMouseDown={(e) => { if (e.target === e.currentTarget) closeViewing(); }}>
           <div style={modalCard}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
-              <h3 style={{ margin: 0, color: '#831843' }}>{viewing.title}</h3>
+              <h3 style={{ margin: 0, color: '#4c1d95' }}>{viewing.title}</h3>
               <button
                 type="button"
                 onClick={() => closeViewing()}
                 aria-label="Close details"
                 style={{
                   border: 'none',
-                  background: '#fce7f3',
-                  color: '#be185d',
+                  background: '#ede9fe',
+                  color: '#6d28d9',
                   width: 32,
                   height: 32,
                   borderRadius: 8,
@@ -956,7 +956,7 @@ export default function AdminTasksPage() {
               <span style={{ ...badgeBase, ...PRIORITY_STYLES[viewing.priority], textTransform: 'capitalize' }}>
                 {viewing.priority} priority
               </span>
-              <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8' }}>
+              <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
                 {TYPE_LABELS[viewing.type]}
               </span>
               {taskIsOverdue(viewing) && (
@@ -967,7 +967,7 @@ export default function AdminTasksPage() {
             </div>
 
             {viewing.description && (
-              <p style={{ whiteSpace: 'pre-wrap', color: '#6b2153', fontSize: 14, lineHeight: 1.5, marginTop: 0 }}>
+              <p style={{ whiteSpace: 'pre-wrap', color: '#4a4560', fontSize: 14, lineHeight: 1.5, marginTop: 0 }}>
                 {viewing.description}
               </p>
             )}
@@ -981,21 +981,21 @@ export default function AdminTasksPage() {
                 fontSize: 13,
               }}
             >
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Due</dt>
-                <dd style={{ margin: '3px 0 0', color: taskIsOverdue(viewing) ? '#b91c1c' : '#831843', fontWeight: 600 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Due</dt>
+                <dd style={{ margin: '3px 0 0', color: taskIsOverdue(viewing) ? '#b91c1c' : '#4c1d95', fontWeight: 600 }}>
                   {formatDate(viewing.dueDate)}
                 </dd>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Assigned to</dt>
-                <dd style={{ margin: '3px 0 0', color: '#831843', fontWeight: 600 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Assigned to</dt>
+                <dd style={{ margin: '3px 0 0', color: '#4c1d95', fontWeight: 600 }}>
                   {viewing.assignedTo ? viewing.assignedTo.name || viewing.assignedTo.email : 'Unassigned'}
                 </dd>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Created</dt>
-                <dd style={{ margin: '3px 0 0', color: '#831843', fontWeight: 600 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Created</dt>
+                <dd style={{ margin: '3px 0 0', color: '#4c1d95', fontWeight: 600 }}>
                   {formatDate(viewing.createdAt)}
                   {viewing.createdBy ? ` · ${viewing.createdBy.name || viewing.createdBy.email}` : ' · Automatic'}
                 </dd>
@@ -1021,9 +1021,9 @@ export default function AdminTasksPage() {
                       gap: 5,
                       padding: '8px 12px',
                       borderRadius: 10,
-                      border: '1px solid #f9a8d4',
-                      background: '#fff5f7',
-                      color: '#be185d',
+                      border: '1px solid #c4b5fd',
+                      background: '#faf9ff',
+                      color: '#6d28d9',
                       fontSize: 13,
                       fontWeight: 600,
                       textDecoration: 'none',
@@ -1039,9 +1039,9 @@ export default function AdminTasksPage() {
                     style={{
                       padding: '8px 12px',
                       borderRadius: 10,
-                      border: '1px solid #f9a8d4',
-                      background: '#fff5f7',
-                      color: '#be185d',
+                      border: '1px solid #c4b5fd',
+                      background: '#faf9ff',
+                      color: '#6d28d9',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1057,9 +1057,9 @@ export default function AdminTasksPage() {
                     style={{
                       padding: '8px 12px',
                       borderRadius: 10,
-                      border: '1px solid #f9a8d4',
-                      background: '#fff5f7',
-                      color: '#be185d',
+                      border: '1px solid #c4b5fd',
+                      background: '#faf9ff',
+                      color: '#6d28d9',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1093,9 +1093,9 @@ export default function AdminTasksPage() {
                 style={{
                   padding: '9px 14px',
                   borderRadius: 10,
-                  border: '1px solid #f9a8d4',
-                  background: '#fce7f3',
-                  color: '#be185d',
+                  border: '1px solid #c4b5fd',
+                  background: '#ede9fe',
+                  color: '#6d28d9',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -1132,8 +1132,8 @@ export default function AdminTasksPage() {
           onMouseDown={(e) => { if (e.target === e.currentTarget && !deleting) setDeleteTarget(null); }}
         >
           <div style={{ ...modalCard, width: 'min(440px, 100%)' }}>
-            <h3 style={{ margin: '0 0 8px', color: '#9d174d' }}>Delete this task?</h3>
-            <p style={{ margin: '0 0 18px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
+            <h3 style={{ margin: '0 0 8px', color: '#5b21b6' }}>Delete this task?</h3>
+            <p style={{ margin: '0 0 18px', color: '#4a4560', fontSize: 14, lineHeight: 1.5 }}>
               “{deleteTarget.title}” will be permanently removed. This cannot be undone.
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
@@ -1144,9 +1144,9 @@ export default function AdminTasksPage() {
                 style={{
                   padding: '9px 16px',
                   borderRadius: 10,
-                  border: '1px solid #f9a8d4',
+                  border: '1px solid #c4b5fd',
                   background: '#ffffff',
-                  color: '#9d174d',
+                  color: '#5b21b6',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -1199,15 +1199,15 @@ export default function AdminTasksPage() {
         >
           <div style={{ ...modalCard, width: 'min(480px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843' }}><UserRound size={18} className="ico-inline" /> Related User</h3>
+              <h3 style={{ margin: 0, color: '#4c1d95' }}><UserRound size={18} className="ico-inline" /> Related User</h3>
               <button
                 type="button"
                 onClick={() => setUserPopup(null)}
                 aria-label="Close user details"
                 style={{
                   border: 'none',
-                  background: '#fce7f3',
-                  color: '#be185d',
+                  background: '#ede9fe',
+                  color: '#6d28d9',
                   width: 32,
                   height: 32,
                   borderRadius: 8,
@@ -1232,7 +1232,7 @@ export default function AdminTasksPage() {
                     width: 48,
                     height: 48,
                     borderRadius: 999,
-                    background: '#fce7f3',
+                    background: '#ede9fe',
                     display: 'grid',
                     placeItems: 'center',
                     fontSize: 20,
@@ -1242,15 +1242,15 @@ export default function AdminTasksPage() {
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, color: '#831843', fontSize: 16, wordBreak: 'break-word' }}>
+                <div style={{ fontWeight: 700, color: '#4c1d95', fontSize: 16, wordBreak: 'break-word' }}>
                   {userPopup.name || 'Unnamed user'}
                 </div>
-                <div style={{ color: '#be185d', fontSize: 13, wordBreak: 'break-all' }}>{userPopup.email}</div>
+                <div style={{ color: '#6d28d9', fontSize: 13, wordBreak: 'break-all' }}>{userPopup.email}</div>
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-              <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8', textTransform: 'capitalize' }}>
+              <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe', textTransform: 'capitalize' }}>
                 {userPopup.role}
               </span>
               <span
@@ -1295,17 +1295,17 @@ export default function AdminTasksPage() {
                 fontSize: 13,
               }}
             >
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Department</dt>
-                <dd style={{ margin: '3px 0 0', color: '#831843', fontWeight: 600 }}>{userPopup.department || '—'}</dd>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Department</dt>
+                <dd style={{ margin: '3px 0 0', color: '#4c1d95', fontWeight: 600 }}>{userPopup.department || '—'}</dd>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Warnings</dt>
-                <dd style={{ margin: '3px 0 0', color: '#831843', fontWeight: 600 }}>{userPopup.warningCount}</dd>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Warnings</dt>
+                <dd style={{ margin: '3px 0 0', color: '#4c1d95', fontWeight: 600 }}>{userPopup.warningCount}</dd>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <dt style={{ color: '#be185d', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Blocks</dt>
-                <dd style={{ margin: '3px 0 0', color: '#831843', fontWeight: 600 }}>{userPopup.blockCount}</dd>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <dt style={{ color: '#6d28d9', fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>Blocks</dt>
+                <dd style={{ margin: '3px 0 0', color: '#4c1d95', fontWeight: 600 }}>{userPopup.blockCount}</dd>
               </div>
             </dl>
           </div>

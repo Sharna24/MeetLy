@@ -11,4 +11,5 @@ export interface User {
   profileComplete: boolean;
   status?: 'active' | 'blocked';
   ghostMode?: boolean;
+  adminVerified?: boolean; // an admin who has entered the emailed code
 }

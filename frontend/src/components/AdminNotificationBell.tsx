@@ -128,14 +128,14 @@ export default function AdminNotificationBell() {
           width: 42,
           height: 42,
           borderRadius: 12,
-          border: '1px solid #f9a8d4',
+          border: '1px solid #c4b5fd',
           background: '#ffffff',
-          color: '#be185d',
+          color: '#6d28d9',
           fontSize: 18,
           cursor: 'pointer',
           display: 'grid',
           placeItems: 'center',
-          boxShadow: '0 2px 8px rgba(219, 39, 119, 0.08)',
+          boxShadow: '0 2px 8px rgba(124, 58, 237, 0.08)',
         }}
       >
         <Bell size={19} />
@@ -156,7 +156,7 @@ export default function AdminNotificationBell() {
               display: 'grid',
               placeItems: 'center',
               boxSizing: 'border-box',
-              border: '2px solid #fff5f7',
+              border: '2px solid #faf9ff',
             }}
           >
             {overview.unread > 99 ? '99+' : overview.unread}
@@ -175,9 +175,9 @@ export default function AdminNotificationBell() {
             maxHeight: '70vh',
             overflowY: 'auto',
             background: '#ffffff',
-            border: '1px solid #fbcfe8',
+            border: '1px solid #ddd6fe',
             borderRadius: 16,
-            boxShadow: '0 18px 40px rgba(157, 23, 77, 0.18)',
+            boxShadow: '0 18px 40px rgba(91, 33, 182, 0.18)',
             zIndex: 60,
           }}
         >
@@ -188,16 +188,16 @@ export default function AdminNotificationBell() {
               justifyContent: 'space-between',
               gap: 10,
               padding: '12px 14px',
-              borderBottom: '1px solid #fce7f3',
+              borderBottom: '1px solid #ede9fe',
               position: 'sticky',
               top: 0,
               background: '#ffffff',
             }}
           >
-            <strong style={{ color: '#831843', fontSize: 14 }}>
+            <strong style={{ color: '#4c1d95', fontSize: 14 }}>
               Notifications
               {overview.unread > 0 && (
-                <span style={{ color: '#db2777', fontWeight: 600 }}> · {overview.unread} new</span>
+                <span style={{ color: '#7c3aed', fontWeight: 600 }}> · {overview.unread} new</span>
               )}
             </strong>
             {overview.unread > 0 && (
@@ -207,7 +207,7 @@ export default function AdminNotificationBell() {
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: '#db2777',
+                  color: '#7c3aed',
                   fontWeight: 600,
                   fontSize: 12,
                   cursor: 'pointer',
@@ -223,7 +223,7 @@ export default function AdminNotificationBell() {
           )}
 
           {overview.items.length === 0 ? (
-            <div style={{ padding: 20, textAlign: 'center', color: '#be185d', fontSize: 13 }}>
+            <div style={{ padding: 20, textAlign: 'center', color: '#6d28d9', fontSize: 13 }}>
               No notifications yet.
             </div>
           ) : (
@@ -242,8 +242,8 @@ export default function AdminNotificationBell() {
                     alignItems: 'flex-start',
                     padding: '11px 14px',
                     border: 'none',
-                    borderBottom: '1px solid #fdf2f8',
-                    background: item.read ? '#ffffff' : '#fff5f7',
+                    borderBottom: '1px solid #f5f3ff',
+                    background: item.read ? '#ffffff' : '#faf9ff',
                     cursor: 'pointer',
                     font: 'inherit',
                   }}
@@ -254,8 +254,8 @@ export default function AdminNotificationBell() {
                       height: 32,
                       flexShrink: 0,
                       borderRadius: 10,
-                      background: '#fce7f3',
-                      color: '#be185d',
+                      background: '#ede9fe',
+                      color: '#6d28d9',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 15,
@@ -267,7 +267,7 @@ export default function AdminNotificationBell() {
                     <span
                       style={{
                         display: 'block',
-                        color: '#831843',
+                        color: '#4c1d95',
                         fontSize: 13,
                         fontWeight: item.read ? 500 : 700,
                         lineHeight: 1.35,
@@ -276,7 +276,7 @@ export default function AdminNotificationBell() {
                     >
                       {item.message}
                     </span>
-                    <span style={{ display: 'block', marginTop: 3, color: '#be185d', fontSize: 11 }}>
+                    <span style={{ display: 'block', marginTop: 3, color: '#6d28d9', fontSize: 11 }}>
                       {timeAgo(item.createdAt)}
                     </span>
                   </span>
@@ -287,7 +287,7 @@ export default function AdminNotificationBell() {
                         width: 8,
                         height: 8,
                         borderRadius: 999,
-                        background: '#db2777',
+                        background: '#7c3aed',
                         marginTop: 5,
                         flexShrink: 0,
                       }}

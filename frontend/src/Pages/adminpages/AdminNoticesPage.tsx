@@ -24,7 +24,7 @@ interface UserOption {
 const inputStyle: React.CSSProperties = {
   padding: '8px 12px',
   borderRadius: 10,
-  border: '1px solid #f9a8d4',
+  border: '1px solid #c4b5fd',
   outline: 'none',
   fontSize: 14,
   width: '100%',
@@ -273,7 +273,7 @@ export default function AdminNoticesPage() {
     return n.recipients.map((r) => r.name || r.email).join(', ') || 'Selected users';
   };
 
-  if (loading) return <p style={{ color: '#9d174d' }}>Loading noticeboard...</p>;
+  if (loading) return <p style={{ color: '#5b21b6' }}>Loading noticeboard...</p>;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -282,12 +282,12 @@ export default function AdminNoticesPage() {
         onSubmit={handleSubmit}
         style={{
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 16,
           padding: 20,
         }}
       >
-        <h3 style={{ margin: '0 0 14px', color: '#9d174d' }}>
+        <h3 style={{ margin: '0 0 14px', color: '#5b21b6' }}>
           {editingId ? 'Edit notice' : 'Write a new notice'}
         </h3>
 
@@ -322,7 +322,7 @@ export default function AdminNoticesPage() {
           </div>
         )}
 
-        <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#9d174d', fontWeight: 600 }}>
+        <label style={{ display: 'grid', gap: 6, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>
           Title
           <input
             type="text"
@@ -339,7 +339,7 @@ export default function AdminNoticesPage() {
             display: 'grid',
             gap: 6,
             fontSize: 13,
-            color: '#9d174d',
+            color: '#5b21b6',
             fontWeight: 600,
             marginTop: 14,
           }}
@@ -356,7 +356,7 @@ export default function AdminNoticesPage() {
         </label>
 
         <div style={{ marginTop: 16 }}>
-          <strong style={{ fontSize: 13, color: '#9d174d' }}>Who can see this?</strong>
+          <strong style={{ fontSize: 13, color: '#5b21b6' }}>Who can see this?</strong>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
             <label
@@ -367,11 +367,11 @@ export default function AdminNoticesPage() {
                 margin: 0,
                 padding: '8px 14px',
                 borderRadius: 10,
-                border: `1px solid ${audienceType === 'all' ? '#db2777' : '#f9a8d4'}`,
-                background: audienceType === 'all' ? '#fce7f3' : '#fffafc',
+                border: `1px solid ${audienceType === 'all' ? '#7c3aed' : '#c4b5fd'}`,
+                background: audienceType === 'all' ? '#ede9fe' : '#fcfbff',
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#831843',
+                color: '#4c1d95',
                 cursor: 'pointer',
               }}
             >
@@ -393,11 +393,11 @@ export default function AdminNoticesPage() {
                 margin: 0,
                 padding: '8px 14px',
                 borderRadius: 10,
-                border: `1px solid ${audienceType === 'departments' ? '#db2777' : '#f9a8d4'}`,
-                background: audienceType === 'departments' ? '#fce7f3' : '#fffafc',
+                border: `1px solid ${audienceType === 'departments' ? '#7c3aed' : '#c4b5fd'}`,
+                background: audienceType === 'departments' ? '#ede9fe' : '#fcfbff',
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#831843',
+                color: '#4c1d95',
                 cursor: 'pointer',
               }}
             >
@@ -415,7 +415,7 @@ export default function AdminNoticesPage() {
           {audienceType === 'departments' && (
             <div style={{ marginTop: 12 }}>
               {departments.length === 0 ? (
-                <div style={{ padding: 10, fontSize: 13, color: '#be185d' }}>
+                <div style={{ padding: 10, fontSize: 13, color: '#6d28d9' }}>
                   No users have a department set yet.
                 </div>
               ) : (
@@ -426,10 +426,10 @@ export default function AdminNoticesPage() {
                     gap: 8,
                     maxHeight: 220,
                     overflowY: 'auto',
-                    border: '1px solid #fbcfe8',
+                    border: '1px solid #ddd6fe',
                     borderRadius: 10,
                     padding: 10,
-                    background: '#fffafc',
+                    background: '#fcfbff',
                   }}
                 >
                   {departments.map((dept) => {
@@ -444,11 +444,11 @@ export default function AdminNoticesPage() {
                           margin: 0,
                           padding: '6px 12px',
                           borderRadius: 999,
-                          border: `1px solid ${checked ? '#db2777' : '#f9a8d4'}`,
-                          background: checked ? '#fce7f3' : '#ffffff',
+                          border: `1px solid ${checked ? '#7c3aed' : '#c4b5fd'}`,
+                          background: checked ? '#ede9fe' : '#ffffff',
                           fontSize: 13,
                           fontWeight: 500,
-                          color: '#831843',
+                          color: '#4c1d95',
                           cursor: 'pointer',
                         }}
                       >
@@ -459,7 +459,7 @@ export default function AdminNoticesPage() {
                           style={{ width: 'auto', margin: 0 }}
                         />
                         {dept.name}
-                        <span style={{ fontSize: 11, color: '#be185d' }}>({dept.count})</span>
+                        <span style={{ fontSize: 11, color: '#6d28d9' }}>({dept.count})</span>
                       </label>
                     );
                   })}
@@ -468,14 +468,14 @@ export default function AdminNoticesPage() {
             </div>
           )}
 
-          <div style={{ marginTop: 8, fontSize: 12, color: '#9d174d' }}>
+          <div style={{ marginTop: 8, fontSize: 12, color: '#5b21b6' }}>
             This notice will be shown to <strong>{recipientCount}</strong> user
             {recipientCount === 1 ? '' : 's'}.
           </div>
         </div>
 
         <div style={{ marginTop: 18 }}>
-          <strong style={{ fontSize: 13, color: '#9d174d' }}>Attachments (optional)</strong>
+          <strong style={{ fontSize: 13, color: '#5b21b6' }}>Attachments (optional)</strong>
 
           <div
             style={{
@@ -507,9 +507,9 @@ export default function AdminNoticesPage() {
               style={{
                 padding: '8px 14px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
-                background: '#fff5f7',
-                color: '#be185d',
+                border: '1px solid #c4b5fd',
+                background: '#faf9ff',
+                color: '#6d28d9',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -526,7 +526,7 @@ export default function AdminNoticesPage() {
                 margin: 0,
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#9d174d',
+                color: '#5b21b6',
                 cursor: 'pointer',
               }}
             >
@@ -547,15 +547,15 @@ export default function AdminNoticesPage() {
                   marginTop: 0,
                   padding: 6,
                   fontSize: 13,
-                  border: '1px dashed #f9a8d4',
-                  background: '#fffafc',
+                  border: '1px dashed #c4b5fd',
+                  background: '#fcfbff',
                   borderRadius: 10,
                   cursor: 'pointer',
                 }}
               />
             </label>
             {uploading && (
-              <span style={{ marginLeft: 10, fontSize: 12, color: '#be185d' }}>
+              <span style={{ marginLeft: 10, fontSize: 12, color: '#6d28d9' }}>
                 Uploading PDF...
               </span>
             )}
@@ -573,15 +573,15 @@ export default function AdminNoticesPage() {
                     gap: 10,
                     padding: '6px 10px',
                     borderRadius: 8,
-                    border: '1px solid #fbcfe8',
-                    background: '#fffafc',
+                    border: '1px solid #ddd6fe',
+                    background: '#fcfbff',
                     fontSize: 13,
                   }}
                 >
-                  <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: '#831843' }}>
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: '#4c1d95' }}>
                     {a.type === 'pdf' ? <FileText size={14} className="ico-inline" /> : <Link2 size={14} className="ico-inline" />} {a.name || a.url}
                     {a.type === 'link' && a.name && a.name !== a.url && (
-                      <span style={{ color: '#be185d' }}> — {a.url}</span>
+                      <span style={{ color: '#6d28d9' }}> — {a.url}</span>
                     )}
                   </span>
                   <button
@@ -616,7 +616,7 @@ export default function AdminNoticesPage() {
               padding: '9px 18px',
               borderRadius: 10,
               border: 'none',
-              background: '#db2777',
+              background: '#7c3aed',
               color: '#ffffff',
               fontWeight: 600,
               fontSize: 14,
@@ -644,9 +644,9 @@ export default function AdminNoticesPage() {
                 marginTop: 16,
                 padding: '9px 18px',
                 borderRadius: 10,
-                border: '1px solid #f9a8d4',
+                border: '1px solid #c4b5fd',
                 background: '#ffffff',
-                color: '#be185d',
+                color: '#6d28d9',
                 fontWeight: 600,
                 fontSize: 14,
                 cursor: 'pointer',
@@ -661,27 +661,27 @@ export default function AdminNoticesPage() {
       <div
         style={{
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 16,
           padding: 20,
         }}
       >
-        <h3 style={{ margin: '0 0 14px', color: '#9d174d' }}>
+        <h3 style={{ margin: '0 0 14px', color: '#5b21b6' }}>
           Earlier notices ({notices.length})
         </h3>
 
         {notices.length === 0 ? (
-          <p style={{ margin: 0, color: '#be185d', fontSize: 14 }}>No notices have been added yet.</p>
+          <p style={{ margin: 0, color: '#6d28d9', fontSize: 14 }}>No notices have been added yet.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {notices.map((n) => (
               <div
                 key={n.id}
                 style={{
-                  border: '1px solid #fbcfe8',
+                  border: '1px solid #ddd6fe',
                   borderRadius: 12,
                   padding: 14,
-                  background: '#fffafc',
+                  background: '#fcfbff',
                 }}
               >
                 <div
@@ -693,9 +693,9 @@ export default function AdminNoticesPage() {
                     gap: 8,
                   }}
                 >
-                  <strong style={{ color: '#831843', fontSize: 15 }}>{n.title}</strong>
+                  <strong style={{ color: '#4c1d95', fontSize: 15 }}>{n.title}</strong>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 12, color: '#be185d' }}>
+                    <span style={{ fontSize: 12, color: '#6d28d9' }}>
                       {new Date(n.createdAt).toLocaleString()}
                     </span>
                     <button
@@ -705,9 +705,9 @@ export default function AdminNoticesPage() {
                       style={{
                         padding: '4px 10px',
                         borderRadius: 8,
-                        border: '1px solid #f9a8d4',
-                        background: '#fff5f7',
-                        color: '#be185d',
+                        border: '1px solid #c4b5fd',
+                        background: '#faf9ff',
+                        color: '#6d28d9',
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -736,7 +736,7 @@ export default function AdminNoticesPage() {
                     </button>
                   </div>
                 </div>
-                <p style={{ margin: '8px 0', color: '#4a044e', fontSize: 14, whiteSpace: 'pre-wrap' }}>
+                <p style={{ margin: '8px 0', color: '#1f1b2d', fontSize: 14, whiteSpace: 'pre-wrap' }}>
                   {n.body}
                 </p>
                 {n.attachments.length > 0 && (
@@ -754,12 +754,12 @@ export default function AdminNoticesPage() {
                               style={{
                                 padding: '4px 10px',
                                 borderRadius: 999,
-                                background: '#fce7f3',
-                                color: '#9d174d',
+                                background: '#ede9fe',
+                                color: '#5b21b6',
                                 fontSize: 12,
                                 fontWeight: 600,
                                 textDecoration: 'none',
-                                border: '1px solid #fbcfe8',
+                                border: '1px solid #ddd6fe',
                               }}
                             >
                               <FileText size={14} className="ico-inline" /> {a.name}
@@ -777,10 +777,10 @@ export default function AdminNoticesPage() {
                                 padding: '4px 10px',
                                 borderRadius: 999,
                                 background: '#ffffff',
-                                color: '#be185d',
+                                color: '#6d28d9',
                                 fontSize: 12,
                                 fontWeight: 600,
-                                border: '1px solid #f9a8d4',
+                                border: '1px solid #c4b5fd',
                                 cursor: busy ? 'wait' : 'pointer',
                                 marginTop: 0,
                               }}
@@ -799,12 +799,12 @@ export default function AdminNoticesPage() {
                           style={{
                             padding: '4px 10px',
                             borderRadius: 999,
-                            background: '#fce7f3',
-                            color: '#9d174d',
+                            background: '#ede9fe',
+                            color: '#5b21b6',
                             fontSize: 12,
                             fontWeight: 600,
                             textDecoration: 'none',
-                            border: '1px solid #fbcfe8',
+                            border: '1px solid #ddd6fe',
                           }}
                         >
                           <Link2 size={14} className="ico-inline" /> {a.name}
@@ -813,7 +813,7 @@ export default function AdminNoticesPage() {
                     })}
                   </div>
                 )}
-                <div style={{ fontSize: 12, color: '#9d174d' }}>
+                <div style={{ fontSize: 12, color: '#5b21b6' }}>
                   <strong>Visible to:</strong> {audienceLabel(n)}
                 </div>
               </div>

@@ -44,7 +44,7 @@ const badgeBase: React.CSSProperties = {
 const modalOverlay: React.CSSProperties = {
   position: 'fixed',
   inset: 0,
-  background: 'rgba(74, 4, 78, 0.45)',
+  background: 'rgba(31, 27, 45, 0.45)',
   display: 'grid',
   placeItems: 'center',
   padding: 16,
@@ -57,10 +57,10 @@ const modalCard: React.CSSProperties = {
   overflowY: 'auto',
   background: '#ffffff',
   borderRadius: 18,
-  border: '1px solid #fbcfe8',
+  border: '1px solid #ddd6fe',
   padding: 22,
   boxSizing: 'border-box',
-  boxShadow: '0 24px 60px rgba(74, 4, 78, 0.25)',
+  boxShadow: '0 24px 60px rgba(31, 27, 45, 0.25)',
 };
 
 function formatDate(iso: string | null): string {
@@ -154,13 +154,13 @@ export default function AdminBlockReviewsPage() {
       <div
         style={{
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 16,
           padding: 18,
         }}
       >
-        <h3 style={{ margin: 0, color: '#9d174d' }}>Block Review Requests</h3>
-        <p style={{ margin: '4px 0 0', color: '#be185d', fontSize: 13 }}>
+        <h3 style={{ margin: 0, color: '#5b21b6' }}>Block Review Requests</h3>
+        <p style={{ margin: '4px 0 0', color: '#6d28d9', fontSize: 13 }}>
           Blocked users can ask for their block to be reviewed. Open a request to see the report
           behind the block, then unblock the user or reject the request.
         </p>
@@ -203,7 +203,7 @@ export default function AdminBlockReviewsPage() {
           gap: 8,
           flexWrap: 'wrap',
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 14,
           padding: 8,
         }}
@@ -223,9 +223,9 @@ export default function AdminBlockReviewsPage() {
                 gap: 6,
                 padding: '8px 14px',
                 borderRadius: 10,
-                border: active ? '1px solid #f9a8d4' : '1px solid transparent',
-                background: active ? '#fce7f3' : 'transparent',
-                color: active ? '#be185d' : '#9d174d',
+                border: active ? '1px solid #c4b5fd' : '1px solid transparent',
+                background: active ? '#ede9fe' : 'transparent',
+                color: active ? '#6d28d9' : '#5b21b6',
                 fontWeight: active ? 700 : 500,
                 fontSize: 13,
                 cursor: 'pointer',
@@ -238,8 +238,8 @@ export default function AdminBlockReviewsPage() {
                   padding: '1px 6px',
                   borderRadius: 999,
                   fontSize: 11,
-                  background: tab.key === 'pending' && counts.pending > 0 ? '#dc2626' : '#fce7f3',
-                  color: tab.key === 'pending' && counts.pending > 0 ? '#ffffff' : '#be185d',
+                  background: tab.key === 'pending' && counts.pending > 0 ? '#dc2626' : '#ede9fe',
+                  color: tab.key === 'pending' && counts.pending > 0 ? '#ffffff' : '#6d28d9',
                   boxSizing: 'border-box',
                 }}
               >
@@ -251,20 +251,20 @@ export default function AdminBlockReviewsPage() {
       </div>
 
       {loading ? (
-        <p style={{ color: '#9d174d' }}>Loading block review requests...</p>
+        <p style={{ color: '#5b21b6' }}>Loading block review requests...</p>
       ) : visible.length === 0 ? (
         <div
           style={{
             background: '#ffffff',
-            border: '1px dashed #f9a8d4',
+            border: '1px dashed #c4b5fd',
             borderRadius: 16,
             padding: 36,
             textAlign: 'center',
-            color: '#be185d',
+            color: '#6d28d9',
           }}
         >
           <div style={{ marginBottom: 8 }}><ShieldCheck size={30} /></div>
-          <strong style={{ color: '#9d174d' }}>
+          <strong style={{ color: '#5b21b6' }}>
             {activeTab === 'pending' ? 'No pending block review requests' : 'Nothing here yet'}
           </strong>
           <p style={{ margin: '6px 0 0', fontSize: 13 }}>
@@ -288,7 +288,7 @@ export default function AdminBlockReviewsPage() {
                 textAlign: 'left',
                 font: 'inherit',
                 background: '#ffffff',
-                border: request.status === 'pending' ? '1px solid #f9a8d4' : '1px solid #fbcfe8',
+                border: request.status === 'pending' ? '1px solid #c4b5fd' : '1px solid #ddd6fe',
                 borderRadius: 16,
                 padding: 16,
                 display: 'flex',
@@ -297,8 +297,8 @@ export default function AdminBlockReviewsPage() {
                 cursor: 'pointer',
                 boxShadow:
                   request.status === 'pending'
-                    ? '0 6px 18px rgba(219, 39, 119, 0.1)'
-                    : '0 4px 14px rgba(219, 39, 119, 0.04)',
+                    ? '0 6px 18px rgba(124, 58, 237, 0.1)'
+                    : '0 4px 14px rgba(124, 58, 237, 0.04)',
                 minWidth: 0,
               }}
             >
@@ -316,7 +316,7 @@ export default function AdminBlockReviewsPage() {
                         width: 38,
                         height: 38,
                         borderRadius: 999,
-                        background: '#fce7f3',
+                        background: '#ede9fe',
                         display: 'grid',
                         placeItems: 'center',
                         flexShrink: 0,
@@ -326,10 +326,10 @@ export default function AdminBlockReviewsPage() {
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, color: '#831843', fontSize: 14, wordBreak: 'break-word' }}>
+                    <div style={{ fontWeight: 700, color: '#4c1d95', fontSize: 14, wordBreak: 'break-word' }}>
                       {request.user?.name || 'Unnamed user'}
                     </div>
-                    <div style={{ color: '#be185d', fontSize: 12, wordBreak: 'break-all' }}>
+                    <div style={{ color: '#6d28d9', fontSize: 12, wordBreak: 'break-all' }}>
                       {request.email}
                     </div>
                   </div>
@@ -341,7 +341,7 @@ export default function AdminBlockReviewsPage() {
 
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {request.report ? (
-                  <span style={{ ...badgeBase, background: '#fff5f7', color: '#9d174d', border: '1px solid #fbcfe8' }}>
+                  <span style={{ ...badgeBase, background: '#faf9ff', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
                     <Flag size={13} className="ico-inline" /> {request.report.category}
                   </span>
                 ) : (
@@ -361,7 +361,7 @@ export default function AdminBlockReviewsPage() {
                 )}
               </div>
 
-              <div style={{ fontSize: 12, color: '#9d174d' }}>
+              <div style={{ fontSize: 12, color: '#5b21b6' }}>
                 Requested {formatDate(request.createdAt)}
               </div>
 
@@ -369,8 +369,8 @@ export default function AdminBlockReviewsPage() {
                 style={{
                   marginTop: 'auto',
                   paddingTop: 8,
-                  borderTop: '1px solid #fce7f3',
-                  color: '#be185d',
+                  borderTop: '1px solid #ede9fe',
+                  color: '#6d28d9',
                   fontSize: 12,
                   fontWeight: 700,
                 }}
@@ -392,14 +392,14 @@ export default function AdminBlockReviewsPage() {
           <div style={modalCard} role="dialog" aria-modal="true" aria-labelledby="block-review-title">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
               <div>
-                <h3 id="block-review-title" style={{ margin: 0, color: '#831843' }}>
+                <h3 id="block-review-title" style={{ margin: 0, color: '#4c1d95' }}>
                   Block Review Request
                 </h3>
                 <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <span style={{ ...badgeBase, ...STATUS_STYLES[selected.status] }}>
                     {STATUS_LABELS[selected.status]}
                   </span>
-                  <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8' }}>
+                  <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
                     Requested {formatDate(selected.createdAt)}
                   </span>
                 </div>
@@ -411,8 +411,8 @@ export default function AdminBlockReviewsPage() {
                 aria-label="Close block review details"
                 style={{
                   border: 'none',
-                  background: '#fce7f3',
-                  color: '#be185d',
+                  background: '#ede9fe',
+                  color: '#6d28d9',
                   width: 32,
                   height: 32,
                   borderRadius: 8,
@@ -449,8 +449,8 @@ export default function AdminBlockReviewsPage() {
                 margin: '16px 0 12px',
                 padding: 12,
                 borderRadius: 12,
-                background: '#fff5f7',
-                border: '1px solid #fce7f3',
+                background: '#faf9ff',
+                border: '1px solid #ede9fe',
               }}
             >
               {selected.user?.avatarUrl ? (
@@ -465,7 +465,7 @@ export default function AdminBlockReviewsPage() {
                     width: 52,
                     height: 52,
                     borderRadius: 999,
-                    background: '#fce7f3',
+                    background: '#ede9fe',
                     display: 'grid',
                     placeItems: 'center',
                     fontSize: 22,
@@ -475,13 +475,13 @@ export default function AdminBlockReviewsPage() {
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, color: '#831843', fontSize: 16, wordBreak: 'break-word' }}>
+                <div style={{ fontWeight: 700, color: '#4c1d95', fontSize: 16, wordBreak: 'break-word' }}>
                   {selected.user?.name || 'Unnamed user'}
                 </div>
-                <div style={{ color: '#be185d', fontSize: 13, wordBreak: 'break-all' }}>
+                <div style={{ color: '#6d28d9', fontSize: 13, wordBreak: 'break-all' }}>
                   {selected.user?.email || selected.email}
                 </div>
-                <div style={{ color: '#9d174d', fontSize: 12, marginTop: 2 }}>
+                <div style={{ color: '#5b21b6', fontSize: 12, marginTop: 2 }}>
                   {selected.user?.role || 'user'}
                   {selected.user?.department ? ` · ${selected.user.department}` : ''}
                 </div>
@@ -497,8 +497,8 @@ export default function AdminBlockReviewsPage() {
                 fontSize: 12,
               }}
             >
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <div style={{ color: '#be185d', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <div style={{ color: '#6d28d9', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
                   Account status
                 </div>
                 <div
@@ -512,19 +512,19 @@ export default function AdminBlockReviewsPage() {
                   {selected.user?.status || '—'}
                 </div>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <div style={{ color: '#be185d', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <div style={{ color: '#6d28d9', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
                   Warnings / Blocks
                 </div>
-                <div style={{ marginTop: 3, fontWeight: 700, color: '#831843' }}>
+                <div style={{ marginTop: 3, fontWeight: 700, color: '#4c1d95' }}>
                   {selected.user?.warningCount ?? 0} / {selected.user?.blockCount ?? 0}
                 </div>
               </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <div style={{ color: '#be185d', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
+              <div style={{ background: '#faf9ff', borderRadius: 10, padding: 10 }}>
+                <div style={{ color: '#6d28d9', fontWeight: 700, textTransform: 'uppercase', fontSize: 10 }}>
                   Email submitted
                 </div>
-                <div style={{ marginTop: 3, fontWeight: 700, color: '#831843', wordBreak: 'break-all' }}>
+                <div style={{ marginTop: 3, fontWeight: 700, color: '#4c1d95', wordBreak: 'break-all' }}>
                   {selected.email}
                 </div>
               </div>
@@ -532,23 +532,23 @@ export default function AdminBlockReviewsPage() {
 
             {/* Why the account was blocked: the note/reason recorded at moderation time. */}
             <div style={{ marginBottom: 16 }}>
-              <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
+              <h4 style={{ margin: '0 0 8px', color: '#5b21b6', fontSize: 14 }}>
                 Why this account is blocked
               </h4>
               <div
                 style={{
-                  border: '1px solid #fbcfe8',
+                  border: '1px solid #ddd6fe',
                   borderRadius: 12,
                   padding: 14,
-                  background: '#fffafc',
+                  background: '#fcfbff',
                   display: 'grid',
                   gap: 8,
                   fontSize: 13,
-                  color: '#6b2153',
+                  color: '#4a4560',
                 }}
               >
-                <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
-                  <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #ede9fe' }}>
+                  <div style={{ color: '#6d28d9', fontWeight: 700, marginBottom: 4 }}>
                     Block / suspension reason
                   </div>
                   <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
@@ -557,7 +557,7 @@ export default function AdminBlockReviewsPage() {
                       'No reason note was recorded when this account was blocked.'}
                   </div>
                 </div>
-                <div style={{ color: '#9d174d', display: 'grid', gap: 2 }}>
+                <div style={{ color: '#5b21b6', display: 'grid', gap: 2 }}>
                   <div>
                     <strong>Blocked on:</strong> {formatDate(selected.user?.suspendedAt ?? null)}
                   </div>
@@ -581,16 +581,16 @@ export default function AdminBlockReviewsPage() {
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
+              <h4 style={{ margin: '0 0 8px', color: '#5b21b6', fontSize: 14 }}>
                 Report behind this block
               </h4>
               {selected.report ? (
                 <div
                   style={{
-                    border: '1px solid #fbcfe8',
+                    border: '1px solid #ddd6fe',
                     borderRadius: 12,
                     padding: 14,
-                    background: '#fffafc',
+                    background: '#fcfbff',
                     display: 'grid',
                     gap: 8,
                     fontSize: 13,
@@ -600,11 +600,11 @@ export default function AdminBlockReviewsPage() {
                     <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}>
                       <Flag size={13} className="ico-inline" /> {selected.report.category}
                     </span>
-                    <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8', textTransform: 'capitalize' }}>
+                    <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe', textTransform: 'capitalize' }}>
                       Report status: {selected.report.status}
                     </span>
                   </div>
-                  <div style={{ color: '#9d174d' }}>
+                  <div style={{ color: '#5b21b6' }}>
                     <strong>Reported by:</strong>{' '}
                     {selected.report.reporter
                       ? selected.report.reporter.name
@@ -612,27 +612,27 @@ export default function AdminBlockReviewsPage() {
                         : selected.report.reporter.email
                       : 'Unknown user'}
                   </div>
-                  <div style={{ color: '#9d174d' }}>
+                  <div style={{ color: '#5b21b6' }}>
                     <strong>Reported on:</strong> {formatDate(selected.report.createdAt)}
                   </div>
                   {selected.report.actionTaken && (
-                    <div style={{ color: '#9d174d' }}>
+                    <div style={{ color: '#5b21b6' }}>
                       <strong>Action taken:</strong> {selected.report.actionTaken}
                       {selected.report.resolvedAt ? ` on ${formatDate(selected.report.resolvedAt)}` : ''}
                     </div>
                   )}
-                  <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
-                    <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Report details</div>
-                    <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                  <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #ede9fe' }}>
+                    <div style={{ color: '#6d28d9', fontWeight: 700, marginBottom: 4 }}>Report details</div>
+                    <div style={{ color: '#4a4560', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                       {selected.report.note}
                     </div>
                   </div>
                   {selected.report.adminNote && (
-                    <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
-                      <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                    <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #ede9fe' }}>
+                      <div style={{ color: '#6d28d9', fontWeight: 700, marginBottom: 4 }}>
                         Admin note (why the report was actioned)
                       </div>
-                      <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                      <div style={{ color: '#4a4560', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                         {selected.report.adminNote}
                       </div>
                     </div>
@@ -641,12 +641,12 @@ export default function AdminBlockReviewsPage() {
               ) : (
                 <div
                   style={{
-                    border: '1px dashed #f9a8d4',
+                    border: '1px dashed #c4b5fd',
                     borderRadius: 12,
                     padding: 14,
-                    color: '#be185d',
+                    color: '#6d28d9',
                     fontSize: 13,
-                    background: '#fffafc',
+                    background: '#fcfbff',
                   }}
                 >
                   {selected.user?.suspensionReason
@@ -658,7 +658,7 @@ export default function AdminBlockReviewsPage() {
 
             {selected.status === 'pending' ? (
               <>
-                <p style={{ margin: '0 0 12px', color: '#6b2153', fontSize: 13, lineHeight: 1.5 }}>
+                <p style={{ margin: '0 0 12px', color: '#4a4560', fontSize: 13, lineHeight: 1.5 }}>
                   <strong>Unblock</strong> immediately lets this user sign in again.{' '}
                   <strong>Reject</strong> keeps the account blocked and shows a rejection popup if
                   they try to log in.
