@@ -21,6 +21,7 @@ import { BlockReviewsModule } from './modules/block-reviews.module';
 import { BlocksModule } from './modules/blocks.module';
 import { RealtimeModule } from './modules/realtime.module';
 import { PostsModule } from './modules/posts.module';
+import { BadgesModule } from './modules/badges.module';
 import { LocationModule } from './modules/location.module';
 import { SosModule } from './modules/sos.module';
 @Module({
@@ -72,6 +73,7 @@ import { SosModule } from './modules/sos.module';
     BlockReviewsModule,
     BlocksModule,
     PostsModule,
+    BadgesModule,
     LocationModule,
     SosModule,
   ],

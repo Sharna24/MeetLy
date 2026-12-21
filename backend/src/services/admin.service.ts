@@ -11,6 +11,8 @@ import { User } from '../models/user.entity';
 import { Report } from '../models/report.entity';
 import { Warning } from '../models/warning.entity';
 import { AdminAuditLog } from '../models/admin-audit-log.entity';
+import { BadgeRequest } from '../models/badge-request.entity';
+import { BlockReviewRequest } from '../models/block-review-request.entity';
 import { AdminUpdateProfileDto } from '../dtos/admin-update-profile.dto';
 import { AdminTasksService } from './admin-tasks.service';
 import { BlockReviewsService } from './block-reviews.service';
@@ -42,7 +44,6 @@ export class AdminService {
       order: { createdAt: 'DESC' },
     });
 
-    // Business Logic Summary Stats
     const totalReports = reports.length;
     const openReports = reports.filter(
       (r) => r.status === 'open' || r.status === 'pending',
@@ -58,7 +59,6 @@ export class AdminService {
     ).length;
     const blockedCount = allUsers.filter((u) => u.status === 'blocked').length;
 
-    // Weekly Engagement Leader (MVP)
     let mvp: { id: string; name: string | null; email: string; score: number } | null = null;
     for (const u of allUsers) {
       if (u.role !== 'student') continue;
@@ -111,7 +111,6 @@ export class AdminService {
     user.isVerified = true;
     const saved = await this.usersRepo.save(user);
 
-    // Verifying the faculty member completes their verification task, if one exists.
     try {
       await this.tasks.completeForUser(user.id, 'faculty_verification');
     } catch (e) {
@@ -133,22 +132,54 @@ export class AdminService {
     user.blockCount = (user.blockCount || 0) + 1;
   }
 
-  async warnUser(userId: string, message: string, category = 'Policy Warning') {
+  async warnUser(
+    userId: string,
+    message: string,
+    category = 'Policy Warning',
+    adminId: string | null = null,
+  ) {
     const user = await this.usersRepo.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
-    this.applyWarning(user, message, category || 'Policy Warning');
-    return this.usersRepo.save(user);
+
+    const finalCategory = category || 'Policy Warning';
+    const finalMessage = message?.trim() || 'Warning issued by admin';
+
+    this.applyWarning(user, finalMessage, finalCategory);
+    const saved = await this.usersRepo.save(user);
+
+    // 1. Insert row into public.warnings table
+    const warningsRepo = this.dataSource.getRepository(Warning);
+    await warningsRepo.save(
+      warningsRepo.create({
+        userId: user.id,
+        reportId: null,
+        adminId,
+        category: finalCategory,
+        message: finalMessage,
+      }),
+    );
+
+    // 2. Notify the student on /notifications
+    try {
+      await this.notifications.notify({
+        to: [user.id],
+        type: 'account_warning',
+        message: `You received a warning from Meetly moderation: ${finalMessage}`,
+        link: '/notifications',
+      });
+    } catch (e) {
+      this.log.warn(`Could not send warning notification: ${(e as Error).message}`);
+    }
+
+    return saved;
   }
 
-  async blockUser(userId: string, note?: string) {
+  async blockUser(userId: string, note?: string, adminId: string | null = null) {
     const user = await this.usersRepo.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
     const reason = note?.trim();
     const wasBlocked = user.status === 'blocked';
     this.applyBlock(user);
-    // Direct blocks are indefinite, but remember when and why for the block-review popup.
-    // Always refresh the reason for a newly blocked user so an old suspension's reason
-    // cannot leak into a later, unrelated block.
     if (!wasBlocked) {
       user.suspendedAt = new Date();
       user.suspensionReason = reason || 'Blocked by admin';
@@ -156,7 +187,23 @@ export class AdminService {
       user.suspensionReason = reason;
     }
     user.suspendedUntil = null;
-    return this.usersRepo.save(user);
+    const saved = await this.usersRepo.save(user);
+
+    // Record direct block action in audit log so All Users block history stays complete.
+    try {
+      const auditRepo = this.dataSource.getRepository(AdminAuditLog);
+      await auditRepo.save(
+        auditRepo.create({
+          adminId,
+          reportId: null,
+          action: 'block',
+          details: `[user:${user.id}] ${reason || 'Blocked by admin'}`,
+        }),
+      );
+    } catch (e) {
+      this.log.warn(`Could not record block audit log: ${(e as Error).message}`);
+    }
+    return saved;
   }
 
   async unblockUser(userId: string, adminId: string | null = null) {
@@ -166,7 +213,19 @@ export class AdminService {
       user.status = 'active';
       user.suspendedUntil = null;
       const saved = await this.usersRepo.save(user);
-      // Unblocking from All Users also closes any pending appeal and its reminders.
+      try {
+        const auditRepo = this.dataSource.getRepository(AdminAuditLog);
+        await auditRepo.save(
+          auditRepo.create({
+            adminId,
+            reportId: null,
+            action: 'unblock',
+            details: `[user:${user.id}] Unblocked by admin`,
+          }),
+        );
+      } catch (e) {
+        this.log.warn(`Could not record unblock audit log: ${(e as Error).message}`);
+      }
       try {
         await this.blockReviews.settlePendingForUser(userId, adminId);
       } catch (e) {
@@ -177,16 +236,275 @@ export class AdminService {
     return user;
   }
 
+  // Full moderation & activity breakdown shown when an admin clicks a user on All Users.
+  async getUserDetails(userId: string) {
+    const user = await this.usersRepo.findOneBy({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+
+    const warningsRepo = this.dataSource.getRepository(Warning);
+    const badgeReqRepo = this.dataSource.getRepository(BadgeRequest);
+    const blockReviewRepo = this.dataSource.getRepository(BlockReviewRequest);
+    const auditRepo = this.dataSource.getRepository(AdminAuditLog);
+    const userTag = `[user:${user.id}]`;
+
+    const [
+      postRes,
+      commentRes,
+      directChatRes,
+      groupChatRes,
+      warningRows,
+      badgeRequests,
+      blockReports,
+      blockAppeals,
+      directAuditRows,
+    ] = await Promise.all([
+      this.dataSource.query<{ n: string }[]>(
+        `SELECT COUNT(*)::text AS n FROM posts WHERE "authorId" = $1`,
+        [user.id],
+      ),
+      this.dataSource.query<{ n: string }[]>(
+        `SELECT COUNT(*)::text AS n FROM post_comments WHERE "authorId" = $1`,
+        [user.id],
+      ),
+      this.dataSource.query<{ n: string }[]>(
+        `SELECT COUNT(*)::text AS n FROM messages WHERE "senderId" = $1`,
+        [user.id],
+      ),
+      this.dataSource.query<{ n: string }[]>(
+        `SELECT COUNT(*)::text AS n FROM group_messages WHERE "senderId" = $1`,
+        [user.id],
+      ),
+      warningsRepo.find({
+        where: { userId: user.id },
+        relations: { admin: true },
+        order: { createdAt: 'DESC' },
+      }),
+      badgeReqRepo.find({
+        where: { userId: user.id },
+        relations: { awardedBy: true },
+        order: { createdAt: 'DESC' },
+      }),
+      this.reportsRepo
+        .createQueryBuilder('r')
+        .where('r."reportedUserId" = :uid', { uid: user.id })
+        .andWhere(`(r."actionTaken" = 'suspended' OR r.status = 'blocked')`)
+        .orderBy('COALESCE(r."resolvedAt", r."createdAt")', 'DESC')
+        .getMany(),
+      blockReviewRepo.find({
+        where: { userId: user.id },
+        relations: { reviewedBy: true },
+        order: { createdAt: 'DESC' },
+      }),
+      auditRepo
+        .createQueryBuilder('a')
+        .leftJoinAndSelect('a.admin', 'admin')
+        .where('a."reportId" IS NULL')
+        .andWhere(`a.action IN ('block', 'unblock')`)
+        .andWhere('a.details LIKE :prefix', { prefix: `${userTag}%` })
+        .orderBy('a."createdAt"', 'DESC')
+        .getMany(),
+    ]);
+
+    const postCount = Number(postRes[0]?.n ?? 0);
+    const commentCount = Number(commentRes[0]?.n ?? 0);
+    const directChatCount = Number(directChatRes[0]?.n ?? 0);
+    const groupChatCount = Number(groupChatRes[0]?.n ?? 0);
+    const chatCount = directChatCount + groupChatCount;
+
+    // Merge formal warnings table rows with any legacy JSON warnings not already stored there.
+    const warnings: {
+      id: string;
+      category: string;
+      message: string;
+      date: string;
+      reportId: string | null;
+      admin: { id: string; name: string | null; email: string } | null;
+      source: 'table' | 'legacy';
+    }[] = warningRows.map((w) => ({
+      id: w.id,
+      category: w.category,
+      message: w.message,
+      date: w.createdAt.toISOString(),
+      reportId: w.reportId,
+      admin: w.admin ? { id: w.admin.id, name: w.admin.name, email: w.admin.email } : null,
+      source: 'table',
+    }));
+
+    const legacyWarnings = Array.isArray(user.warnings) ? user.warnings : [];
+    legacyWarnings.forEach((lw, idx) => {
+      const lwTime = new Date(lw.date).getTime();
+      const alreadyStored = warnings.some(
+        (w) =>
+          w.message === lw.message &&
+          w.category === lw.category &&
+          Number.isFinite(lwTime) &&
+          Math.abs(new Date(w.date).getTime() - lwTime) < 60_000,
+      );
+      if (!alreadyStored) {
+        warnings.push({
+          id: `legacy-${idx}`,
+          category: lw.category || 'Policy Warning',
+          message: lw.message,
+          date: lw.date,
+          reportId: null,
+          admin: null,
+          source: 'legacy',
+        });
+      }
+    });
+    warnings.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    // Build unified block/unblock/appeal timeline.
+    const blockHistory: {
+      id: string;
+      type: 'blocked' | 'unblocked' | 'appeal';
+      label: string;
+      reason: string | null;
+      date: string;
+      by: { id: string; name: string | null; email: string } | null;
+      status?: string;
+    }[] = [];
+
+    for (const a of directAuditRows) {
+      const cleanDetails = (a.details || '').startsWith(userTag)
+        ? (a.details || '').slice(userTag.length).trim()
+        : a.details;
+      blockHistory.push({
+        id: `audit-${a.id}`,
+        type: a.action === 'unblock' ? 'unblocked' : 'blocked',
+        label: a.action === 'unblock' ? 'Unblocked by admin' : 'Blocked by admin',
+        reason: cleanDetails || null,
+        date: a.createdAt.toISOString(),
+        by: a.admin ? { id: a.admin.id, name: a.admin.name, email: a.admin.email } : null,
+      });
+    }
+
+    for (const r of blockReports) {
+      const when = r.resolvedAt ?? r.createdAt;
+      blockHistory.push({
+        id: `report-${r.id}`,
+        type: 'blocked',
+        label: `Blocked from report (${r.category})`,
+        reason: r.adminNote || r.note || null,
+        date: when.toISOString(),
+        by: null,
+      });
+    }
+
+    for (const appeal of blockAppeals) {
+      const statusLabel =
+        appeal.status === 'approved'
+          ? 'Block appeal approved'
+          : appeal.status === 'rejected'
+            ? 'Block appeal rejected'
+            : 'Block appeal submitted (pending)';
+      blockHistory.push({
+        id: `appeal-${appeal.id}`,
+        type: 'appeal',
+        label: statusLabel,
+        reason: appeal.status === 'pending' ? `Requested review using ${appeal.email}` : null,
+        date: (appeal.reviewedAt ?? appeal.createdAt).toISOString(),
+        by: appeal.reviewedBy
+          ? { id: appeal.reviewedBy.id, name: appeal.reviewedBy.name, email: appeal.reviewedBy.email }
+          : null,
+        status: appeal.status,
+      });
+    }
+
+    // Ensure a pre-existing suspension saved on the user row still shows even without an audit row.
+    if (user.suspendedAt) {
+      const suspTime = user.suspendedAt.getTime();
+      const hasMatchingBlock = blockHistory.some(
+        (b) => b.type === 'blocked' && Math.abs(new Date(b.date).getTime() - suspTime) < 60_000,
+      );
+      if (!hasMatchingBlock) {
+        blockHistory.push({
+          id: 'current-suspension',
+          type: 'blocked',
+          label: user.status === 'blocked' ? 'Current block' : 'Previous block',
+          reason: user.suspensionReason || 'Blocked by admin',
+          date: user.suspendedAt.toISOString(),
+          by: null,
+        });
+      }
+    }
+    blockHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatarUrl,
+        department: user.department,
+        studentId: user.studentId,
+        role: user.role,
+        status: user.status,
+        isVerified: user.isVerified,
+        ghostMode: user.ghostMode,
+        bio: user.bio,
+        badgeTitle: user.badgeTitle,
+        warningCount: user.warningCount || 0,
+        blockCount: user.blockCount || 0,
+        suspendedAt: user.suspendedAt,
+        suspendedUntil: user.suspendedUntil,
+        suspensionReason: user.suspensionReason,
+        createdAt: user.createdAt,
+        lastLoginAt: user.lastLoginAt,
+      },
+      activity: {
+        postCount,
+        commentCount,
+        directChatCount,
+        groupChatCount,
+        chatCount,
+        overallScore: postCount * 3 + commentCount * 2 + chatCount,
+      },
+      badges: {
+        current: user.badgeTitle,
+        history: badgeRequests.map((br) => ({
+          id: br.id,
+          title: br.title,
+          category: br.category,
+          status: br.status,
+          reason: br.reason,
+          createdAt: br.createdAt,
+          respondedAt: br.respondedAt,
+          awardedBy: br.awardedBy
+            ? { id: br.awardedBy.id, name: br.awardedBy.name, email: br.awardedBy.email }
+            : null,
+        })),
+      },
+      warnings,
+      blockHistory,
+    };
+  }
+
   async assignBadgeTitle(userId: string, badgeTitle: string | null) {
     const user = await this.usersRepo.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
-    user.badgeTitle = badgeTitle?.trim() || null;
-    return this.usersRepo.save(user);
+
+    const trimmed = badgeTitle?.trim() || null;
+    user.badgeTitle = trimmed;
+    const saved = await this.usersRepo.save(user);
+
+    // Notify the user when a badge is assigned or updated
+    if (trimmed) {
+      try {
+        await this.notifications.notify({
+          to: [user.id],
+          type: 'account_warning', // uses an existing allowed type in NotificationsService
+          message: `You have been awarded a badge: ${trimmed}`,
+          link: '/notifications',
+        });
+      } catch (e) {
+        this.log.warn(`Could not send badge notification: ${(e as Error).message}`);
+      }
+    }
+
+    return saved;
   }
 
-  // Legacy endpoint (PATCH /admin/reports/:id) kept working for older clients and the
-  // block-review appeal flow. It writes the same validated status, warning rows, audit
-  // log rows and notifications as the new moderation action endpoint.
   async resolveReport(
     reportId: string,
     status: 'dismissed' | 'warned' | 'blocked',
@@ -217,8 +535,6 @@ export class AdminService {
       reporterId = report.reporterId;
       accusedId = report.reportedUserId;
 
-      // Apply the moderation action first; if the reported user is missing
-      // the transaction rolls back and the report stays open.
       if (status === 'warned' || status === 'blocked') {
         const target = await users.findOneBy({ id: report.reportedUserId });
         if (!target) throw new NotFoundException('Reported user not found');
@@ -239,7 +555,6 @@ export class AdminService {
           reporterMessage = 'Thanks for your report. After review, action was taken.';
         } else {
           this.applyBlock(target);
-          // A legacy block is an indefinite suspension; remember when for the history panel.
           target.suspendedAt = now;
           target.suspendedUntil = null;
           target.suspensionReason = adminNote?.trim() || 'Blocked by admin';
@@ -253,7 +568,7 @@ export class AdminService {
         reporterMessage = 'Thanks for your report. After review, no action was needed.';
       }
 
-      report.status = status; // kept for older features (block-review appeals look for 'blocked')
+      report.status = status;
       report.validatedStatus = status === 'dismissed' ? 'dismissed' : 'resolved';
       report.resolvedAt = now;
       if (adminNote !== undefined) {
@@ -275,7 +590,6 @@ export class AdminService {
       return updated;
     });
 
-    // The report is resolved, so its review task (if any) is done too.
     try {
       await this.tasks.completeForReport(reportId);
     } catch (e) {

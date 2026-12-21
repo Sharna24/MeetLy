@@ -1,8 +1,10 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Ghost, Pencil, Save, Trash2, TriangleAlert, X } from 'lucide-react';
+import { Award, Check, Ghost, Pencil, Save, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage } from '../services/api';
+import { acceptBadgeRequest, declineBadgeRequest, getMyBadgeRequests } from '../services/badgesApi';
+import { BadgeRequestItem } from '../types/badges';
 import { User } from '../types/user';
 import ProfilePosts from '../components/ProfilePosts';
 
@@ -17,6 +19,42 @@ export default function Profile() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false); // the "Delete your profile?" popup
+  const [badgeRequests, setBadgeRequests] = useState<BadgeRequestItem[]>([]);
+  const [badgeBusyId, setBadgeBusyId] = useState<string | null>(null);
+  const [badgeNotice, setBadgeNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+
+  const loadBadgeRequests = useCallback(async () => {
+    try {
+      const items = await getMyBadgeRequests();
+      setBadgeRequests(items);
+    } catch {
+      // Leave badge offers empty if the request fails; profile remains usable.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?.id) void loadBadgeRequests();
+  }, [user?.id, loadBadgeRequests]);
+
+  async function respondToBadge(req: BadgeRequestItem, accept: boolean) {
+    setBadgeBusyId(req.id);
+    setBadgeNotice(null);
+    try {
+      if (accept) {
+        const res = await acceptBadgeRequest(req.id);
+        setUser(res.user);
+        setBadgeNotice({ tone: 'ok', text: `You accepted the "${req.title}" badge. It is now shown on your profile.` });
+      } else {
+        await declineBadgeRequest(req.id);
+        setBadgeNotice({ tone: 'ok', text: `You declined the "${req.title}" badge request.` });
+      }
+      setBadgeRequests((prev) => prev.filter((item) => item.id !== req.id));
+    } catch (err) {
+      setBadgeNotice({ tone: 'err', text: errorMessage(err, 'Could not respond to badge request') });
+    } finally {
+      setBadgeBusyId(null);
+    }
+  }
 
   if (!user) return null;
 
@@ -72,6 +110,138 @@ export default function Profile() {
         </div>
       </div>
 
+      {badgeNotice && (
+        <div
+          className="panel"
+          role="status"
+          style={{
+            marginBottom: 16,
+            padding: '12px 16px',
+            borderColor: badgeNotice.tone === 'ok' ? '#86efac' : '#fecaca',
+            background: badgeNotice.tone === 'ok' ? '#f0fdf4' : '#fef2f2',
+            color: badgeNotice.tone === 'ok' ? '#166534' : '#991b1b',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            fontSize: '0.92rem',
+            fontWeight: 500,
+          }}
+        >
+          {badgeNotice.tone === 'ok' ? <Check size={18} /> : <TriangleAlert size={18} />}
+          <span>{badgeNotice.text}</span>
+        </div>
+      )}
+
+      {badgeRequests.length > 0 && (
+        <div
+          className="panel"
+          style={{
+            marginBottom: 16,
+            borderColor: '#fde68a',
+            background: 'linear-gradient(180deg, #fffbeb 0%, #ffffff 100%)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <span
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: '#fef3c7',
+                color: '#b45309',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Award size={18} />
+            </span>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.02rem' }}>
+                {badgeRequests.length === 1 ? 'You have a new badge request' : `You have ${badgeRequests.length} new badge requests`}
+              </h2>
+              <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.85rem' }}>
+                Accept a badge to display it next to your name on your profile.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: 10 }}>
+            {badgeRequests.map((req) => {
+              const isBusy = badgeBusyId === req.id;
+              return (
+                <div
+                  key={req.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    background: '#ffffff',
+                    border: '1px solid #fde68a',
+                  }}
+                >
+                  <div style={{ minWidth: 200, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          padding: '3px 10px',
+                          borderRadius: 999,
+                          background: '#fef3c7',
+                          color: '#92400e',
+                          border: '1px solid #fde68a',
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        <Award size={13} />
+                        {req.title}
+                      </span>
+                      <span className="badge capitalize" style={{ fontSize: '0.72rem' }}>
+                        {req.category}
+                      </span>
+                    </div>
+                    {req.reason && (
+                      <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: '#374151' }}>
+                        {req.reason}
+                      </p>
+                    )}
+                    <div className="muted" style={{ marginTop: 4, fontSize: '0.78rem' }}>
+                      Offered by {req.awardedBy?.name || req.awardedBy?.email || 'Admin'}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void respondToBadge(req, true)}
+                    >
+                      <Check size={15} /> {isBusy ? 'Updating…' : 'Accept badge'}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={isBusy}
+                      onClick={() => void respondToBadge(req, false)}
+                    >
+                      <X size={15} /> Decline
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="panel">
         <div className="profile-head">
           {user.avatarUrl ? (
@@ -80,7 +250,42 @@ export default function Profile() {
             <div className="avatar lg initial">{initial}</div>
           )}
           <div className="profile-who">
-            <h2>{user.name}</h2>
+            <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span>{user.name}</span>
+              {user.badgeTitle && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '3px 10px',
+                    borderRadius: 999,
+                    background: '#fef3c7',
+                    color: '#92400e',
+                    border: '1px solid #fde68a',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="6" />
+                    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                  </svg>
+                  {user.badgeTitle}
+                </span>
+              )}
+            </h2>
             <div className="muted">{user.email}</div>
             <div className="profile-tags">
               <span className="badge capitalize">{user.role}</span>

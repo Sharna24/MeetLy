@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../common/guards/admin.guard';
 import { AdminService } from '../services/admin.service';
@@ -19,6 +19,11 @@ export class AdminController {
     return this.adminService.getDashboardData();
   }
 
+  @Get('users/:id/details')
+  getUserDetails(@Param('id', ParseUUIDPipe) id: string) {
+    return this.adminService.getUserDetails(id);
+  }
+
   @Get('profile')
   getProfile(@Req() req: AuthRequest) {
     return this.adminService.getProfile(req.user.sub);
@@ -35,13 +40,13 @@ export class AdminController {
   }
 
   @Patch('users/:id/warn')
-  warnUser(@Param('id') id: string, @Body() dto: WarnUserDto) {
-    return this.adminService.warnUser(id, dto.message, dto.category);
+  warnUser(@Req() req: AuthRequest, @Param('id') id: string, @Body() dto: WarnUserDto) {
+    return this.adminService.warnUser(id, dto.message, dto.category, req.user.sub);
   }
 
   @Patch('users/:id/block')
-  blockUser(@Param('id') id: string, @Body() dto: BlockUserDto) {
-    return this.adminService.blockUser(id, dto?.reason);
+  blockUser(@Req() req: AuthRequest, @Param('id') id: string, @Body() dto: BlockUserDto) {
+    return this.adminService.blockUser(id, dto?.reason, req.user.sub);
   }
 
   @Patch('users/:id/unblock')

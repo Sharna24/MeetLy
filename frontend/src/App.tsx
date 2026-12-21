@@ -26,6 +26,7 @@ import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
 import AdminNoticesPage from './Pages/adminpages/AdminNoticesPage';
 import AdminNotificationsPage from './Pages/adminpages/AdminNotificationsPage';
 import AdminTasksPage from './Pages/adminpages/AdminTasksPage';
+import AdminBadgesPage from './Pages/adminpages/AdminBadgesPage';
 import AdminBlockReviewsPage from './Pages/adminpages/AdminBlockReviewsPage';
 import Notices from './Pages/Notices';
 import Privacy from './Pages/Privacy';
@@ -61,6 +62,7 @@ export default function App() {
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="users" element={<AllUsersPage />} />
+        <Route path="badges" element={<AdminBadgesPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="block-reviews" element={<AdminBlockReviewsPage />} />
         <Route path="tasks" element={<AdminTasksPage />} />

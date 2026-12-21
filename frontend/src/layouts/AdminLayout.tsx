@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Award,
   Bell,
   ClipboardList,
   Flag,
@@ -22,6 +23,7 @@ const adminNav = [
   { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/admin/profile', icon: UserRound, label: 'Admin Profile' },
   { path: '/admin/users', icon: Users, label: 'All Users' },
+  { path: '/admin/badges', icon: Award, label: 'Top Users & Badges' },
   { path: '/admin/reports', icon: Flag, label: 'All Reports' },
   { path: '/admin/block-reviews', icon: LockOpen, label: 'Block Reviews' },
   { path: '/admin/tasks', icon: ClipboardList, label: 'Tasks' },

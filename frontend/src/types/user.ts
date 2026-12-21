@@ -14,4 +14,5 @@ export interface User {
   status?: 'active' | 'blocked';
   ghostMode?: boolean;
   adminVerified?: boolean; // an admin who has entered the emailed code
+  badgeTitle?: string | null;
 }
