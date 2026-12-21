@@ -4,6 +4,7 @@ import { Ghost, Pencil, Save, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage } from '../services/api';
 import { User } from '../types/user';
+import ProfilePosts from '../components/ProfilePosts';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
@@ -145,6 +146,7 @@ export default function Profile() {
         )}
       </div>
 
+      <ProfilePosts userId={user.id} isOwn />
       {confirmDelete && (
         <div
           className="modal-backdrop"

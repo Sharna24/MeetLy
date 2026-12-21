@@ -8,8 +8,9 @@ import { Friendship } from '../src/models/friendship.entity';
 import { SosAlert } from '../src/models/sos-alert.entity';
 import { SosResponse } from '../src/models/sos-response.entity';
 import { User } from '../src/models/user.entity';
+import cookieParser from 'cookie-parser';
 
-const COOKIE_NAME =  'token'; // ASSUMPTION: change to your real cookie name
+const COOKIE_NAME =  'token'; 
 
 jest.setTimeout(20000);
 
@@ -83,6 +84,11 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
+    app.use(cookieParser());
+    app.use((req: any, _res: any, next: () => void) => {
+      console.log('COOKIE HEADER:', req.headers.cookie, '| PARSED:', req.cookies);
+      next();
+    });
     app.useGlobalPipes(new ValidationPipe({ whitelist: true })); // copy your main.ts pipes here
     await app.init();
 
@@ -114,6 +120,11 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
       await post(alice, '/sos/alerts', HERE).expect(400);
       expect(await alertsInDb(alice)).toHaveLength(0);
+    });
+      it('DEBUG login', async () => {
+    const user = await makeUser('debug');
+    const res = await get(user, '/sos/trusted');
+    console.log('STATUS', res.status, 'BODY', JSON.stringify(res.body));
     });
 
     it('still sends the alert when GPS is unavailable (no coordinates)', async () => {

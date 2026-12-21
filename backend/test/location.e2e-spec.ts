@@ -7,6 +7,8 @@ import { AppModule } from '../src/app.module';
 import { CheckIn } from '../src/models/check-in.entity';
 import { Friendship } from '../src/models/friendship.entity';
 import { User } from '../src/models/user.entity';
+import cookieParser from 'cookie-parser'; 
+
 
 const COOKIE_NAME = "token:"
 
@@ -31,6 +33,7 @@ describe('Campus location sharing', () => {
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
+    app.use(cookieParser());
     app.useGlobalPipes(new ValidationPipe({ whitelist: true })); // copy your main.ts pipes here
     await app.init();
 

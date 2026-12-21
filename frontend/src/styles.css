@@ -546,7 +546,7 @@ button.day-chip.on, button.day-chip.on:hover:not(:disabled) { background: var(--
 
 /* ---------- Report popup ---------- */
 .report-preview { margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
-.report-preview-text { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.report-preview-text { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .report-fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
 .report-fieldset legend { font-weight: 650; padding: 0; margin-bottom: 8px; }
 .report-cats { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -864,3 +864,9 @@ button.day-chip.on, button.day-chip.on:hover:not(:disabled) { background: var(--
   .fac-room { margin-left: 0; }
   .fac-slot-notes { padding-left: 0; }
 }
+/* ---------- Safety: SOS ---------- */
+.sos-panel { border-color: var(--red-200); }
+.sos-panel.active { background: var(--red-50); border-color: var(--red-500); }
+.sos-btn { width: 100%; min-height: 64px; font-size: 1.2rem; letter-spacing: .08em; border-radius: var(--r-lg); }
+.sos-alert { border: 2px solid var(--red-500); background: var(--red-50); border-radius: var(--r-xl); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+.sos-alert + .sos-alert { margin-top: 12px; }

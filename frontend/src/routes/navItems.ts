@@ -18,6 +18,8 @@ import {
   MessageCircle,
   ShieldCheck,
   Users,
+  ShieldAlert,
+  MapPin,
 } from 'lucide-react';
 
 // A smaller option shown under a sidebar item (e.g. Ghost Mode under User Privacy).
@@ -50,6 +52,9 @@ export const navItems: NavItem[] = [
   { path: '/feed', label: 'Feed', icon: Images, description: 'Share posts and instants with your friends.', features: '10, 17' },
   { path: '/notifications', label: 'Notifications', icon: Bell, section: 'Updates', description: 'Friend requests, poke replies, messages and alerts.', features: '12' },
   { path: '/notices', label: 'Noticeboard', icon: Megaphone, description: 'Read notices from admins.' },
+  { path: '/notices', label: 'Noticeboard', icon: Megaphone, description: 'Read notices from admins.' },
+  { path: '/sos', label: 'SOS', icon: ShieldAlert, section: 'Safety', description: 'Alert your trusted friends in an emergency.', features: '14' },
+  
   {
     path: '/privacy',
     label: 'User Privacy',
@@ -60,6 +65,8 @@ export const navItems: NavItem[] = [
       { path: '/privacy/ghost-mode', label: 'Ghost Mode', icon: Ghost },
       { path: '/privacy/blocked-users', label: 'Blocked users', icon: Ban },
       { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: CalendarCheck },
+      { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: CalendarCheck },
+      { path: '/privacy/safety', label: 'Safety & location', icon: MapPin },
     ],
   },
   { path: '/profile', label: 'Profile', icon: CircleUserRound, description: 'Your profile and settings.', features: '11' },
