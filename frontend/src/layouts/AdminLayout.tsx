@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   ClipboardList,
   Flag,
   House,
@@ -24,6 +25,7 @@ const adminNav = [
   { path: '/admin/reports', icon: Flag, label: 'All Reports' },
   { path: '/admin/block-reviews', icon: LockOpen, label: 'Block Reviews' },
   { path: '/admin/tasks', icon: ClipboardList, label: 'Tasks' },
+  { path: '/admin/notifications', icon: Bell, label: 'Notifications' },
   { path: '/admin/notices', icon: Megaphone, label: 'Noticeboard' },
 ];
 

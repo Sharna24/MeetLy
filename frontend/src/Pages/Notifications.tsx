@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { BellRing, CheckCheck, Eraser, X } from 'lucide-react';
 import { NotificationIcon } from '../components/notificationIcons';
 import { errorMessage } from '../services/api';
-import { clearRead, getNotifications, markAllRead, markRead, removeNotification } from '../services/notificationsApi';
+import { clearRead, getNotifications, markAllRead, markRead, NOTIFICATIONS_CHANGED, removeNotification } from '../services/notificationsApi';
+import { getSocket } from '../services/socket';
 import { NotificationItem, NotificationsOverview } from '../types/notifications';
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", or the date for older alerts.
@@ -33,11 +34,20 @@ export default function Notifications() {
     }
   }, []);
 
-  // Load now, and again every 30 seconds so new alerts show up by themselves.
+  // Load now, every 30 seconds, and immediately on live updates.
   useEffect(() => {
     load();
     const timer = setInterval(load, 30_000);
-    return () => clearInterval(timer);
+    const onChange = () => load();
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
+    const socket = getSocket();
+    const onNew = () => load();
+    socket.on('notification:new', onNew);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onChange);
+      socket.off('notification:new', onNew);
+    };
   }, [load]);
 
   async function act(job: () => Promise<void>) {
@@ -73,7 +83,7 @@ export default function Notifications() {
         <div className="panel center empty-state">
           <div className="empty-icon"><BellRing /></div>
           <h2>You're all caught up</h2>
-          <p className="muted">Nothing yet. You will see friend requests and poke replies here.</p>
+          <p className="muted">Nothing yet. You will see friend requests, comments, friends&apos; posts, poke replies, and unread chats here.</p>
         </div>
       ) : (
         <div className="panel">

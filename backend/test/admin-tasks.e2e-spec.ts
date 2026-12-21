@@ -43,14 +43,14 @@ describe('Admin Task Scheduler API', () => {
   };
 
   const notifications = async (who: string) =>
-    (await agent[who].get('/notifications').expect(200)).body as {
+    (await agent[who].get('/admin/notifications').expect(200)).body as {
       unread: number;
       items: { id: string; type: string; message: string; link: string; read: boolean }[];
     };
 
   const clearReadNotifications = async (who: string) => {
-    await agent[who].post('/notifications/read-all').expect(200);
-    await agent[who].delete('/notifications/read').expect(200);
+    await agent[who].post('/admin/notifications/read-all').expect(200);
+    await agent[who].delete('/admin/notifications/read').expect(200);
   };
 
   beforeAll(async () => {

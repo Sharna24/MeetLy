@@ -113,7 +113,7 @@ describe('Noticeboard API', () => {
     expect(cseNotice.recipientIds).not.toContain(id.second);
   });
 
-  it('shows an all-users notice to every non-admin user', async () => {
+  it('shows an all-users notice to everyone including an admin viewing the user noticeboard', async () => {
     await admin.post('/admin/notices').send({
       title: 'Campus closed tomorrow',
       body: 'All classes are cancelled due to weather.',
@@ -125,6 +125,9 @@ describe('Noticeboard API', () => {
 
     const other = await second.get('/notices').expect(200);
     expect(other.body.map((n: any) => n.title)).toEqual(['Campus closed tomorrow']);
+
+    const adminAsUser = await admin.get('/notices').expect(200);
+    expect(adminAsUser.body.map((n: any) => n.title)).toContain('Campus closed tomorrow');
   });
 
   it('lets an admin edit a notice (including its audience) and delete it', async () => {

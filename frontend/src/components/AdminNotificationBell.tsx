@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
-  getNotifications,
-  markAllRead,
-  markRead,
-  NOTIFICATIONS_CHANGED,
+  ADMIN_NOTIFICATIONS_CHANGED,
+  getAdminNotifications,
+  markAdminRead,
+  markAllAdminRead,
 } from '../services/notificationsApi';
 import { closeSocket, getSocket } from '../services/socket';
 import { NotificationItem, NotificationsOverview } from '../types/notifications';
@@ -38,7 +38,7 @@ export default function AdminNotificationBell() {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await getNotifications();
+      const data = await getAdminNotifications();
       setOverview(data);
       setError('');
     } catch {
@@ -51,23 +51,23 @@ export default function AdminNotificationBell() {
     refresh();
     const timer = setInterval(refresh, 30_000);
     const onChange = () => refresh();
-    window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
+    window.addEventListener(ADMIN_NOTIFICATIONS_CHANGED, onChange);
     return () => {
       clearInterval(timer);
-      window.removeEventListener(NOTIFICATIONS_CHANGED, onChange);
+      window.removeEventListener(ADMIN_NOTIFICATIONS_CHANGED, onChange);
     };
   }, [refresh]);
 
-  // Live push from the Socket.IO gateway, plus cleanup when the admin area closes.
+  // Live push from the Socket.IO gateway (admin-only channel), plus cleanup when unmounted.
   useEffect(() => {
     const socket = getSocket();
     const onNew = () => {
       refresh();
-      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+      window.dispatchEvent(new Event(ADMIN_NOTIFICATIONS_CHANGED));
     };
-    socket.on('notification:new', onNew);
+    socket.on('admin-notification:new', onNew);
     return () => {
-      socket.off('notification:new', onNew);
+      socket.off('admin-notification:new', onNew);
       closeSocket();
     };
   }, [refresh]);
@@ -93,7 +93,7 @@ export default function AdminNotificationBell() {
     setOpen(false);
     if (!item.read) {
       try {
-        await markRead(item.id);
+        await markAdminRead(item.id);
       } catch {
         // Navigation still works even if marking read fails.
       }
@@ -107,7 +107,7 @@ export default function AdminNotificationBell() {
 
   const handleMarkAll = async () => {
     try {
-      await markAllRead();
+      await markAllAdminRead();
       setOverview((prev) => ({
         unread: 0,
         items: prev.items.map((n) => ({ ...n, read: true })),
@@ -297,6 +297,28 @@ export default function AdminNotificationBell() {
               ))}
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              navigate('/admin/notifications');
+            }}
+            style={{
+              width: '100%',
+              padding: '10px 14px',
+              border: 'none',
+              borderTop: '1px solid #fce7f3',
+              background: '#fffafc',
+              color: '#be185d',
+              fontWeight: 700,
+              fontSize: 12,
+              cursor: 'pointer',
+              position: 'sticky',
+              bottom: 0,
+            }}
+          >
+            View all admin notifications
+          </button>
         </div>
       )}
     </div>

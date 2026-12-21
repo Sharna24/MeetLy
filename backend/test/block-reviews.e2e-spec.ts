@@ -50,14 +50,14 @@ describe('Block Review API', () => {
   };
 
   const adminNotifications = async () =>
-    (await agent.admin.get('/notifications').expect(200)).body as {
+    (await agent.admin.get('/admin/notifications').expect(200)).body as {
       unread: number;
       items: { id: string; type: string; message: string; link: string; read: boolean }[];
     };
 
   const clearReadNotifications = async () => {
-    await agent.admin.post('/notifications/read-all').expect(200);
-    await agent.admin.delete('/notifications/read').expect(200);
+    await agent.admin.post('/admin/notifications/read-all').expect(200);
+    await agent.admin.delete('/admin/notifications/read').expect(200);
   };
 
   beforeAll(async () => {
