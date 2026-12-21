@@ -209,6 +209,7 @@ export class PostsService {
       body: c.body,
       createdAt: c.createdAt,
       author: toPerson(c.author),
+      mine: c.authorId === me,
       canDelete: c.authorId === me || postOwnerId === me,
     };
   }

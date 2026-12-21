@@ -13,7 +13,7 @@ export const REPORT_CATEGORIES = [
 ] as const;
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
-export const REPORT_ITEM_TYPES = ['message', 'poke', 'post'] as const;
+export const REPORT_ITEM_TYPES = ['message', 'poke', 'post', 'comment'] as const;
 export type ReportItemType = (typeof REPORT_ITEM_TYPES)[number];
 
 export const REPORT_VALIDATED_STATUSES = ['pending', 'reviewed', 'resolved', 'dismissed'] as const;

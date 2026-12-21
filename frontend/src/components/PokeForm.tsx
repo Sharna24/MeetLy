@@ -3,6 +3,7 @@ import { errorMessage } from '../services/api';
 import { sendPoke } from '../services/pokesApi';
 import { FriendRow } from '../types/friends';
 import { PickedTime } from '../types/pokes';
+import Icon, { IconName } from './Icon';
 import TimePicker from './TimePicker';
 
 interface Props {
@@ -14,7 +15,12 @@ interface Props {
   onCancel: () => void;
 }
 
-const IDEAS = ['🍽️ Lunch?', '☕ Coffee?', '📚 Study together?', '💬 Just chat?'];
+const IDEAS: { icon: IconName; label: string }[] = [
+  { icon: 'utensils', label: 'Lunch?' },
+  { icon: 'coffee', label: 'Coffee?' },
+  { icon: 'book', label: 'Study together?' },
+  { icon: 'comment', label: 'Just chat?' },
+];
 
 // Send a poke in 3 steps: pick a friend, pick a time you are both free, say why.
 export default function PokeForm({ friends, today, lastDay, friendId, onSent, onCancel }: Props) {
@@ -41,21 +47,21 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
 
   return (
     <form className="panel" onSubmit={onSubmit}>
-      <h2>Send a poke 💌</h2>
+      <h2><Icon name="mail" size={20} /> Send a poke</h2>
 
       <label>Who?</label>
       <select value={friend} onChange={(e) => { setFriend(e.target.value); setTime(null); }}>
         <option value="">Choose a friend</option>
         {friends.map((f) => (
           <option key={f.user.id} value={f.user.id} disabled={f.user.ghostMode}>
-            {f.user.name || f.user.email}{f.user.ghostMode ? ' — 👻 Ghost Mode (unavailable)' : ''}
+            {f.user.name || f.user.email}{f.user.ghostMode ? ' — Ghost Mode (unavailable)' : ''}
           </option>
         ))}
       </select>
 
       {selectedFriend?.user.ghostMode && (
         <p className="muted small">
-          👻 {selectedFriend.user.name || selectedFriend.user.email} is in Ghost Mode right now, so they can't receive pokes. Choose another friend.
+          <Icon name="ghost" size={14} /> {selectedFriend.user.name || selectedFriend.user.email} is in Ghost Mode right now, so they can't receive pokes. Choose another friend.
         </p>
       )}
 
@@ -68,8 +74,8 @@ export default function PokeForm({ friends, today, lastDay, friendId, onSent, on
           <label>What for?</label>
           <div className="chips ideas">
             {IDEAS.map((idea) => (
-              <button type="button" key={idea} className="secondary" onClick={() => setMotive(idea.slice(idea.indexOf(' ') + 1))}>
-                {idea}
+              <button type="button" key={idea.label} className="secondary" onClick={() => setMotive(idea.label)}>
+                <Icon name={idea.icon} size={15} /> {idea.label}
               </button>
             ))}
           </div>

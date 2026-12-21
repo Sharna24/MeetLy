@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 import PersonCard from '../components/PersonCard';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
@@ -33,10 +34,10 @@ export default function Home() {
     <div>
       <div className="page-head">
         <div>
-          <h1>Hi, {firstName} 🌸</h1>
+          <h1>Hi, {firstName} <Icon name="flower" size={24} style={{ color: '#db2777' }} /></h1>
           {data && <div className="muted">{dayName} · {formatMin(data.nowMin)}</div>}
         </div>
-        <Link to="/together"><button>🔎 Find a time together</button></Link>
+        <Link to="/together"><button><Icon name="search" size={16} /> Find a time together</button></Link>
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -44,7 +45,7 @@ export default function Home() {
 
       {data && data.totalFriends === 0 && (
         <div className="panel center">
-          <div className="big-emoji">👯</div>
+          <div className="big-emoji"><Icon name="users" size={44} /></div>
           <p className="muted">You have no friends on Meetly yet. Add a classmate, then you will see here who is free.</p>
           <Link to="/friends"><button>Find friends</button></Link>
         </div>
@@ -53,7 +54,7 @@ export default function Home() {
       {data && data.totalFriends > 0 && (
         <>
           <div className="panel">
-            <h2>🟢 Free right now <span className="badge">{data.free.length}</span></h2>
+            <h2><Icon name="dot" size={16} style={{ color: '#22c55e' }} /> Free right now <span className="badge">{data.free.length}</span></h2>
             {data.free.length === 0 ? (
               <p className="muted">Nobody is free at the moment. Check "Free later today" below, or find a time on another day.</p>
             ) : (
@@ -64,7 +65,7 @@ export default function Home() {
                     person={f.person}
                     note={`free until ${formatMin(f.freeUntilMin)} (${durationText(f.minutesLeft)} left)`}
                   >
-                    <Link to={`/pokes?friend=${f.person.id}`}><button>💌 Poke</button></Link>
+                    <Link to={`/pokes?friend=${f.person.id}`}><button><Icon name="mail" size={15} /> Poke</button></Link>
                   </PersonCard>
                 ))}
               </div>
@@ -73,11 +74,11 @@ export default function Home() {
 
           {data.later.length > 0 && (
             <div className="panel">
-              <h2>🕒 Free later today <span className="badge">{data.later.length}</span></h2>
+              <h2><Icon name="clock" size={17} /> Free later today <span className="badge">{data.later.length}</span></h2>
               <div className="people">
                 {data.later.map((f) => (
                   <PersonCard key={f.person.id} person={f.person} note={`free from ${formatMin(f.freeFromMin)}`}>
-                    <Link to={`/pokes?friend=${f.person.id}`}><button className="secondary">💌 Poke</button></Link>
+                    <Link to={`/pokes?friend=${f.person.id}`}><button className="secondary"><Icon name="mail" size={15} /> Poke</button></Link>
                   </PersonCard>
                 ))}
               </div>
@@ -85,10 +86,10 @@ export default function Home() {
           )}
 
           <p className="muted small home-notes">
-            {data.busyCount > 0 && <>📚 {data.busyCount} {data.busyCount === 1 ? 'friend is' : 'friends are'} busy for the rest of today. </>}
-            {data.hiddenCount > 0 && <>👻 {data.hiddenCount} {data.hiddenCount === 1 ? 'friend is' : 'friends are'} in Ghost Mode. </>}
-            {data.notSharedCount > 0 && <>🔒 {data.notSharedCount} {data.notSharedCount === 1 ? 'friend keeps their' : 'friends keep their'} routine private. </>}
-            {data.noRoutineCount > 0 && <>📅 {data.noRoutineCount} {data.noRoutineCount === 1 ? 'friend has' : 'friends have'} not added a routine yet.</>}
+            {data.busyCount > 0 && <><Icon name="book" size={14} /> {data.busyCount} {data.busyCount === 1 ? 'friend is' : 'friends are'} busy for the rest of today. </>}
+            {data.hiddenCount > 0 && <><Icon name="ghost" size={14} /> {data.hiddenCount} {data.hiddenCount === 1 ? 'friend is' : 'friends are'} in Ghost Mode. </>}
+            {data.notSharedCount > 0 && <><Icon name="lock" size={14} /> {data.notSharedCount} {data.notSharedCount === 1 ? 'friend keeps their' : 'friends keep their'} routine private. </>}
+            {data.noRoutineCount > 0 && <><Icon name="calendar" size={14} /> {data.noRoutineCount} {data.noRoutineCount === 1 ? 'friend has' : 'friends have'} not added a routine yet.</>}
           </p>
         </>
       )}

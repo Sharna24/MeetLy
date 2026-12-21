@@ -22,5 +22,6 @@ export interface PostComment {
   body: string;
   createdAt: string;
   author: Person;
+  mine: boolean; // I wrote it (so I cannot report it)
   canDelete: boolean; // I wrote it, or it is on my post
 }

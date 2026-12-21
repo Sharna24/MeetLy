@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 import { errorMessage } from '../services/api';
 import { getFreeNow, getTogether } from '../services/availabilityApi';
 import { getFriends } from '../services/friendsApi';
@@ -50,12 +51,12 @@ export default function Together() {
   return (
     <div>
       <div className="page-head">
-        <h1>Find a time together 🔎</h1>
+        <h1>Find a time together <Icon name="search" size={22} /></h1>
       </div>
 
       {friends.length === 0 ? (
         <div className="panel center">
-          <div className="big-emoji">👯</div>
+          <div className="big-emoji"><Icon name="users" size={44} /></div>
           <p className="muted">You need friends first. Add a classmate, then come back.</p>
           <Link to="/friends"><button>Find friends</button></Link>
         </div>
@@ -76,7 +77,7 @@ export default function Together() {
                       onChange={() => toggle(f.user.id)}
                     />
                     <span>{name(f.user)}</span>
-                    {f.user.ghostMode && <span className="tag ghost">👻 Ghost Mode</span>}
+                    {f.user.ghostMode && <span className="tag ghost"><Icon name="ghost" size={13} /> Ghost Mode</span>}
                   </label>
                 );
               })}
@@ -106,13 +107,13 @@ export default function Together() {
                   <p className="warn-list">Add your own routine first, so we know when you are free. <Link to="/routine">Go to Routine</Link></p>
                 )}
                 {result.hidden.length > 0 && (
-                  <p className="muted small">👻 Left out (Ghost Mode): {result.hidden.map(name).join(', ')}</p>
+                  <p className="muted small"><Icon name="ghost" size={14} /> Left out (Ghost Mode): {result.hidden.map(name).join(', ')}</p>
                 )}
                 {result.notShared.length > 0 && (
-                  <p className="muted small">🔒 Left out (routine is private): {result.notShared.map(name).join(', ')}</p>
+                  <p className="muted small"><Icon name="lock" size={14} /> Left out (routine is private): {result.notShared.map(name).join(', ')}</p>
                 )}
                 {result.noRoutine.length > 0 && (
-                  <p className="muted small">📅 Left out (no routine yet): {result.noRoutine.map(name).join(', ')}</p>
+                  <p className="muted small"><Icon name="calendar" size={14} /> Left out (no routine yet): {result.noRoutine.map(name).join(', ')}</p>
                 )}
 
                 {!result.needsMyRoutine && result.people.length > 0 && result.slots.length === 0 && (
@@ -130,7 +131,7 @@ export default function Together() {
                       ))}
                     </div>
                     {result.people.length === 1 ? (
-                      <Link to={`/pokes?friend=${result.people[0].id}`}><button>💌 Poke {name(result.people[0])}</button></Link>
+                      <Link to={`/pokes?friend=${result.people[0].id}`}><button><Icon name="mail" size={15} /> Poke {name(result.people[0])}</button></Link>
                     ) : (
                       <p className="muted small">Group pokes are coming later. For now, poke one friend at a time and pick one of these times.</p>
                     )}

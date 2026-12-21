@@ -15,6 +15,7 @@ import {
 } from '../types/reports';
 import { formatMin } from '../utils/time';
 import BlobImage from './BlobImage';
+import Icon from './Icon';
 
 interface Props {
   reportId: string;
@@ -90,16 +91,22 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
         <div className="ev-poke">
           <div className="ev-poke-route">
             <strong>{item.senderLabel || 'Unknown'}</strong>
-            <span aria-hidden="true"> → </span>
+            <span aria-hidden="true"> </span>
+            <Icon name="arrow-right" size={14} />
+            <span aria-hidden="true"> </span>
             <strong>{item.receiverLabel || 'Unknown'}</strong>
           </div>
           <div className="ev-poke-motive">{item.textContent || '(no motive)'}</div>
           <div className="ev-poke-when">
             {typeof meta.date === 'string' && (
-              <>📅 {String(meta.date)} </>
+              <>
+                <Icon name="calendar" size={13} /> {String(meta.date)}{' '}
+              </>
             )}
             {typeof meta.startMin === 'number' && typeof meta.endMin === 'number' && (
-              <>· 🕐 {formatMin(meta.startMin)} – {formatMin(meta.endMin)}</>
+              <>
+                · <Icon name="clock" size={13} /> {formatMin(meta.startMin)} – {formatMin(meta.endMin)}
+              </>
             )}
             {typeof meta.status === 'string' && <> · status: {String(meta.status)}</>}
             {typeof meta.round === 'number' && meta.round > 0 && <> · round {String(meta.round)}</>}
@@ -112,6 +119,7 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
           <div className="ev-sender muted small">
             <strong>{item.senderLabel || 'Unknown author'}</strong>
             {item.senderId === reporterId ? ' (reporter)' : ''}
+            {meta.kind === 'instant' && ' · 24-hour instant'}
           </div>
           {item.textContent && <div className="ev-text">{item.textContent}</div>}
           {item.evidenceImageUrl ? (
@@ -125,6 +133,20 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
           ) : item.imageUrl ? (
             <p className="muted small">The post image could not be copied when the report was submitted.</p>
           ) : null}
+        </div>
+      )}
+
+      {item.itemType === 'comment' && (
+        <div className="ev-comment">
+          <div className="ev-sender muted small">
+            <strong>{item.senderLabel || 'Unknown commenter'}</strong>
+            {item.senderId === reporterId ? ' (reporter)' : ''}
+            {typeof meta.postAuthorLabel === 'string' && (
+              <> · on a post by <strong>{meta.postAuthorLabel}</strong></>
+            )}
+          </div>
+          <div className="ev-text">{item.textContent ?? '(empty comment)'}</div>
+          <div className="ev-meta">{fmtTime(item.originalCreatedAt)}</div>
         </div>
       )}
 
@@ -382,7 +404,7 @@ export default function FullReportModal({ reportId, onClose, onChanged }: Props)
           <div className="fr-top-right">
             {detail && <span className={`status-pill status-${detail.status}`}>{detail.status}</span>}
             <button type="button" className="modal-x" aria-label="Close full report" onClick={onClose} disabled={submitting}>
-              ✕
+              <Icon name="x" size={18} />
             </button>
           </div>
         </div>
@@ -404,7 +426,7 @@ export default function FullReportModal({ reportId, onClose, onChanged }: Props)
           <>
             {outcome && (
               <p className="success-note" role="status">
-                ✅ {outcome}
+                <Icon name="check-circle" size={16} /> {outcome}
               </p>
             )}
             {loadError && (

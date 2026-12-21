@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   'account_warning',
   'account_suspended',
   'report_outcome',
+  'report_received',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
 import { announceChat, deleteMessage, getConversations, getThread, markThreadRead, sendMessage } from '../services/chatApi';
 import ReportFlow from '../components/ReportFlow';
+import Icon from '../components/Icon';
 import { getSocket } from '../services/socket';
 import { ChatMessage, Conversation, Thread } from '../types/chat';
 import { ReportTarget } from '../types/reports';
@@ -191,7 +192,7 @@ export default function Chat() {
   return (
     <div>
       <div className="page-head">
-        <h1>Chat 💬</h1>
+        <h1>Chat <Icon name="comment" size={22} /></h1>
         <span className={`live ${live ? 'on' : ''}`} title={live ? 'Messages arrive instantly' : 'Checking for new messages every 10 seconds'}>
           {live ? '● Live' : '○ Reconnecting…'}
         </span>
@@ -215,7 +216,7 @@ export default function Chat() {
               <span className="chat-row-text">
                 <strong>{nameOf(c.friend)}</strong>
                 <span className="muted small chat-preview">
-                  {c.lastMessage ? `${c.lastMessage.senderId === me ? 'You: ' : ''}${c.lastMessage.body}` : 'Say hello 👋'}
+                  {c.lastMessage ? `${c.lastMessage.senderId === me ? 'You: ' : ''}${c.lastMessage.body}` : 'Say hello'}
                 </span>
               </span>
               {c.unread > 0 && <span className="nav-badge">{c.unread}</span>}
@@ -245,7 +246,7 @@ export default function Chat() {
                 {thread?.hasMore && (
                   <div className="center"><button type="button" className="secondary" onClick={loadOlder}>Load older messages</button></div>
                 )}
-                {thread && thread.messages.length === 0 && <p className="muted center small">No messages yet. Say hello! 👋</p>}
+                {thread && thread.messages.length === 0 && <p className="muted center small">No messages yet. Say hello!</p>}
 
                 {thread?.messages.map((m, i) => {
                   const mine = m.senderId === me;
@@ -287,7 +288,7 @@ export default function Chat() {
                               <button type="button" className="link-btn" onClick={() => setConfirmId(null)}>No</button>
                             </span>
                           ) : (
-                            <button type="button" className="bubble-x" title="Unsend" aria-label="Unsend this message" onClick={() => setConfirmId(m.id)}>✕</button>
+                            <button type="button" className="bubble-x" title="Unsend" aria-label="Unsend this message" onClick={() => setConfirmId(m.id)}><Icon name="x" size={14} /></button>
                           )
                         )}
                       </div>

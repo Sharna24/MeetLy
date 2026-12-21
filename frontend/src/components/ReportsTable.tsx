@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { listAdminReports } from '../services/adminReportsApi';
 import { errorMessage } from '../services/api';
 import {
@@ -12,6 +13,7 @@ import {
   ReportValidatedStatus,
 } from '../types/reports';
 import FullReportModal from './FullReportModal';
+import Icon from './Icon';
 
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], {
@@ -35,6 +37,14 @@ export default function ReportsTable() {
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // "New report received" notifications link to /admin/reports?report=<id>.
+  // Open that report's full popup straight away.
+  useEffect(() => {
+    const reportId = searchParams.get('report');
+    if (reportId) setSelectedId(reportId);
+  }, [searchParams]);
 
   const load = useCallback(
     async (showSpinner = true) => {
@@ -109,7 +119,7 @@ export default function ReportsTable() {
 
         <div className="reports-filter-actions">
           <button type="button" className="secondary" onClick={() => load(false)} disabled={loading}>
-            ↻ Refresh
+            <Icon name="refresh" size={15} /> Refresh
           </button>
           {hasFilters && (
             <button type="button" className="secondary" onClick={clearFilters}>
@@ -126,7 +136,7 @@ export default function ReportsTable() {
 
       {flash && (
         <p className="success-note" role="status">
-          ✅ {flash}
+          <Icon name="check-circle" size={16} /> {flash}
         </p>
       )}
 
@@ -171,7 +181,7 @@ export default function ReportsTable() {
                     onClick={() => setSort((s) => (s === 'desc' ? 'asc' : 'desc'))}
                     title="Sort by date"
                   >
-                    Date {sort === 'desc' ? '↓' : '↑'}
+                    Date <Icon name={sort === 'desc' ? 'arrow-down' : 'arrow-up'} size={14} />
                     <span className="th-sort-sub">{sort === 'desc' ? 'Newest first' : 'Oldest first'}</span>
                   </button>
                 </th>
@@ -235,6 +245,11 @@ export default function ReportsTable() {
           reportId={selectedId}
           onClose={() => {
             setSelectedId(null);
+            if (searchParams.has('report')) {
+              const next = new URLSearchParams(searchParams);
+              next.delete('report');
+              setSearchParams(next, { replace: true });
+            }
             load(false); // opening the full report may have moved it to "reviewed"
           }}
           onChanged={(msg) => {

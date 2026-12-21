@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, LessThan, Not, Repository } from 'typeorm';
 import { AdminTask, TaskStatus, TaskType } from '../models/admin-task.entity';
+import { BlockReviewRequest } from '../models/block-review-request.entity';
 import { Report } from '../models/report.entity';
 import { User } from '../models/user.entity';
 import { CreateAdminTaskDto } from '../dtos/create-admin-task.dto';
@@ -93,6 +94,13 @@ export class AdminTasksService {
     if (dto.relatedUserId) await this.requireUser(dto.relatedUserId);
 
     const status: TaskStatus = dto.status ?? 'pending';
+    if (status === 'done') {
+      await this.assertCanClose({
+        type: dto.type ?? 'manual',
+        relatedReportId: dto.relatedReportId ?? null,
+        relatedUserId: dto.relatedUserId ?? null,
+      });
+    }
     const task = this.tasks.create({
       title: dto.title.trim(),
       description: dto.description?.trim() ?? '',
@@ -154,6 +162,9 @@ export class AdminTasksService {
 
     if (dto.status !== undefined) {
       const wasDone = task.status === 'done';
+      // Review tasks are only closed by resolving the report / block-review appeal itself,
+      // so an admin cannot silence the reminders while the case is still open.
+      if (dto.status === 'done' && !wasDone) await this.assertCanClose(task);
       task.status = dto.status;
       if (dto.status === 'done') {
         if (!wasDone) task.completedAt = new Date();
@@ -179,6 +190,7 @@ export class AdminTasksService {
   async markDone(id: string) {
     const task = await this.findOne(id);
     if (task.status !== 'done') {
+      await this.assertCanClose(task);
       task.status = 'done';
       task.completedAt = new Date();
       task.isOverdue = false;
@@ -236,7 +248,34 @@ export class AdminTasksService {
     });
     const saved = await this.tasks.save(task);
     await this.notifyTask(saved, 'task_assigned');
+    // A second, report-specific alert opens the full report (evidence + history) directly.
+    await this.notifyReportReceived(report);
     return saved;
+  }
+
+  // Tells every admin that a new report arrived. The review task above still sends its own
+  // "new task" alert and the scheduler sends due-soon / overdue reminders for it like any task.
+  private async notifyReportReceived(report: Report) {
+    try {
+      const to = await this.adminIds();
+      if (to.length === 0) return;
+      const [reporter, accused] = await Promise.all([
+        this.users.findOne({ where: { id: report.reporterId }, select: ['id', 'name', 'email'] }),
+        this.users.findOne({ where: { id: report.reportedUserId }, select: ['id', 'name', 'email'] }),
+      ]);
+      const label = (u: User | null) => u?.name || u?.email || 'A user';
+      const kind = report.itemType ? ` (${report.itemType})` : '';
+      await this.notifications.notify({
+        to,
+        type: 'report_received',
+        message: `New report received: ${report.category}${kind} — ${label(reporter)} reported ${label(accused)}`,
+        link: `/admin/reports?report=${report.id}`,
+        actorId: report.reporterId,
+      });
+    } catch (e) {
+      // A notification problem must never stop the report task from being created.
+      this.log.warn(`Could not send "report_received" notification: ${(e as Error).message}`);
+    }
   }
 
   // Called when a faculty account signs in without being verified yet. Creates one
@@ -285,7 +324,8 @@ export class AdminTasksService {
       title: `Review block appeal: ${user.name || user.email}`.slice(0, 150),
       description:
         `Blocked user ${user.email} submitted a request to review their block. ` +
-        'Open the Block Reviews page to see the linked report and either unblock or reject the appeal.',
+        'Open the Block Reviews page to see the linked report and either unblock or reject the appeal.' +
+        (user.suspensionReason ? ` Reason recorded when blocked: ${user.suspensionReason}` : ''),
       type: 'block_review',
       status: 'pending',
       priority: 'high',
@@ -376,6 +416,42 @@ export class AdminTasksService {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) throw new BadRequestException(`${field} must be a valid date`);
     return date;
+  }
+
+  // A report-review task cannot be checked off while its report is still open, and a
+  // block-review task cannot be checked off while the appeal is still pending. Both are
+  // completed automatically when the case itself is resolved.
+  private async assertCanClose(task: {
+    type: TaskType;
+    relatedReportId: string | null;
+    relatedUserId: string | null;
+  }) {
+    if (task.type === 'report_review' && task.relatedReportId) {
+      const report = await this.reports.findOneBy({ id: task.relatedReportId });
+      if (report) {
+        const closed =
+          report.validatedStatus === 'resolved' ||
+          report.validatedStatus === 'dismissed' ||
+          (report.validatedStatus === 'pending' &&
+            ['dismissed', 'warned', 'blocked', 'resolved'].includes(report.status));
+        if (!closed) {
+          throw new BadRequestException(
+            'Resolve the report before marking its review task as done',
+          );
+        }
+      }
+    }
+    if (task.type === 'block_review' && task.relatedUserId) {
+      const pending = await this.tasks.manager.getRepository(BlockReviewRequest).findOneBy({
+        userId: task.relatedUserId,
+        status: 'pending',
+      });
+      if (pending) {
+        throw new BadRequestException(
+          'Resolve the block review request on the Block Reviews page before closing this task',
+        );
+      }
+    }
   }
 
   private async requireAdmin(userId: string) {

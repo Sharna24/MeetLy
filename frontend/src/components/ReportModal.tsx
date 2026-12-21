@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { errorMessage } from '../services/api';
 import { createReport } from '../services/reportsApi';
+import Icon from './Icon';
 import {
   REPORT_CATEGORIES,
   ReportCategory,
@@ -18,6 +19,7 @@ const ITEM_LABEL: Record<ReportTarget['itemType'], string> = {
   message: 'message',
   poke: 'poke',
   post: 'post',
+  comment: 'comment',
 };
 
 // "Report" popup opened by double-clicking a chat message, poke or post.
@@ -96,7 +98,7 @@ export default function ReportModal({ target, onClose, onSubmitted }: Props) {
             </p>
           </div>
           <button type="button" className="modal-x" aria-label="Close report popup" onClick={onClose} disabled={busy}>
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -150,7 +152,9 @@ export default function ReportModal({ target, onClose, onSubmitted }: Props) {
           </label>
           <div className="report-count muted small">{reason.length} / 500</div>
 
-          <p className="report-consent">🔒 The reported content will be shared with admins.</p>
+          <p className="report-consent">
+            <Icon name="lock" size={14} /> The reported content will be shared with admins.
+          </p>
 
           {error && (
             <p className="error" role="alert">

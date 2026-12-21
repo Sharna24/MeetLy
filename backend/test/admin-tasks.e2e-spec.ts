@@ -179,6 +179,16 @@ describe('Admin Task Scheduler API', () => {
       alerts.items.some((n) => n.type === 'task_assigned' && n.link === `/admin/tasks?task=${task.id}`),
     ).toBe(true);
 
+    // A report-specific alert opens the full report popup directly, and every admin gets it.
+    for (const who of ['admin', 'admin2']) {
+      const inbox = (await notifications(who)).items;
+      const received = inbox.find((n) => n.type === 'report_received' && n.link === `/admin/reports?report=${created.body.id}`);
+      expect(received).toBeDefined();
+      expect(received?.message).toContain('New report received: Harassment');
+      expect(received?.message).toContain('Zztask First reported Zztask Second');
+      expect(received?.read).toBe(false);
+    }
+
     // Resolving the report marks its review task done.
     await agent.admin.patch(`/admin/reports/${created.body.id}`).send({ status: 'dismissed', adminNote: 'Checked' }).expect(200);
     const done = await agent.admin.get(`/admin/tasks/${task.id}`).expect(200);
@@ -380,5 +390,103 @@ describe('Admin Task Scheduler API', () => {
     const finalView = await agent.admin.get(`/admin/tasks/${overdueTask.id}`).expect(200);
     expect(finalView.body.isOverdue).toBe(false);
     expect(finalView.body.status).toBe('done');
+  });
+
+  it('sends due-soon and overdue reminders for a report review task and stops after the report is resolved', async () => {
+    // Clean inboxes so we can count the reminders for this report's task exactly.
+    await clearReadNotifications('admin');
+    await clearReadNotifications('admin2');
+
+    const report = await agent.first
+      .post('/reports')
+      .send({ reportedUserId: id.second, category: 'Violence or threats', note: 'Threatened me in a message.' })
+      .expect(201);
+    const reportId = report.body.id as string;
+
+    const tasks = (await agent.admin.get('/admin/tasks?type=report_review').expect(200)).body;
+    const task = tasks.find((t: any) => t.relatedReportId === reportId && t.status !== 'done');
+    expect(task).toBeDefined();
+    const title = `Review report: Violence or threats`;
+
+    // Both admins got the "new task" and "new report" alerts when the report arrived.
+    for (const who of ['admin', 'admin2']) {
+      const inbox = (await notifications(who)).items;
+      expect(inbox.some((n) => n.type === 'task_assigned' && n.link === `/admin/tasks?task=${task.id}`)).toBe(true);
+      expect(inbox.some((n) => n.type === 'report_received' && n.link === `/admin/reports?report=${reportId}`)).toBe(true);
+    }
+
+    // Two hours before the 24-hour deadline: due-soon reminder to every admin, only once.
+    const dueDate = new Date(task.dueDate);
+    const dueSoonAt = new Date(dueDate.getTime() - HOUR);
+    await scheduler.runChecks(dueSoonAt);
+    for (const who of ['admin', 'admin2']) {
+      const inbox = (await notifications(who)).items;
+      const dueSoonAlerts = inbox.filter((n) => n.type === 'task_due_soon' && n.message === `Task due soon: ${title}`);
+      expect(dueSoonAlerts).toHaveLength(1);
+      expect(dueSoonAlerts[0].link).toBe(`/admin/tasks?task=${task.id}`);
+    }
+    await scheduler.runChecks(dueSoonAt);
+    expect(
+      (await notifications('admin')).items.filter((n) => n.type === 'task_due_soon' && n.message === `Task due soon: ${title}`),
+    ).toHaveLength(1);
+
+    // Past the deadline: overdue reminder to every admin, and the task is flagged overdue.
+    const overdueAt = new Date(dueDate.getTime() + HOUR);
+    await scheduler.runChecks(overdueAt);
+    for (const who of ['admin', 'admin2']) {
+      const inbox = (await notifications(who)).items;
+      expect(inbox.filter((n) => n.type === 'task_overdue' && n.message === `Task overdue: ${title}`)).toHaveLength(1);
+    }
+    const overdueTask = await agent.admin.get(`/admin/tasks/${task.id}`).expect(200);
+    // The view derives isOverdue from the real clock, so this 24-hour task is still pending
+    // here (the reminders above used simulated future timestamps).
+    expect(overdueTask.body.status).toBe('pending');
+
+    // Resolving the report completes the task; the next scheduler run sends no more reminders.
+    await agent.admin.patch(`/admin/reports/${reportId}`).send({ status: 'dismissed', adminNote: 'Checked' }).expect(200);
+    const done = await agent.admin.get(`/admin/tasks/${task.id}`).expect(200);
+    expect(done.body.status).toBe('done');
+    await scheduler.runChecks(new Date(dueDate.getTime() + 25 * HOUR));
+    expect(
+      (await notifications('admin')).items.filter((n) => n.type === 'task_overdue' && n.message === `Task overdue: ${title}`),
+    ).toHaveLength(1);
+  });
+
+  it('does not let a report review task be closed while its report is still open', async () => {
+    const created = await agent.first
+      .post('/reports')
+      .send({ reportedUserId: id.second, category: 'Spam', note: 'Repeated unwanted pokes.' })
+      .expect(201);
+    const reviews = (await agent.admin.get('/admin/tasks?type=report_review').expect(200)).body;
+    const review = reviews.find((t: any) => t.relatedReportId === created.body.id);
+    expect(review).toBeDefined();
+    expect(review.status).toBe('pending');
+
+    // Neither the quick "Mark done" button nor the edit form may close it early.
+    const blockedDone = await agent.admin.patch(`/admin/tasks/${review.id}/done`).expect(400);
+    expect(blockedDone.body.message).toContain('Resolve the report');
+    await agent.admin.patch(`/admin/tasks/${review.id}`).send({ status: 'done' }).expect(400);
+    expect((await agent.admin.get(`/admin/tasks/${review.id}`).expect(200)).body.status).toBe('pending');
+
+    // Creating a finished review task that points at an open report is rejected too.
+    await agent.admin
+      .post('/admin/tasks')
+      .send({
+        title: 'Review this report',
+        type: 'report_review',
+        status: 'done',
+        relatedReportId: created.body.id,
+        dueDate: new Date(Date.now() + HOUR).toISOString(),
+      })
+      .expect(400);
+
+    // Resolving the report (with a note) completes the task through the real workflow.
+    await agent.admin
+      .patch(`/admin/reports/${created.body.id}/action`)
+      .send({ action: 'dismiss', note: 'Checked the chat and no rule was broken.' })
+      .expect(200);
+    const done = await agent.admin.get(`/admin/tasks/${review.id}`).expect(200);
+    expect(done.body.status).toBe('done');
+    expect(done.body.completedAt).toBeTruthy();
   });
 });

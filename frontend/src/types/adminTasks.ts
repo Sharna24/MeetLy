@@ -20,6 +20,9 @@ export interface TaskUser {
   warningCount: number;
   blockCount: number;
   badgeTitle: string | null;
+  suspendedAt?: string | null;
+  suspendedUntil?: string | null;
+  suspensionReason?: string | null;
 }
 
 export interface TaskReport {

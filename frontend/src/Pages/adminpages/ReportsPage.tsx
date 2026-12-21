@@ -9,8 +9,8 @@ export default function ReportsPage() {
         <div>
           <h1 style={{ color: '#9d174d' }}>Reports</h1>
           <p className="muted small" style={{ margin: 0, color: '#be185d' }}>
-            Review reported chat messages and pokes. Open a report to see the captured evidence snapshot and the
-            accused user’s history, then dismiss, warn, suspend or mark it resolved.
+            Review reported chat messages, pokes, posts, comments and users. Open a report to see the captured
+            evidence snapshot and the accused user’s history, then dismiss, warn, suspend or mark it resolved.
           </p>
         </div>
       </div>

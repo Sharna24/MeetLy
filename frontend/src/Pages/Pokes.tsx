@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import PokeCard from '../components/PokeCard';
 import PokeForm from '../components/PokeForm';
 import ReportFlow from '../components/ReportFlow';
+import Icon from '../components/Icon';
 import { errorMessage } from '../services/api';
 import { getFriends } from '../services/friendsApi';
 import { getPokes } from '../services/pokesApi';
@@ -80,7 +81,7 @@ export default function Pokes() {
     <div>
       <div className="page-head">
         <h1>Pokes</h1>
-        {!sending && friends.length > 0 && <button onClick={() => setSending(true)}>💌 New poke</button>}
+        {!sending && friends.length > 0 && <button onClick={() => setSending(true)}><Icon name="mail" size={16} /> New poke</button>}
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -92,7 +93,7 @@ export default function Pokes() {
 
       {friends.length === 0 && (
         <div className="panel center">
-          <div className="big-emoji">💌</div>
+          <div className="big-emoji"><Icon name="mail" size={44} /></div>
           <h2>Poke a friend</h2>
           <p>A poke is a "let's hang out" with a reason and a time you are both free. First, add a friend.</p>
           <Link to="/friends"><button>Find friends</button></Link>
@@ -101,7 +102,7 @@ export default function Pokes() {
 
       {friends.length > 0 && nothing && !sending && (
         <div className="panel center">
-          <div className="big-emoji">💌</div>
+          <div className="big-emoji"><Icon name="mail" size={44} /></div>
           <h2>No pokes yet</h2>
           <p>Press <strong>New poke</strong>, choose a friend, and Meetly shows the times you are both free.</p>
         </div>

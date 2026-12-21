@@ -7,10 +7,13 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  NotImplementedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'crypto';
+import { mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import { DataSource, Repository } from 'typeorm';
+import { EVIDENCE_UPLOAD_DIR } from '../common/storage';
 import {
   EVIDENCE_CONTEXT_MESSAGES,
   EVIDENCE_RETENTION_DAYS,
@@ -19,12 +22,15 @@ import {
   REPORT_REASON_MAX,
 } from '../config/report.config';
 import { CreateReportDto } from '../dtos/create-report.dto';
+import { Comment } from '../models/comment.entity';
 import { Message } from '../models/message.entity';
 import { Poke } from '../models/poke.entity';
+import { Post } from '../models/post.entity';
 import { Report, ReportItemType, ReportValidatedStatus } from '../models/report.entity';
 import { ReportEvidence } from '../models/report-evidence.entity';
 import { User } from '../models/user.entity';
 import { AdminTasksService } from './admin-tasks.service';
+import { FriendsService } from './friends.service';
 
 // One snapshot row before it is stored (reportId is attached inside the transaction).
 interface EvidenceDraft {
@@ -62,8 +68,11 @@ export class ReportsService {
     @InjectRepository(User) private usersRepo: Repository<User>,
     @InjectRepository(Message) private messagesRepo: Repository<Message>,
     @InjectRepository(Poke) private pokesRepo: Repository<Poke>,
+    @InjectRepository(Post) private postsRepo: Repository<Post>,
+    @InjectRepository(Comment) private commentsRepo: Repository<Comment>,
     private readonly dataSource: DataSource,
     private readonly tasks: AdminTasksService,
+    private readonly friends: FriendsService,
   ) {}
 
   async create(reporterId: string, dto: CreateReportDto) {
@@ -157,13 +166,9 @@ export class ReportsService {
   }> {
     if (itemType === 'message') return this.captureMessage(reporter, itemId);
     if (itemType === 'poke') return this.capturePoke(reporter, itemId);
-    // INTEGRATION POINT: the feed/post module is owned by another teammate. When it lands,
-    // load the post (author, text, image file, createdAt), check that the reporter may see it
-    // (friends and not blocked via BlocksService.blockedEitherWay), copy its image into
-    // EVIDENCE_UPLOAD_DIR (POSTS_UPLOAD_DIR / evidence copy) and return one EvidenceDraft with
-    // itemType 'post', senderId = authorId, receiverId = null, textContent, imageUrl,
-    // evidenceImageFile, originalCreatedAt. The admin UI and cleanup job already support it.
-    throw new NotImplementedException('Post reporting will be enabled once the feed module is connected.');
+    if (itemType === 'post') return this.capturePost(reporter, itemId);
+    if (itemType === 'comment') return this.captureComment(reporter, itemId);
+    throw new BadRequestException('Unknown report item type');
   }
 
   // Chat message: the reported message plus up to 5 messages before and 5 after from
@@ -278,6 +283,110 @@ export class ReportsService {
       },
     ];
     return { accusedId, evidence };
+  }
+
+  // Post or 24-hour instant: only a friend who can see it in the feed may report it, and
+  // never its own author. The evidence row keeps the text and a private copy of the picture.
+  private async capturePost(reporter: User, postId: string) {
+    const post = await this.postsRepo
+      .createQueryBuilder('p')
+      .leftJoinAndSelect('p.author', 'a')
+      .addSelect('p.image')
+      .where('p.id = :postId', { postId })
+      .getOne();
+    const notFound = new NotFoundException('The reported post was not found');
+    if (!post) throw notFound;
+    if (post.authorId === reporter.id) throw new BadRequestException('You cannot report your own content');
+    if (post.author?.status === 'blocked') throw notFound;
+    if (post.expiresAt && post.expiresAt.getTime() <= Date.now()) throw notFound;
+    // Friends only, and a block on either side hides the post from the feed (areFriends is false).
+    if (!(await this.friends.areFriends(reporter.id, post.authorId))) {
+      throw new ForbiddenException('You can only report posts you can see');
+    }
+
+    // Copy the picture out of the post row so editing/deleting the post cannot affect it.
+    let evidenceImageFile: string | null = null;
+    if (post.hasImage && post.image) {
+      try {
+        mkdirSync(EVIDENCE_UPLOAD_DIR, { recursive: true });
+        const file = `${randomUUID()}.jpg`;
+        writeFileSync(join(EVIDENCE_UPLOAD_DIR, file), post.image);
+        evidenceImageFile = file;
+      } catch (e) {
+        this.log.warn(`Could not copy the image of post ${post.id} into evidence storage: ${(e as Error).message}`);
+      }
+    }
+
+    const evidence: EvidenceDraft[] = [
+      {
+        itemType: 'post',
+        originalItemId: post.id,
+        senderId: post.authorId,
+        receiverId: null,
+        senderLabel: this.labelOf(post.author ?? null),
+        receiverLabel: null,
+        textContent: post.body,
+        imageUrl: post.hasImage ? `/posts/${post.id}/image` : null,
+        evidenceImageFile,
+        metadata: {
+          kind: post.kind,
+          hasImage: post.hasImage,
+          expiresAt: post.expiresAt ? post.expiresAt.toISOString() : null,
+        },
+        originalCreatedAt: post.createdAt,
+        isContext: false,
+        contextDirection: null,
+        contextIndex: null,
+      },
+    ];
+    return { accusedId: post.authorId, evidence };
+  }
+
+  // Comment on a post: the post owner and anyone who can see the post in the feed may report
+  // it. It is always against the comment's writer, who cannot report their own comment.
+  private async captureComment(reporter: User, commentId: string) {
+    const comment = await this.commentsRepo.findOne({
+      where: { id: commentId },
+      relations: { author: true, post: { author: true } },
+    });
+    const notFound = new NotFoundException('The reported comment was not found');
+    if (!comment?.post) throw notFound;
+    if (comment.authorId === reporter.id) throw new BadRequestException('You cannot report your own content');
+
+    const post = comment.post;
+    if (post.author?.status === 'blocked') throw notFound;
+    if (post.expiresAt && post.expiresAt.getTime() <= Date.now()) throw notFound;
+    // The post owner sees comments on their own post; everyone else must be a friend of the
+    // author (and not blocked either way) to see the post the comment belongs to.
+    if (post.authorId !== reporter.id && !(await this.friends.areFriends(reporter.id, post.authorId))) {
+      throw new ForbiddenException('You can only report comments you can see');
+    }
+
+    const postAuthorLabel = this.labelOf(post.author ?? null);
+    const evidence: EvidenceDraft[] = [
+      {
+        itemType: 'comment',
+        originalItemId: comment.id,
+        senderId: comment.authorId,
+        receiverId: post.authorId,
+        senderLabel: this.labelOf(comment.author ?? null),
+        receiverLabel: postAuthorLabel,
+        textContent: comment.body,
+        imageUrl: null,
+        evidenceImageFile: null,
+        metadata: {
+          postId: post.id,
+          postKind: post.kind,
+          postAuthorId: post.authorId,
+          postAuthorLabel,
+        },
+        originalCreatedAt: comment.createdAt,
+        isContext: false,
+        contextDirection: null,
+        contextIndex: null,
+      },
+    ];
+    return { accusedId: comment.authorId, evidence };
   }
 
   // --------------------------------------------------------------- legacy user reports

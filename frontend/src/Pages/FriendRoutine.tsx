@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Icon from '../components/Icon';
 import RoutineGrid from '../components/RoutineGrid';
 import { errorMessage } from '../services/api';
 import { getFriendRoutine } from '../services/sharingApi';
@@ -21,7 +22,7 @@ export default function FriendRoutine() {
   if (error) {
     return (
       <div className="panel center">
-        <div className="big-emoji">🔒</div>
+        <div className="big-emoji"><Icon name="lock" size={44} /></div>
         <p>{error}</p>
         <Link to="/friends">← Back to friends</Link>
       </div>
@@ -41,10 +42,14 @@ export default function FriendRoutine() {
     <div>
       <div className="page-head">
         <div>
-          <div className="muted small"><Link to="/friends">👯 Friends</Link> › {name}</div>
+          <div className="muted small"><Link to="/friends"><Icon name="users" size={14} /> Friends</Link> › {name}</div>
           <h1>{name}'s routine</h1>
         </div>
-        <span className="chip">{data.access === 'details' ? '📚 Class details shared' : '⬛ Busy / free only'}</span>
+        <span className="chip">
+          {data.access === 'details'
+            ? <><Icon name="book" size={14} /> Class details shared</>
+            : <><Icon name="square" size={13} /> Busy / free only</>}
+        </span>
       </div>
 
       <div className="panel">
@@ -59,7 +64,7 @@ export default function FriendRoutine() {
       </div>
 
       <div className="ghost-links">
-        <Link to={`/pokes?friend=${data.person.id}`}>💌 Poke {name}</Link>
+        <Link to={`/pokes?friend=${data.person.id}`}><Icon name="mail" size={15} /> Poke {name}</Link>
         <Link to="/friends">← Back to friends</Link>
       </div>
     </div>

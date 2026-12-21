@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Person } from '../types/friends';
+import Icon from './Icon';
 
 interface Props {
   person: Person;
@@ -20,13 +21,13 @@ export default function PersonCard({ person, note, children }: Props) {
       <div className="person-text">
         <strong>{label}</strong>
         {person.role === 'faculty' && <span className="tag faculty">Faculty</span>}
-        {person.ghostMode && <span className="tag ghost">👻 Ghost Mode</span>}
+        {person.ghostMode && <span className="tag ghost"><Icon name="ghost" size={13} /> Ghost Mode</span>}
         <div className="muted small">{person.email}</div>
         {(person.department || note) && (
           <div className="muted small">{[person.department, note].filter(Boolean).join(' · ')}</div>
         )}
       </div>
-      {children && <div className="person-actions">{children}</div>}
+      <div className="person-actions">{children}</div>
     </div>
   );
 }

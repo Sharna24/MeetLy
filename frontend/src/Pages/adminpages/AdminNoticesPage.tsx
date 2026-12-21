@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorMessage } from '../../services/api';
+import Icon from '../../components/Icon';
 import {
   createNotice,
   deleteNotice,
@@ -563,7 +564,7 @@ export default function AdminNoticesPage() {
                   }}
                 >
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: '#831843' }}>
-                    {a.type === 'pdf' ? '📄' : '🔗'} {a.name || a.url}
+                    {a.type === 'pdf' ? <Icon name="file-text" size={14} /> : <Icon name="link" size={14} />} {a.name || a.url}
                     {a.type === 'link' && a.name && a.name !== a.url && (
                       <span style={{ color: '#be185d' }}> — {a.url}</span>
                     )}
@@ -747,7 +748,7 @@ export default function AdminNoticesPage() {
                             border: '1px solid #fbcfe8',
                           }}
                         >
-                          {a.type === 'pdf' ? '📄' : '🔗'} {a.name}
+                          {a.type === 'pdf' ? <Icon name="file-text" size={13} /> : <Icon name="link" size={13} />} {a.name}
                         </a>
                       );
                     })}

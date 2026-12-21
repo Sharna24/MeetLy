@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../../services/api';
+import Icon from '../../components/Icon';
 
 interface UserRow {
   id: string;
@@ -61,13 +62,22 @@ export default function AllUsersPage() {
   };
 
   const handleToggleBlock = async (user: UserRow) => {
-    const endpoint =
-      user.status === 'blocked'
-        ? `/admin/users/${user.id}/unblock`
-        : `/admin/users/${user.id}/block`;
+    const blocking = user.status !== 'blocked';
+    let reason: string | undefined;
+    if (blocking) {
+      const input = window.prompt(
+        `Reason for blocking ${user.name || user.email} (shown to admins during block review):`,
+        '',
+      );
+      if (input === null) return; // cancelled
+      reason = input.trim() || undefined;
+    }
     await runAction(
-      () => api.patch(endpoint),
-      user.status === 'blocked' ? 'Could not unblock user.' : 'Could not block user.',
+      () =>
+        blocking
+          ? api.patch(`/admin/users/${user.id}/block`, reason ? { reason } : {})
+          : api.patch(`/admin/users/${user.id}/unblock`),
+      blocking ? 'Could not block user.' : 'Could not unblock user.',
     );
   };
 
@@ -218,7 +228,7 @@ export default function AllUsersPage() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          👻 Ghost Mode
+                          <Icon name="ghost" size={12} /> Ghost Mode
                         </span>
                       )}
                     </div>

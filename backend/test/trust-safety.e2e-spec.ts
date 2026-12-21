@@ -138,8 +138,8 @@ describe('Trust & Safety API (reports, evidence, blocks, moderation)', () => {
     await agent.alice.post('/reports').send({ itemType: 'message', itemId: msgId, category: 'Spam', reason: 'x'.repeat(501) }).expect(400);
     await agent.alice.post('/reports').send({ itemType: 'message', category: 'Spam' }).expect(400); // itemId missing
     await agent.alice.post('/reports').send({ itemId: msgId, category: 'Spam' }).expect(400); // itemType missing
-    // Post reporting is connected when the feed/post module lands (owned by another teammate).
-    await agent.alice.post('/reports').send({ itemType: 'post', itemId: msgId, category: 'Spam' }).expect(501);
+    // A message id is not a post: post reporting looks up a real post and returns 404.
+    await agent.alice.post('/reports').send({ itemType: 'post', itemId: msgId, category: 'Spam' }).expect(404);
     // A message's sender cannot report their own message.
     const ownMsgId = await insertMessage(id.alice, id.bob, 'My own message', new Date(base + 1000));
     await agent.alice.post('/reports').send({ itemType: 'message', itemId: ownMsgId, category: 'Spam' }).expect(400);

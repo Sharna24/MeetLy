@@ -1,6 +1,7 @@
 import { GoogleLogin } from '@react-oauth/google';
 import { CSSProperties, FormEvent, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
 import { blockedLoginInfo, errorMessage } from '../services/api';
 import { requestBlockReview } from '../services/blockReviewsApi';
@@ -115,7 +116,7 @@ export default function Login() {
   return (
     <>
       <div className="card center">
-        <h1>🌸 Meetly</h1>
+        <h1><Icon name="flower" size={28} style={{ color: '#db2777' }} /> Meetly</h1>
         <p className="muted">Find out who is free, and hang out!</p>
         <p>Sign in with your BRAC University Google account</p>
 
@@ -170,7 +171,15 @@ export default function Login() {
                 marginBottom: 12,
               }}
             >
-              {blockView === 'rejected' ? '🚫' : blockView === 'sent' ? '✅' : blockView === 'pending' ? '⏳' : '🔒'}
+              {blockView === 'rejected' ? (
+                <Icon name="ban" size={22} />
+              ) : blockView === 'sent' ? (
+                <Icon name="check-circle" size={22} />
+              ) : blockView === 'pending' ? (
+                <Icon name="hourglass" size={22} />
+              ) : (
+                <Icon name="lock" size={22} />
+              )}
             </div>
 
             <h2 id="block-dialog-title" style={{ margin: '0 0 8px', color: '#831843', fontSize: 20 }}>

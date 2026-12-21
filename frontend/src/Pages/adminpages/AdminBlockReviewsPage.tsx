@@ -7,6 +7,7 @@ import {
 } from '../../services/blockReviewsApi';
 import { NOTIFICATIONS_CHANGED } from '../../services/notificationsApi';
 import { BlockReviewItem, BlockReviewStatus } from '../../types/blockReviews';
+import Icon from '../../components/Icon';
 
 type TabKey = 'pending' | 'approved' | 'rejected' | 'all';
 
@@ -262,7 +263,9 @@ export default function AdminBlockReviewsPage() {
             color: '#be185d',
           }}
         >
-          <div style={{ fontSize: 28, marginBottom: 8 }}>🕊️</div>
+          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', color: '#be185d' }}>
+            <Icon name="shield-check" size={30} />
+          </div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'pending' ? 'No pending block review requests' : 'Nothing here yet'}
           </strong>
@@ -321,7 +324,7 @@ export default function AdminBlockReviewsPage() {
                         flexShrink: 0,
                       }}
                     >
-                      👤
+                      <Icon name="user" size={18} />
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
@@ -341,7 +344,7 @@ export default function AdminBlockReviewsPage() {
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {request.report ? (
                   <span style={{ ...badgeBase, background: '#fff5f7', color: '#9d174d', border: '1px solid #fbcfe8' }}>
-                    🚩 {request.report.category}
+                    <Icon name="flag" size={12} /> {request.report.category}
                   </span>
                 ) : (
                   <span style={{ ...badgeBase, background: '#f3f4f6', color: '#4b5563', border: '1px solid #e5e7eb' }}>
@@ -355,7 +358,7 @@ export default function AdminBlockReviewsPage() {
                 )}
                 {request.user?.ghostMode && (
                   <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                    👻 Ghost Mode
+                    <Icon name="ghost" size={12} /> Ghost Mode
                   </span>
                 )}
               </div>
@@ -374,7 +377,8 @@ export default function AdminBlockReviewsPage() {
                   fontWeight: 700,
                 }}
               >
-                {request.status === 'pending' ? 'Click to review →' : 'View details →'}
+                {request.status === 'pending' ? 'Click to review' : 'View details'}{' '}
+                <Icon name="arrow-right" size={13} />
               </div>
             </button>
           ))}
@@ -420,7 +424,7 @@ export default function AdminBlockReviewsPage() {
                   flexShrink: 0,
                 }}
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </div>
 
@@ -470,7 +474,7 @@ export default function AdminBlockReviewsPage() {
                     fontSize: 22,
                   }}
                 >
-                  👤
+                  <Icon name="user" size={24} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -529,6 +533,56 @@ export default function AdminBlockReviewsPage() {
               </div>
             </div>
 
+            {/* Why the account was blocked: the note/reason recorded at moderation time. */}
+            <div style={{ marginBottom: 16 }}>
+              <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
+                Why this account is blocked
+              </h4>
+              <div
+                style={{
+                  border: '1px solid #fbcfe8',
+                  borderRadius: 12,
+                  padding: 14,
+                  background: '#fffafc',
+                  display: 'grid',
+                  gap: 8,
+                  fontSize: 13,
+                  color: '#6b2153',
+                }}
+              >
+                <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
+                  <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                    Block / suspension reason
+                  </div>
+                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                    {selected.user?.suspensionReason ||
+                      selected.report?.adminNote ||
+                      'No reason note was recorded when this account was blocked.'}
+                  </div>
+                </div>
+                <div style={{ color: '#9d174d', display: 'grid', gap: 2 }}>
+                  <div>
+                    <strong>Blocked on:</strong> {formatDate(selected.user?.suspendedAt ?? null)}
+                  </div>
+                  <div>
+                    <strong>Blocked until:</strong>{' '}
+                    {selected.user?.suspendedUntil
+                      ? formatDate(selected.user.suspendedUntil)
+                      : 'Indefinite — until an admin unblocks the account'}
+                  </div>
+                  {selected.report?.handledBy && (
+                    <div>
+                      <strong>Action taken by:</strong>{' '}
+                      {selected.report.handledBy.name
+                        ? `${selected.report.handledBy.name} (${selected.report.handledBy.email})`
+                        : selected.report.handledBy.email}
+                      {selected.report.handledAt ? ` on ${formatDate(selected.report.handledAt)}` : ''}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <div style={{ marginBottom: 16 }}>
               <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
                 Report behind this block
@@ -547,7 +601,7 @@ export default function AdminBlockReviewsPage() {
                 >
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}>
-                      🚩 {selected.report.category}
+                      <Icon name="flag" size={12} /> {selected.report.category}
                     </span>
                     <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8', textTransform: 'capitalize' }}>
                       Report status: {selected.report.status}
@@ -564,6 +618,12 @@ export default function AdminBlockReviewsPage() {
                   <div style={{ color: '#9d174d' }}>
                     <strong>Reported on:</strong> {formatDate(selected.report.createdAt)}
                   </div>
+                  {selected.report.actionTaken && (
+                    <div style={{ color: '#9d174d' }}>
+                      <strong>Action taken:</strong> {selected.report.actionTaken}
+                      {selected.report.resolvedAt ? ` on ${formatDate(selected.report.resolvedAt)}` : ''}
+                    </div>
+                  )}
                   <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
                     <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Report details</div>
                     <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
@@ -572,7 +632,9 @@ export default function AdminBlockReviewsPage() {
                   </div>
                   {selected.report.adminNote && (
                     <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
-                      <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Admin note</div>
+                      <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                        Admin note (why the report was actioned)
+                      </div>
                       <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                         {selected.report.adminNote}
                       </div>
@@ -590,7 +652,9 @@ export default function AdminBlockReviewsPage() {
                     background: '#fffafc',
                   }}
                 >
-                  This account was blocked directly by an admin, so there is no report attached.
+                  {selected.user?.suspensionReason
+                    ? `This account was blocked directly by an admin. No report is attached. Reason recorded: ${selected.user.suspensionReason}`
+                    : 'This account was blocked directly by an admin, so there is no report attached and no reason note was recorded.'}
                 </div>
               )}
             </div>

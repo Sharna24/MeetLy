@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../services/api';
 import { blockUser } from '../services/blocksApi';
+import Icon from './Icon';
 
 interface Props {
   username: string;
@@ -46,9 +47,11 @@ export default function BlockPromptModal({ username, userId, onClose, onBlocked 
     >
       <div className="modal block-prompt" role="dialog" aria-modal="true" aria-labelledby="block-prompt-title">
         <div className="modal-head">
-          <h2 id="block-prompt-title">✅ Report submitted</h2>
+          <h2 id="block-prompt-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Icon name="check-circle" size={22} /> Report submitted
+          </h2>
           <button type="button" className="modal-x" aria-label="Close" onClick={onClose} disabled={busy}>
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -58,7 +61,7 @@ export default function BlockPromptModal({ username, userId, onClose, onBlocked 
         <p className="muted small">
           Blocking is optional. If you block them, they can no longer message, poke, or see your routine, free
           time, location, or posts — and you will no longer see theirs either. You can unblock them anytime in
-          Settings → Blocked users.
+          Settings <Icon name="arrow-right" size={12} /> Blocked users.
         </p>
 
         {error && (

@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../services/api';
 import {
@@ -14,11 +14,12 @@ import {
   AdminLite,
   AdminTaskItem,
   TaskPriority,
-  TaskReport,
   TaskStatus,
   TaskType,
   TaskUser,
 } from '../../types/adminTasks';
+import FullReportModal from '../../components/FullReportModal';
+import Icon from '../../components/Icon';
 
 type TabKey = 'pending' | 'in_progress' | 'done' | 'overdue';
 
@@ -169,7 +170,7 @@ const emptyForm = (assignedToId: string): TaskFormState => ({
 
 export default function AdminTasksPage() {
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tasks, setTasks] = useState<AdminTaskItem[]>([]);
   const [admins, setAdmins] = useState<AdminLite[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,7 +189,7 @@ export default function AdminTasksPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [viewing, setViewing] = useState<AdminTaskItem | null>(null);
-  const [reportPopup, setReportPopup] = useState<TaskReport | null>(null);
+  const [reportPopup, setReportPopup] = useState<string | null>(null);
   const [userPopup, setUserPopup] = useState<TaskUser | null>(null);
   const openedTaskId = useRef<string | null>(null);
 
@@ -225,6 +226,16 @@ export default function AdminTasksPage() {
       setViewing(match);
     }
   }, [loading, tasks, searchParams]);
+
+  // Closing the task popup also removes ?task=... so the same reminder can open it again.
+  const closeViewing = () => {
+    setViewing(null);
+    if (searchParams.has('task')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('task');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const counts = useMemo(() => {
     const result: Record<TabKey, number> = { pending: 0, in_progress: 0, done: 0, overdue: 0 };
@@ -308,7 +319,7 @@ export default function AdminTasksPage() {
       }
       setFormOpen(false);
       setEditing(null);
-      setViewing(null);
+      closeViewing();
       await load();
     } catch (err) {
       setFormError(errorMessage(err, 'Could not save the task.'));
@@ -324,7 +335,7 @@ export default function AdminTasksPage() {
     try {
       await markAdminTaskDone(task.id);
       setSuccess(`"${task.title}" marked as done.`);
-      setViewing(null);
+      closeViewing();
       await load();
     } catch (e) {
       setError(errorMessage(e, 'Could not mark the task as done.'));
@@ -342,7 +353,7 @@ export default function AdminTasksPage() {
       await deleteAdminTask(deleteTarget.id);
       setSuccess('Task deleted.');
       setDeleteTarget(null);
-      setViewing(null);
+      closeViewing();
       await load();
     } catch (e) {
       setError(errorMessage(e, 'Could not delete the task.'));
@@ -492,8 +503,8 @@ export default function AdminTasksPage() {
             color: '#be185d',
           }}
         >
-          <div style={{ fontSize: 28, marginBottom: 8 }}>
-            {activeTab === 'done' ? '✅' : activeTab === 'overdue' ? '🎉' : '🗂️'}
+          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', color: '#be185d' }}>
+            <Icon name={activeTab === 'done' ? 'check-circle' : activeTab === 'overdue' ? 'award' : 'clipboard'} size={30} />
           </div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'overdue'
@@ -589,7 +600,15 @@ export default function AdminTasksPage() {
                     }}
                     title={new Date(task.dueDate).toLocaleString()}
                   >
-                    {overdue ? '⚠ Overdue · ' : '⏰ Due '}
+                    {overdue ? (
+                      <>
+                        <Icon name="alert-triangle" size={13} /> Overdue ·{' '}
+                      </>
+                    ) : (
+                      <>
+                        <Icon name="clock" size={13} /> Due{' '}
+                      </>
+                    )}
                     {formatDate(task.dueDate)}
                   </span>
                 </div>
@@ -602,12 +621,32 @@ export default function AdminTasksPage() {
                       : 'Unassigned · all admins notified'}
                 </div>
 
-                {(task.relatedReport || task.relatedUser) && (
+                {(task.relatedReport || task.relatedUser || task.type === 'block_review') && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {task.type === 'block_review' && (
+                      <Link
+                        to="/admin/block-reviews"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          padding: '4px 10px',
+                          borderRadius: 8,
+                          border: '1px solid #f9a8d4',
+                          background: '#fff5f7',
+                          color: '#be185d',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <Icon name="unlock" size={13} /> Open block reviews
+                      </Link>
+                    )}
                     {task.relatedReport && (
                       <button
                         type="button"
-                        onClick={() => setReportPopup(task.relatedReport)}
+                        onClick={() => { if (task.relatedReport) setReportPopup(task.relatedReport.id); }}
                         style={{
                           padding: '4px 10px',
                           borderRadius: 8,
@@ -619,7 +658,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        🚩 View report
+                        <Icon name="flag" size={13} /> View report
                       </button>
                     )}
                     {task.relatedUser && (
@@ -637,7 +676,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        👤 View user
+                        <Icon name="user" size={13} /> View user
                       </button>
                     )}
                   </div>
@@ -894,13 +933,13 @@ export default function AdminTasksPage() {
 
       {/* Task details modal */}
       {viewing && (
-        <div style={modalOverlay} onMouseDown={(e) => { if (e.target === e.currentTarget) setViewing(null); }}>
+        <div style={modalOverlay} onMouseDown={(e) => { if (e.target === e.currentTarget) closeViewing(); }}>
           <div style={modalCard}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
               <h3 style={{ margin: 0, color: '#831843' }}>{viewing.title}</h3>
               <button
                 type="button"
-                onClick={() => setViewing(null)}
+                onClick={() => closeViewing()}
                 aria-label="Close details"
                 style={{
                   border: 'none',
@@ -914,7 +953,7 @@ export default function AdminTasksPage() {
                   flexShrink: 0,
                 }}
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </div>
 
@@ -930,7 +969,7 @@ export default function AdminTasksPage() {
               </span>
               {taskIsOverdue(viewing) && (
                 <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5' }}>
-                  ⚠ Overdue
+                  <Icon name="alert-triangle" size={13} /> Overdue
                 </span>
               )}
             </div>
@@ -979,12 +1018,32 @@ export default function AdminTasksPage() {
               )}
             </dl>
 
-            {(viewing.relatedReport || viewing.relatedUser) && (
+            {(viewing.relatedReport || viewing.relatedUser || viewing.type === 'block_review') && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+                {viewing.type === 'block_review' && (
+                  <Link
+                    to="/admin/block-reviews"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '8px 12px',
+                      borderRadius: 10,
+                      border: '1px solid #f9a8d4',
+                      background: '#fff5f7',
+                      color: '#be185d',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <Icon name="unlock" size={15} /> Open block reviews
+                  </Link>
+                )}
                 {viewing.relatedReport && (
                   <button
                     type="button"
-                    onClick={() => setReportPopup(viewing.relatedReport)}
+                    onClick={() => { if (viewing.relatedReport) setReportPopup(viewing.relatedReport.id); }}
                     style={{
                       padding: '8px 12px',
                       borderRadius: 10,
@@ -996,7 +1055,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    🚩 Open related report
+                    <Icon name="flag" size={15} /> Open related report
                   </button>
                 )}
                 {viewing.relatedUser && (
@@ -1014,7 +1073,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    👤 Open related user
+                    <Icon name="user" size={15} /> Open related user
                   </button>
                 )}
               </div>
@@ -1038,7 +1097,7 @@ export default function AdminTasksPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setViewing(null); openEdit(viewing); }}
+                onClick={() => { closeViewing(); openEdit(viewing); }}
                 style={{
                   padding: '9px 14px',
                   borderRadius: 10,
@@ -1123,64 +1182,21 @@ export default function AdminTasksPage() {
         </div>
       )}
 
-      {/* Related report popup */}
+      {/* Related report: the full report popup (evidence, history, severity and moderation
+          actions). Resolving the report here automatically completes this review task. */}
       {reportPopup && (
-        <div
-          style={{ ...modalOverlay, zIndex: 90 }}
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setReportPopup(null); }}
-        >
-          <div style={{ ...modalCard, width: 'min(520px, 100%)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843' }}>🚩 Related Report</h3>
-              <button
-                type="button"
-                onClick={() => setReportPopup(null)}
-                aria-label="Close report"
-                style={{
-                  border: 'none',
-                  background: '#fce7f3',
-                  color: '#be185d',
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                }}
-              >
-                ✕
-              </button>
-            </div>
-            <div style={{ display: 'grid', gap: 8, marginTop: 14, fontSize: 13 }}>
-              <div>
-                <span style={{ color: '#be185d', fontWeight: 700 }}>Category: </span>
-                <span style={{ color: '#831843', fontWeight: 600 }}>{reportPopup.category}</span>
-              </div>
-              <div>
-                <span style={{ color: '#be185d', fontWeight: 700 }}>Status: </span>
-                <span style={{ color: '#831843', textTransform: 'capitalize' }}>{reportPopup.status}</span>
-              </div>
-              <div>
-                <span style={{ color: '#be185d', fontWeight: 700 }}>Reported on: </span>
-                <span style={{ color: '#831843' }}>{formatDate(reportPopup.createdAt)}</span>
-              </div>
-              <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Details</div>
-                <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{reportPopup.note}</div>
-              </div>
-              {reportPopup.adminNote && (
-                <div style={{ background: '#fff5f7', borderRadius: 10, padding: 10 }}>
-                  <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Admin note</div>
-                  <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
-                    {reportPopup.adminNote}
-                  </div>
-                </div>
-              )}
-              <div style={{ fontSize: 11, color: '#9d174d', wordBreak: 'break-all' }}>
-                Report ID: {reportPopup.id}
-              </div>
-            </div>
-          </div>
-        </div>
+        <FullReportModal
+          reportId={reportPopup}
+          onClose={() => {
+            setReportPopup(null);
+            load();
+          }}
+          onChanged={(msg) => {
+            setSuccess(msg);
+            closeViewing();
+            load();
+          }}
+        />
       )}
 
       {/* Related user popup */}
@@ -1191,7 +1207,9 @@ export default function AdminTasksPage() {
         >
           <div style={{ ...modalCard, width: 'min(480px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843' }}>👤 Related User</h3>
+              <h3 style={{ margin: 0, color: '#831843', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Icon name="user" size={18} /> Related User
+              </h3>
               <button
                 type="button"
                 onClick={() => setUserPopup(null)}
@@ -1207,7 +1225,7 @@ export default function AdminTasksPage() {
                   fontWeight: 700,
                 }}
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </div>
 
@@ -1230,7 +1248,7 @@ export default function AdminTasksPage() {
                     fontSize: 20,
                   }}
                 >
-                  👤
+                  <Icon name="user" size={22} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -1268,12 +1286,12 @@ export default function AdminTasksPage() {
               </span>
               {userPopup.ghostMode && (
                 <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                  👻 Ghost Mode
+                  <Icon name="ghost" size={13} /> Ghost Mode
                 </span>
               )}
               {userPopup.badgeTitle && (
                 <span style={{ ...badgeBase, background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>
-                  🏅 {userPopup.badgeTitle}
+                  <Icon name="award" size={13} /> {userPopup.badgeTitle}
                 </span>
               )}
             </div>

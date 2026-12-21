@@ -1,9 +1,12 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 import PostCard from '../components/PostCard';
+import ReportFlow from '../components/ReportFlow';
 import { errorMessage } from '../services/api';
 import { createPost, getFeed } from '../services/postsApi';
 import { FeedPost, PostKind } from '../types/posts';
+import { ReportTarget } from '../types/reports';
 
 const MAX_MB = 5;
 
@@ -17,6 +20,7 @@ export default function Feed() {
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null); // post/comment being reported
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -89,37 +93,49 @@ export default function Feed() {
         )}
         <div className="composer-row">
           <label className="file-pick">
-            📷 {image ? 'Change picture' : 'Add a picture'}
+            <Icon name="camera" size={15} /> {image ? 'Change picture' : 'Add a picture'}
             <input ref={fileInput} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
           </label>
           <div className="kind-pick" role="radiogroup" aria-label="Post type">
             <label className={`pick ${kind === 'post' ? 'on' : ''}`}>
-              <input type="radio" name="kind" checked={kind === 'post'} onChange={() => setKind('post')} /> 📝 Post
+              <input type="radio" name="kind" checked={kind === 'post'} onChange={() => setKind('post')} /> <Icon name="pencil" size={14} /> Post
             </label>
             <label className={`pick ${kind === 'instant' ? 'on' : ''}`}>
-              <input type="radio" name="kind" checked={kind === 'instant'} onChange={() => setKind('instant')} /> ⏳ Instant (24h)
+              <input type="radio" name="kind" checked={kind === 'instant'} onChange={() => setKind('instant')} /> <Icon name="hourglass" size={14} /> Instant (24h)
             </label>
           </div>
           <button disabled={busy}>{busy ? 'Sharing…' : 'Share'}</button>
         </div>
-        <p className="muted small">🔒 Only your friends see it. Location and camera details are removed from every picture.</p>
+        <p className="muted small">
+          <Icon name="lock" size={14} /> Only your friends see it. Location and camera details are removed from every picture.
+        </p>
         {error && <p className="error">{error}</p>}
       </form>
 
       {posts === null && !error && <p className="center muted">Loading the feed…</p>}
       {posts && posts.length === 0 && (
         <div className="panel center">
-          <div className="big-emoji">📸</div>
+          <div className="big-emoji"><Icon name="image" size={44} /></div>
           <p className="muted">Nothing here yet. Share the first post, or <Link to="/friends">add some friends</Link>.</p>
         </div>
       )}
       {posts && posts.length > 0 && (
         <div className="feed">
           {posts.map((p) => (
-            <PostCard key={p.id} post={p} onChange={replace} onDelete={remove} />
+            <PostCard key={p.id} post={p} onChange={replace} onDelete={remove} onReport={setReportTarget} />
           ))}
         </div>
       )}
+
+      {/* Report popup + optional "Do you also want to block...?" prompt */}
+      <ReportFlow
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onBlocked={() => {
+          // Blocking hides the blocked person's posts from the feed.
+          getFeed().then(setPosts).catch(() => undefined);
+        }}
+      />
     </div>
   );
 }

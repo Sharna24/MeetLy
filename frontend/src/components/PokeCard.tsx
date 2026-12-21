@@ -5,6 +5,7 @@ import { PickedTime, PokeView } from '../types/pokes';
 import { dayLabel } from '../utils/dates';
 import { formatMin } from '../utils/time';
 import TimePicker from './TimePicker';
+import Icon from './Icon';
 
 interface Props {
   poke: PokeView;
@@ -25,7 +26,7 @@ function isInteractive(target: EventTarget | null) {
 function endText(p: PokeView): string {
   if (p.status === 'rejected') return p.iAmSender ? 'They said no' : 'You said no';
   if (p.status === 'cancelled') return p.iAmSender ? 'You took it back' : 'They took it back';
-  if (p.status === 'accepted') return 'It happened ✓';
+  if (p.status === 'accepted') return 'It happened';
   return 'Nobody answered in time';
 }
 
@@ -80,7 +81,7 @@ export default function PokeCard({ poke, kind, today, lastDay, onChanged, onRepo
         <div className="muted small">{headline}</div>
         <div className="poke-motive">{poke.motive}</div>
         <div className="poke-when">
-          📅 {dayLabel(poke.date, today)} · 🕐 {formatMin(poke.startMin)} - {formatMin(poke.endMin)}
+          <Icon name="calendar" size={13} /> {dayLabel(poke.date, today)} · <Icon name="clock" size={13} /> {formatMin(poke.startMin)} - {formatMin(poke.endMin)}
         </div>
         {kind === 'history' && <div className="muted small">{endText(poke)}</div>}
         {kind === 'waiting' && <div className="muted small">Waiting for {name} to answer…</div>}

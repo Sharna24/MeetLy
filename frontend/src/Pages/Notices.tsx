@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from '../components/Icon';
 import { api, errorMessage } from '../services/api';
 import { getMyNotices, NoticeItem } from '../services/noticesApi';
 
@@ -22,13 +23,13 @@ export default function Notices() {
     <div>
       <div className="page-head">
         <h1>
-          📢 Noticeboard <span className="badge">{notices.length}</span>
+          <Icon name="megaphone" size={22} /> Noticeboard <span className="badge">{notices.length}</span>
         </h1>
       </div>
 
       {notices.length === 0 ? (
         <div className="panel center">
-          <div className="big-emoji">📭</div>
+          <div className="big-emoji"><Icon name="inbox" size={44} /></div>
           <p className="muted">No notices for you yet.</p>
         </div>
       ) : (
@@ -83,7 +84,7 @@ export default function Notices() {
                             border: '1px solid #fbcfe8',
                           }}
                         >
-                          {a.type === 'pdf' ? '📄' : '🔗'} {a.name}
+                          {a.type === 'pdf' ? <Icon name="file-text" size={14} /> : <Icon name="link" size={14} />} {a.name}
                         </a>
                       );
                     })}

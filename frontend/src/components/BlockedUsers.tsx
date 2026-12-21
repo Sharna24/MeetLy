@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '../services/api';
 import { getBlockedUsers, unblockUser } from '../services/blocksApi';
 import { BlockedUserRow } from '../types/reports';
+import Icon from './Icon';
 
 const dateText = (iso: string) =>
   new Date(iso).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
@@ -47,7 +48,7 @@ export default function BlockedUsers() {
     <section className="panel blocked-users" id="blocked-users" aria-labelledby="blocked-users-title">
       <div className="ghost-head">
         <div>
-          <h2 id="blocked-users-title">🚫 Blocked users</h2>
+          <h2 id="blocked-users-title"><Icon name="ban" size={20} /> Blocked users</h2>
           <p className="muted small" style={{ margin: 0 }}>
             Users you have blocked. They cannot message, poke, or see your routine, free time, location, or posts —
             and you cannot see theirs. Your friendship is hidden while blocked and comes back when you unblock.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../../services/api';
+import Icon from '../../components/Icon';
 
 interface DashboardStats {
   totalUsers: number;
@@ -225,7 +226,7 @@ export default function AdminDashboardPage() {
             fontSize: 14,
           }}
         >
-          Go to All Users →
+          Go to All Users <Icon name="arrow-right" size={15} />
         </Link>
         <Link
           to="/admin/reports"
@@ -240,7 +241,7 @@ export default function AdminDashboardPage() {
             fontSize: 14,
           }}
         >
-          Review Open Reports →
+          Review Open Reports <Icon name="arrow-right" size={15} />
         </Link>
       </div>
     </div>

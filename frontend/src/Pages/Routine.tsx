@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import EntryForm from '../components/EntryForm';
 import FreeTimeList from '../components/FreeTimeList';
+import Icon from '../components/Icon';
 import ImportPanel from '../components/ImportPanel';
 import RoutineGrid from '../components/RoutineGrid';
 import { errorMessage } from '../services/api';
@@ -54,7 +55,7 @@ export default function Routine() {
         <h1>My routine <span className="badge">{semester}</span></h1>
         {editing === null && !importing && (
           <div className="head-actions">
-            <button className="secondary" onClick={() => setImporting(true)}>📥 Import PDF / picture</button>
+            <button className="secondary" onClick={() => setImporting(true)}><Icon name="download" size={15} /> Import PDF / picture</button>
             <button onClick={() => setEditing('new')}>+ Add class</button>
           </div>
         )}
@@ -81,11 +82,11 @@ export default function Routine() {
 
       {entries.length === 0 && editing === null && !importing && (
         <div className="panel center">
-          <div className="big-emoji">📅</div>
+          <div className="big-emoji"><Icon name="calendar" size={44} /></div>
           <h2>Add your first class</h2>
           <p>Import your BRAC class schedule (PDF or picture) in one step, or add classes one by one. Meetly then finds your free time.</p>
           <div className="form-actions" style={{ justifyContent: 'center' }}>
-            <button onClick={() => setImporting(true)}>📥 Import PDF / picture</button>
+            <button onClick={() => setImporting(true)}><Icon name="download" size={15} /> Import PDF / picture</button>
             <button className="secondary" onClick={() => setEditing('new')}>+ Add class</button>
           </div>
         </div>

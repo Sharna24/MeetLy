@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AdminNotificationBell from '../components/AdminNotificationBell';
+import Icon, { IconName } from '../components/Icon';
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -13,13 +14,13 @@ export default function AdminLayout() {
     navigate('/admin/login');
   };
 
-  const adminNav = [
-    { path: '/admin/profile', icon: '👤', label: 'Admin Profile' },
-    { path: '/admin/users', icon: '👥', label: 'All Users' },
-    { path: '/admin/reports', icon: '🚩', label: 'All Reports' },
-    { path: '/admin/block-reviews', icon: '🔓', label: 'Block Reviews' },
-    { path: '/admin/tasks', icon: '🗂️', label: 'Tasks' },
-    { path: '/admin/notices', icon: '📢', label: 'Noticeboard' },
+  const adminNav: { path: string; icon: IconName; label: string }[] = [
+    { path: '/admin/profile', icon: 'user', label: 'Admin Profile' },
+    { path: '/admin/users', icon: 'users', label: 'All Users' },
+    { path: '/admin/reports', icon: 'flag', label: 'All Reports' },
+    { path: '/admin/block-reviews', icon: 'unlock', label: 'Block Reviews' },
+    { path: '/admin/tasks', icon: 'clipboard', label: 'Tasks' },
+    { path: '/admin/notices', icon: 'megaphone', label: 'Noticeboard' },
   ];
 
   return (
@@ -66,7 +67,9 @@ export default function AdminLayout() {
                   color: '#be185d',
                 }}
               >
-                🛡️ Admin
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Icon name="shield" size={18} /> Admin
+                </span>
               </div>
             )}
             <button
@@ -83,7 +86,7 @@ export default function AdminLayout() {
                 fontWeight: 600,
               }}
             >
-              {sidebarOpen ? '◀' : '☰'}
+              <Icon name={sidebarOpen ? 'chevron-left' : 'menu'} size={18} />
             </button>
           </div>
 
@@ -107,8 +110,10 @@ export default function AdminLayout() {
                   border: isActive ? '1px solid #f9a8d4' : '1px solid transparent',
                 })}
               >
-                <span>{item.icon}</span>
-                {sidebarOpen && <span>{item.label}</span>}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Icon name={item.icon} size={18} />
+                  {sidebarOpen && <span>{item.label}</span>}
+                </span>
               </NavLink>
             ))}
           </nav>
@@ -145,7 +150,11 @@ export default function AdminLayout() {
               cursor: 'pointer',
             }}
           >
-            {sidebarOpen ? 'Log out' : '🚪'}
+            {sidebarOpen ? (
+              'Log out'
+            ) : (
+              <Icon name="log-out" size={18} title="Log out" />
+            )}
           </button>
         </div>
       </aside>

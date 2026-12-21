@@ -7,23 +7,10 @@ import {
   NOTIFICATIONS_CHANGED,
 } from '../services/notificationsApi';
 import { closeSocket, getSocket } from '../services/socket';
-import { NotificationItem, NotificationsOverview, NotificationType } from '../types/notifications';
+import { NotificationItem, NotificationsOverview } from '../types/notifications';
+import Icon, { IconName, NOTIFICATION_ICON } from './Icon';
 
-const ICONS: Record<NotificationType, string> = {
-  friend_request: '👋',
-  friend_accepted: '🎉',
-  poke_received: '💌',
-  poke_accepted: '✅',
-  poke_rejected: '🙅',
-  poke_counter: '🔁',
-  poke_cancelled: '↩️',
-  task_assigned: '📋',
-  task_due_soon: '⏰',
-  task_overdue: '🚨',
-  account_warning: '⚠️',
-  account_suspended: '⛔',
-  report_outcome: '📨',
-};
+const icons: Record<string, IconName> = NOTIFICATION_ICON;
 
 function timeAgo(iso: string): string {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -145,7 +132,7 @@ export default function AdminNotificationBell() {
           boxShadow: '0 2px 8px rgba(219, 39, 119, 0.08)',
         }}
       >
-        🔔
+        <Icon name="bell" size={20} />
         {overview.unread > 0 && (
           <span
             style={{
@@ -267,7 +254,7 @@ export default function AdminNotificationBell() {
                       fontSize: 15,
                     }}
                   >
-                    {ICONS[item.type] || '🔔'}
+                    <Icon name={icons[item.type] ?? 'bell'} size={17} />
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span

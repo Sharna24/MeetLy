@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import Icon from './Icon';
 import { useAuth } from '../context/AuthContext';
 import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
 import { getUnreadCount, NOTIFICATIONS_CHANGED } from '../services/notificationsApi';
@@ -62,7 +63,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
 
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
-      <div className="brand">🌸 Meetly</div>
+      <div className="brand"><Icon name="flower" size={24} style={{ color: '#db2777' }} /> Meetly</div>
 
       <nav className="nav">
         {navItems.map((item) => (
@@ -75,13 +76,13 @@ export default function Sidebar({ open, onNavigate }: Props) {
               onClick={onNavigate}
               className={({ isActive }) => (isActive ? 'active' : '')}
             >
-              <span className="nav-icon">{item.icon}</span>
+              <span className="nav-icon"><Icon name={item.icon} size={18} /></span>
               {item.label}
               {item.path === '/pokes' && pokeCount > 0 && <span className="nav-badge">{pokeCount}</span>}
               {item.path === '/notifications' && unreadCount > 0 && <span className="nav-badge">{unreadCount}</span>}
               {item.path === '/chat' && chatCount > 0 && <span className="nav-badge">{chatCount}</span>}
               {item.path === '/privacy' && user?.ghostMode && (
-                <span className="nav-ghost" title="Ghost Mode is on" aria-label="Ghost Mode is on">👻</span>
+                <span className="nav-ghost" title="Ghost Mode is on" aria-label="Ghost Mode is on"><Icon name="ghost" size={15} /></span>
               )}
             </NavLink>
 
@@ -95,7 +96,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
                     onClick={onNavigate}
                     className={({ isActive }) => (isActive ? 'active' : '')}
                   >
-                    <span className="nav-icon">{child.icon}</span>
+                    <span className="nav-icon"><Icon name={child.icon} size={16} /></span>
                     {child.label}
                     {child.path === '/privacy/ghost-mode' && user?.ghostMode && (
                       <span className="nav-on">ON</span>
@@ -112,7 +113,10 @@ export default function Sidebar({ open, onNavigate }: Props) {
         {user?.avatarUrl && <img className="avatar small-avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
         <div className="user-text">
           <strong>{user?.name}</strong>
-          <div className="muted small">{user?.role}{user?.ghostMode ? ' · 👻 Ghost Mode' : ''}</div>
+          <div className="muted small">
+            {user?.role}
+            {user?.ghostMode ? <> · <Icon name="ghost" size={13} /> Ghost Mode</> : ''}
+          </div>
         </div>
       </div>
       <button className="secondary" onClick={logout}>Log out</button>
