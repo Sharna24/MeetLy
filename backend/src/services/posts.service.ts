@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, LessThan, Repository } from 'typeorm';
@@ -10,12 +10,15 @@ import { Post } from '../models/post.entity';
 import { User } from '../models/user.entity';
 import { FriendsService, toPerson } from './friends.service';
 import { ImageService } from './image.service';
+import { NotificationsService } from './notifications.service';
 
 // Posts and instants (R10), likes and comments (R17).
 // Who sees a post: its author and the author's friends. Everyone else gets "Post not found",
 // so nobody can even find out that a post exists.
 @Injectable()
 export class PostsService {
+  private readonly log = new Logger('Posts');
+
   constructor(
     @InjectRepository(Post) private readonly posts: Repository<Post>,
     @InjectRepository(PostLike) private readonly likes: Repository<PostLike>,
@@ -23,6 +26,7 @@ export class PostsService {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly friends: FriendsService,
     private readonly images: ImageService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- R10: posts, instants and the friends feed ----------
@@ -47,6 +51,26 @@ export class PostsService {
     );
     await this.users.increment({ id: me }, 'postCount', 1); // the admin dashboard's activity score
     saved.author = await this.users.findOneByOrFail({ id: me });
+
+    // Notify friends that this user shared a new post or instant (blocked pairs are already excluded).
+    try {
+      const friendIds = await this.friends.friendIds(me);
+      if (friendIds.length > 0) {
+        const who = saved.author.name || saved.author.email;
+        const snippet = body ? `: "${body.slice(0, 80)}${body.length > 80 ? '…' : ''}"` : '';
+        const label = kind === 'instant' ? 'instant' : 'post';
+        await this.notifications.notify({
+          to: friendIds,
+          type: 'friend_post',
+          message: `${who} shared a new ${label}${snippet}`,
+          link: '/feed',
+          actorId: me,
+        });
+      }
+    } catch (e) {
+      this.log.warn(`Could not send friend_post notification: ${(e as Error).message}`);
+    }
+
     return this.view(saved, me, 0, false, 0);
   }
 
@@ -124,6 +148,24 @@ export class PostsService {
     const saved = await this.comments.save(this.comments.create({ postId: id, authorId: me, body }));
     await this.users.increment({ id: me }, 'commentCount', 1);
     saved.author = await this.users.findOneByOrFail({ id: me });
+
+    // Notify the post owner when someone else comments on their post.
+    if (post.authorId !== me) {
+      try {
+        const who = saved.author.name || saved.author.email;
+        const snippet = body.length > 80 ? `${body.slice(0, 80)}…` : body;
+        await this.notifications.notify({
+          to: [post.authorId],
+          type: 'post_comment',
+          message: `${who} commented on your post: "${snippet}"`,
+          link: '/feed',
+          actorId: me,
+        });
+      } catch (e) {
+        this.log.warn(`Could not send post_comment notification: ${(e as Error).message}`);
+      }
+    }
+
     return this.commentView(saved, me, post.authorId);
   }
 

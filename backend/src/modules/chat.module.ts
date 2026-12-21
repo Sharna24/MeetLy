@@ -8,10 +8,15 @@ import { User } from '../models/user.entity';
 import { ChatService } from '../services/chat.service';
 import { ImageService } from '../services/image.service';
 import { FriendsModule } from './friends.module';
+import { NotificationsModule } from './notifications.module';
 
 @Module({
   // FriendsModule answers "are these two people friends?"
-  imports: [TypeOrmModule.forFeature([Message, MessageImage, User]), FriendsModule],
+  imports: [
+    TypeOrmModule.forFeature([Message, MessageImage, User]),
+    FriendsModule,
+    NotificationsModule,
+  ],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway, ImageService],
 })
