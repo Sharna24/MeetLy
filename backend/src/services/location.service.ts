@@ -4,7 +4,7 @@ import { In, MoreThan, Repository } from 'typeorm';
 import { CAMPUS_BUILDINGS } from '../common/campus-buildings';
 import { CheckInDto } from '../dtos/check-in.dtos';
 import { CheckIn } from '../models/check-in.entity';
-import { VisibilityService } from './visibility.service';
+import { LocationVisibilityService} from './visibility.service';
 
 const buildingName = (id: string) => CAMPUS_BUILDINGS.find((b) => b.id === id)?.name ?? id;
 
@@ -20,7 +20,7 @@ const view = (c: CheckIn) => ({
 export class LocationService {
   constructor(
     @InjectRepository(CheckIn) private readonly repo: Repository<CheckIn>,
-    private readonly visibility: VisibilityService,
+    private readonly visibility: LocationVisibilityService,
   ) {}
 
   async checkIn(userId: string, dto: CheckInDto) {

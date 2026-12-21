@@ -16,6 +16,13 @@ import { PokesModule } from './modules/pokes.module';
 import { AdminModule } from './modules/admin.module';
 import { ReportsModule } from './modules/reports.module';
 import { NoticesModule } from './modules/notices.module';
+import { AdminTasksModule } from './modules/admin-tasks.module';
+import { BlockReviewsModule } from './modules/block-reviews.module';
+import { BlocksModule } from './modules/blocks.module';
+import { RealtimeModule } from './modules/realtime.module';
+import { PostsModule } from './modules/posts.module';
+import { LocationModule } from './modules/location.module';
+import { SosModule } from './modules/sos.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -61,6 +68,12 @@ import { NoticesModule } from './modules/notices.module';
     AdminModule,
     ReportsModule,
     NoticesModule,
+    AdminTasksModule,
+    BlockReviewsModule,
+    BlocksModule,
+    PostsModule,
+    LocationModule,
+    SosModule,
   ],
 })
 export class AppModule {}
