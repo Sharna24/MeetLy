@@ -8,7 +8,7 @@ import { CheckIn } from '../src/models/check-in.entity';
 import { Friendship } from '../src/models/friendship.entity';
 import { User } from '../src/models/user.entity';
 
-const COOKIE_NAME = 'token:" // ASSUMPTION: change to your real cookie name
+const COOKIE_NAME = "token:"
 
 describe('Campus location sharing', () => {
   let app: INestApplication;
