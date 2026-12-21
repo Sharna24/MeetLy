@@ -36,7 +36,42 @@ export default function Home() {
     <div>
       <div className="page-head">
         <div>
-          <h1>Hi, {firstName}</h1>
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span>Hi, {firstName}</span>
+            {user.badgeTitle && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  background: '#fef3c7',
+                  color: '#92400e',
+                  border: '1px solid #fde68a',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                }}
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+                {user.badgeTitle}
+              </span>
+            )}
+          </h1>
           {data && <p className="page-sub">{dayName} · {formatMin(data.nowMin)}</p>}
         </div>
         <Link to="/together" className="btn"><CalendarSearch size={16} /> Find a time together</Link>
