@@ -61,7 +61,6 @@ export default function AdminNoticesPage() {
       ]);
       setNotices(noticesRes || []);
       const allUsers: UserOption[] = (dashboardRes.data.allUsers || [])
-        .filter((u: UserOption) => u.role !== 'admin')
         .map((u: UserOption) => ({
           id: u.id,
           name: u.name,

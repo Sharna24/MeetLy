@@ -1,10 +1,11 @@
-import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import { PAGE_SIZE, RATE_LIMIT_COUNT, RATE_LIMIT_SECONDS } from '../config/chat.config';
 import { Message } from '../models/message.entity';
 import { User } from '../models/user.entity';
 import { FriendsService, PersonView, toPerson } from './friends.service';
+import { NotificationsService } from './notifications.service';
 import { RealtimeService } from './realtime.service';
 
 // What a message looks like to the browser. (The browser works out "mine" by comparing senderId.)
@@ -22,11 +23,14 @@ const toMessage = (m: Message): MessageView => ({
 
 @Injectable()
 export class ChatService {
+  private readonly log = new Logger('Chat');
+
   constructor(
     @InjectRepository(Message) private readonly messages: Repository<Message>,
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly friends: FriendsService,
     private readonly realtime: RealtimeService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- the list on the left ----------
@@ -122,6 +126,22 @@ export class ChatService {
     const saved = await this.messages.save(this.messages.create({ senderId: me, receiverId: friendId, body, readAt: null }));
     const view = toMessage(saved);
     this.realtime.emitToUsers([me, friendId], 'chat:new', view); // both people (and all their tabs)
+
+    // Keep an unread chat notification in the receiver's Notifications page (deduped per sender).
+    try {
+      const sender = await this.users.findOne({ where: { id: me }, select: ['id', 'name', 'email'] });
+      const who = sender?.name || sender?.email || 'A friend';
+      const snippet = body.length > 80 ? `${body.slice(0, 80)}…` : body;
+      await this.notifications.notifyChatMessage({
+        to: friendId,
+        from: me,
+        message: `${who} sent you a message: "${snippet}"`,
+        link: `/chat?friend=${me}`,
+      });
+    } catch (e) {
+      this.log.warn(`Could not send chat_message notification: ${(e as Error).message}`);
+    }
+
     return view;
   }
 
@@ -130,6 +150,11 @@ export class ChatService {
     const r = await this.messages.update({ senderId: friendId, receiverId: me, readAt: IsNull() }, { readAt: new Date() });
     const marked = r.affected ?? 0;
     if (marked > 0) this.realtime.emitToUsers([me, friendId], 'chat:read', { readerId: me, friendId });
+    try {
+      await this.notifications.markChatRead(me, friendId);
+    } catch (e) {
+      this.log.warn(`Could not clear chat_message notification: ${(e as Error).message}`);
+    }
     return { marked };
   }
 

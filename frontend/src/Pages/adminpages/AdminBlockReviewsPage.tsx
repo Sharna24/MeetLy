@@ -6,7 +6,7 @@ import {
   rejectBlockReview,
   unblockBlockReview,
 } from '../../services/blockReviewsApi';
-import { NOTIFICATIONS_CHANGED } from '../../services/notificationsApi';
+import { ADMIN_NOTIFICATIONS_CHANGED } from '../../services/notificationsApi';
 import { BlockReviewItem, BlockReviewStatus } from '../../types/blockReviews';
 
 type TabKey = 'pending' | 'approved' | 'rejected' | 'all';
@@ -139,7 +139,7 @@ export default function AdminBlockReviewsPage() {
         setSuccess(`The block review request from ${selected.user?.name || selected.email} was rejected.`);
       }
       setSelected(null);
-      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+      window.dispatchEvent(new Event(ADMIN_NOTIFICATIONS_CHANGED));
       await load();
     } catch (e) {
       setActionError(errorMessage(e, 'Could not process this request.'));

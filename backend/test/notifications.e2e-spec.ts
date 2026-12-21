@@ -228,4 +228,95 @@ describe('Notifications API', () => {
     await db.query(`DELETE FROM users WHERE id = $1`, [id.d]);
     expect((await list('c')).items[0].actor).toBeNull();
   });
+
+  it('stores and serves admin notifications separately from user notifications', async () => {
+    // Regular users cannot access admin notifications.
+    await agent.a.get('/admin/notifications').expect(403);
+    await agent.a.get('/admin/notifications/summary').expect(403);
+
+    // Promote user "a" to admin so the same account has both a user side and an admin side.
+    await db.query(`UPDATE users SET role = 'admin' WHERE id = $1`, [id.a]);
+    await agent.a.post('/auth/google').send({ credential: 'a' }).expect(200);
+    await agent.a.post('/notifications/read-all').expect(200);
+    await agent.a.delete('/notifications/read').expect(200);
+
+    // Create one user notification (in "notifications") and one admin notification (in "admin_notifications").
+    await db.query(
+      `INSERT INTO notifications ("userId", "actorId", type, message, link) VALUES ($1, $2, 'friend_request', 'Zznotif C sent you a friend request', '/friends')`,
+      [id.a, id.c],
+    );
+    await agent.a.post('/admin/tasks').send({
+      title: 'Check admin bell isolation',
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    }).expect(201);
+
+    const userSide = await list('a');
+    const adminSide = (await agent.a.get('/admin/notifications').expect(200)).body;
+
+    // User endpoint sees ONLY user alerts; admin endpoint sees ONLY admin alerts.
+    expect(userSide.items.some((i: any) => i.type === 'friend_request')).toBe(true);
+    expect(userSide.items.some((i: any) => i.type === 'task_assigned')).toBe(false);
+    expect(adminSide.items.some((i: any) => i.type === 'task_assigned')).toBe(true);
+    expect(adminSide.items.some((i: any) => i.type === 'friend_request')).toBe(false);
+
+    // Verify they live in separate database tables.
+    const [{ userCount }] = await db.query(
+      `SELECT count(*)::int AS "userCount" FROM notifications WHERE "userId" = $1 AND type = 'task_assigned'`,
+      [id.a],
+    );
+    const [{ adminCount }] = await db.query(
+      `SELECT count(*)::int AS "adminCount" FROM admin_notifications WHERE "userId" = $1 AND type = 'task_assigned'`,
+      [id.a],
+    );
+    expect(userCount).toBe(0);
+    expect(adminCount).toBe(1);
+
+    // Marking user alerts read must NOT affect admin alerts, and vice versa.
+    const adminUnreadBefore = (await agent.a.get('/admin/notifications/summary').expect(200)).body.unread;
+    await agent.a.post('/notifications/read-all').expect(200);
+    await agent.a.delete('/notifications/read').expect(200);
+    expect((await agent.a.get('/admin/notifications/summary').expect(200)).body.unread).toBe(adminUnreadBefore);
+
+    await agent.a.post('/admin/notifications/read-all').expect(200);
+    expect((await agent.a.get('/admin/notifications/summary').expect(200)).body.unread).toBe(0);
+    await agent.a.delete('/admin/notifications/read').expect(200);
+    expect((await agent.a.get('/admin/notifications').expect(200)).body.items).toHaveLength(0);
+
+    await db.query(`DELETE FROM admin_tasks WHERE "createdById" = $1`, [id.a]);
+  });
+
+  it('notifies users about friend posts, post comments, and unread chats (deduped & cleared on read)', async () => {
+    // Clear existing notifications for a and b so assertions are exact.
+    await agent.a.post('/notifications/read-all').expect(200);
+    await agent.a.delete('/notifications/read').expect(200);
+    await agent.b.post('/notifications/read-all').expect(200);
+    await agent.b.delete('/notifications/read').expect(200);
+
+    // Friend post: a posts -> b (friend) gets friend_post alert; a does not.
+    const post = await agent.a.post('/posts').send({ body: 'Study group at UB2!' }).expect(201);
+    const bAfterPost = await list('b');
+    expect(bAfterPost.items.some((i: any) => i.type === 'friend_post' && i.link === '/feed' && i.message.includes('Study group at UB2!'))).toBe(true);
+    expect((await list('a')).items.some((i: any) => i.type === 'friend_post')).toBe(false);
+
+    // Comment on post: b comments -> a (author) gets post_comment alert.
+    await agent.b.post(`/posts/${post.body.id}/comments`).send({ body: 'Count me in!' }).expect(201);
+    const aAfterComment = await list('a');
+    expect(aAfterComment.items.some((i: any) => i.type === 'post_comment' && i.link === '/feed' && i.message.includes('Count me in!'))).toBe(true);
+
+    // Own comment does NOT notify myself.
+    await agent.a.post(`/posts/${post.body.id}/comments`).send({ body: 'See you there' }).expect(201);
+    expect((await list('a')).items.filter((i: any) => i.type === 'post_comment')).toHaveLength(1);
+
+    // Unread chat: b sends 2 messages -> a has 1 deduped unread chat_message alert with the latest preview.
+    await agent.b.post(`/chat/with/${id.a}`).send({ body: 'First chat ping' }).expect(201);
+    await agent.b.post(`/chat/with/${id.a}`).send({ body: 'Second chat ping' }).expect(201);
+    const aChatAlerts = (await list('a')).items.filter((i: any) => i.type === 'chat_message' && !i.read);
+    expect(aChatAlerts).toHaveLength(1);
+    expect(aChatAlerts[0].link).toBe(`/chat?friend=${id.b}`);
+    expect(aChatAlerts[0].message).toContain('Second chat ping');
+
+    // Marking the chat thread read also marks the chat notification read.
+    await agent.a.post(`/chat/with/${id.b}/read`).expect(200);
+    expect((await list('a')).items.filter((i: any) => i.type === 'chat_message' && !i.read)).toHaveLength(0);
+  });
 });

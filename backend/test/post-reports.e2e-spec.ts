@@ -78,6 +78,7 @@ describe('Reporting posts and comments', () => {
       `DELETE FROM reports WHERE "reporterId" IN (SELECT id::text FROM users WHERE email LIKE 'e2e-postreport-%')
          OR "reportedUserId" IN (SELECT id::text FROM users WHERE email LIKE 'e2e-postreport-%')`,
     );
+    await db.query(`DELETE FROM admin_notifications WHERE "userId" IN (SELECT id FROM users WHERE email LIKE 'e2e-postreport-%')`);
     await db.query(`DELETE FROM notifications WHERE "userId" IN (SELECT id FROM users WHERE email LIKE 'e2e-postreport-%')`);
     // Posts and comments cascade with the user rows.
     await db.query(`DELETE FROM users WHERE email LIKE 'e2e-postreport-%'`);
@@ -191,11 +192,13 @@ describe('Reporting posts and comments', () => {
     expect((await sharp(copied).metadata()).exif).toBeUndefined();
     expect((await sharp(copied).metadata()).width).toBe((await sharp(postRow.image).metadata()).width);
 
-    // Admins were notified with a link straight to this report, and a review task exists.
-    const adminItems = await notificationsOf(agent.admin);
+    // Admins were notified on the separate admin channel with a link straight to this report, and a review task exists.
+    const adminItems = (await agent.admin.get('/admin/notifications').expect(200)).body.items as { type: string; message: string; link: string }[];
     const received = adminItems.find((n) => n.type === 'report_received' && n.message.includes('Postreport Friend reported Postreport Author'));
     expect(received?.link).toBe(`/admin/reports?report=${state.postReportId}`);
     expect(received?.message).toContain('Harassment (post)');
+    // The admin's user notifications endpoint must NOT include admin alerts.
+    expect((await notificationsOf(agent.admin)).some((n) => n.type === 'report_received')).toBe(false);
     const tasks = await db.query(`SELECT status FROM admin_tasks WHERE "relatedReportId" = $1`, [state.postReportId]);
     expect(tasks.length).toBeGreaterThan(0);
     expect(tasks.every((t: any) => t.status === 'pending')).toBe(true);
@@ -303,8 +306,8 @@ describe('Reporting posts and comments', () => {
       postAuthorLabel: 'Postreport Author',
     });
 
-    // The comment writer gets the report notification when it is submitted, and admins do too.
-    const adminItems = await notificationsOf(agent.admin);
+    // The comment writer gets the report notification when it is submitted, and admins do too (admin channel).
+    const adminItems = (await agent.admin.get('/admin/notifications').expect(200)).body.items as { type: string; message: string; link: string }[];
     expect(
       adminItems.some((n) => n.type === 'report_received' && n.link === `/admin/reports?report=${state.commentReportByOwner}`),
     ).toBe(true);

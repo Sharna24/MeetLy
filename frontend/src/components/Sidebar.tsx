@@ -35,10 +35,12 @@ export default function Sidebar({ open, onNavigate }: Props) {
   useEffect(() => {
     const socket = getSocket();
     const bump = () => window.dispatchEvent(new Event(CHAT_CHANGED));
+    const bumpNotifs = () => window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
     socket.on('chat:new', bump);
     socket.on('chat:read', bump);
     socket.on('chat:deleted', bump);
-    return () => { socket.off('chat:new', bump); socket.off('chat:read', bump); socket.off('chat:deleted', bump); closeSocket(); };
+    socket.on('notification:new', bumpNotifs);
+    return () => { socket.off('chat:new', bump); socket.off('chat:read', bump); socket.off('chat:deleted', bump); socket.off('notification:new', bumpNotifs); closeSocket(); };
   }, []);
 
   // Same idea for the notification number: now, on every page change, after a change, every 30 seconds.

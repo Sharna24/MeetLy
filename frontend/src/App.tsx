@@ -22,6 +22,7 @@ import AllUsersPage from './Pages/adminpages/AllUsersPage';
 import ReportsPage from './Pages/adminpages/ReportsPage';
 import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
 import AdminNoticesPage from './Pages/adminpages/AdminNoticesPage';
+import AdminNotificationsPage from './Pages/adminpages/AdminNotificationsPage';
 import AdminTasksPage from './Pages/adminpages/AdminTasksPage';
 import AdminBlockReviewsPage from './Pages/adminpages/AdminBlockReviewsPage';
 import Notices from './Pages/Notices';
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="block-reviews" element={<AdminBlockReviewsPage />} />
         <Route path="tasks" element={<AdminTasksPage />} />
+        <Route path="notifications" element={<AdminNotificationsPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
         <Route path="notices" element={<AdminNoticesPage />} />
       </Route>
