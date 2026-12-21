@@ -1,6 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, MapPin, Phone, Plus, Save, Trash2, X } from 'lucide-react';
+import { ChevronRight, MapPin, Phone, Plus, Save, Trash2, Users, X } from 'lucide-react';
 import UserAvatar from '../components/UserAvatars';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
@@ -18,14 +18,28 @@ export default function SafetySettings() {
   const [pick, setPick] = useState('');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    Promise.all([listTrusted(), listFriends(), getMyLocation()])
-      .then(([t, f, l]) => { setTrusted(t); setFriends(f); setLoc(l); })
-      .catch((e) => setError(errorMessage(e, 'Could not load your safety settings')));
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [t, f, l] = await Promise.all([listTrusted(), listFriends(), getMyLocation()]);
+      setTrusted(t);
+      setFriends(f);
+      setLoc(l);
+      setLoaded(true);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load your safety settings'));
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => { void loadSettings(); }, [loadSettings]);
 
   if (!user) return null;
 
@@ -73,8 +87,23 @@ export default function SafetySettings() {
         <h2>Trusted friends <span className="badge">{trusted.length}/{MAX_TRUSTED}</span></h2>
         <p className="muted small">They get your SOS alert with your live location. They must be your friends, and an unfriended person stops receiving alerts.</p>
 
-        {trusted.length === 0 ? (
-          <p className="muted">You have not chosen anyone yet.</p>
+        {loading ? (
+          <p className="muted" role="status">Loading trusted friends…</p>
+        ) : !loaded ? (
+          <div className="empty-state">
+            <p className="muted">Your trusted friends could not be loaded.</p>
+            <div className="form-actions">
+              <button type="button" className="secondary" onClick={loadSettings}>Try again</button>
+            </div>
+          </div>
+        ) : trusted.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon"><Users aria-hidden="true" /></div>
+            <h2>No trusted friends yet</h2>
+            <p className="muted">
+              Add a friend here so they can receive your SOS alerts and live location in an emergency.
+            </p>
+          </div>
         ) : (
           <div className="people">
             {trusted.map((t) => (
@@ -94,10 +123,17 @@ export default function SafetySettings() {
           </div>
         )}
 
-        {friends.length === 0 ? (
-          <p className="muted">You have no friends yet. <Link to="/friends">Find friends</Link> first.</p>
+        {!loaded ? null : friends.length === 0 ? (
+          <div className="empty-state">
+            <p className="muted">You have no friends to add yet. Find friends first, then choose one here.</p>
+            <div className="form-actions">
+              <Link to="/friends" className="btn secondary">Find friends</Link>
+            </div>
+          </div>
         ) : full ? (
           <p className="muted small">You have reached the limit of {MAX_TRUSTED}. Remove someone to add another.</p>
+        ) : candidates.length === 0 ? (
+          <p className="muted small">All your friends are already trusted friends.</p>
         ) : (
           <div className="friend-search-row" style={{ marginTop: 12 }}>
             <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Choose a friend">
@@ -132,7 +168,9 @@ export default function SafetySettings() {
 
       <section className="panel">
         <h2><MapPin size={18} /> Location sharing</h2>
-        {loc?.checkIn ? (
+        {loading && !loaded ? (
+          <p className="muted" role="status">Loading location sharing…</p>
+        ) : !loaded ? null : loc?.checkIn ? (
           <>
             <p className="summary-line">
               <MapPin size={18} />

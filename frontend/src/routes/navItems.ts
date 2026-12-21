@@ -64,7 +64,6 @@ export const navItems: NavItem[] = [
       { path: '/privacy/ghost-mode', label: 'Ghost Mode', icon: Ghost },
       { path: '/privacy/blocked-users', label: 'Blocked users', icon: Ban },
       { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: CalendarCheck },
-      { path: '/privacy/routine-sharing', label: 'Routine sharing', icon: CalendarCheck },
       { path: '/privacy/safety', label: 'Safety & location', icon: MapPin },
     ],
   },
