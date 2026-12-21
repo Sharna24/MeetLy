@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ClipboardList,
   Flag,
+  House,
   LayoutDashboard,
   LockOpen,
   LogOut,
@@ -76,6 +77,16 @@ export default function AdminLayout() {
         </div>
 
         <div className="admin-foot">
+          <nav className="admin-nav">
+            <NavLink
+              to="/"
+              title="Open User App"
+              aria-label={sidebarOpen ? undefined : 'Open User App'}
+            >
+              <House size={19} />
+              {sidebarOpen && <span>Open User App</span>}
+            </NavLink>
+          </nav>
           {sidebarOpen && user && (
             <div className="admin-user">
               <strong>{user.name || 'Admin'}</strong>

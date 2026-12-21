@@ -220,14 +220,13 @@ export class NoticesService {
     const { recipients, departments } = await this.resolveAudience(dto);
     const attachments = this.normalizeAttachments(dto.attachments);
 
-    // Remove PDF files that were detached during this edit.
+    // Remove PDF files that were detached during this edit (only after the DB update succeeds).
     const keptPdfIds = new Set(
       attachments.filter((a) => a.type === 'pdf').map((a) => a.id),
     );
     const removedPdfs = (notice.attachments || []).filter(
       (a) => a.type === 'pdf' && !keptPdfIds.has(a.id),
     );
-    this.deletePdfFiles(removedPdfs);
 
     notice.title = title;
     notice.body = body;
@@ -237,6 +236,7 @@ export class NoticesService {
     notice.recipients = recipients;
 
     const saved = await this.noticesRepo.save(notice);
+    this.deletePdfFiles(removedPdfs);
     return this.toView({ ...saved, recipients });
   }
 

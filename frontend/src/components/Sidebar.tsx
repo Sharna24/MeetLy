@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Flower2, Ghost, LogOut, X } from 'lucide-react';
+import { Flower2, Ghost, LogOut, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getPokeCount, POKES_CHANGED } from '../services/pokesApi';
 import { getUnreadCount, NOTIFICATIONS_CHANGED } from '../services/notificationsApi';
@@ -129,6 +129,19 @@ export default function Sidebar({ open, onNavigate }: Props) {
             )}
           </Fragment>
         ))}
+        {user?.role === 'admin' && (
+          <>
+            <div className="nav-section">Admin</div>
+            <NavLink
+              to="/admin/dashboard"
+              onClick={onNavigate}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              <span className="nav-icon"><ShieldCheck size={18} /></span>
+              Admin Dashboard
+            </NavLink>
+          </>
+        )}
       </nav>
 
       <div className="user-box">

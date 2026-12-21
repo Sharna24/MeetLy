@@ -48,6 +48,12 @@ export class UsersService {
     return this.findById(id);
   }
 
+  // Used when an email listed in ADMIN_EMAILS signs in.
+  async promoteToAdmin(id: string) {
+    await this.users.update(id, { role: 'admin', isVerified: true });
+    return this.findById(id);
+  }
+
   async deleteProfile(id: string) {
     const result = await this.users.delete(id);
     return result.affected === 1;

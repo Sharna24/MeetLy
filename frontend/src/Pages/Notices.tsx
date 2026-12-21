@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Clock3, FileText, Inbox, Link2 } from 'lucide-react';
+import { Clock3, Download, FileText, Inbox, Link2 } from 'lucide-react';
 import { api, errorMessage } from '../services/api';
-import { getMyNotices, NoticeItem } from '../services/noticesApi';
+import { downloadNoticePdf, getMyNotices, NoticeAttachment, NoticeItem } from '../services/noticesApi';
 
 // User-facing noticeboard: notices an admin addressed to this user.
 export default function Notices() {
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [downloadError, setDownloadError] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     getMyNotices()
@@ -15,6 +17,18 @@ export default function Notices() {
       .catch((e) => setError(errorMessage(e, 'Could not load the noticeboard')))
       .finally(() => setLoading(false));
   }, []);
+
+  async function handleDownload(attachment: NoticeAttachment) {
+    setDownloadingId(attachment.id);
+    setDownloadError('');
+    try {
+      await downloadNoticePdf(attachment);
+    } catch (e) {
+      setDownloadError(errorMessage(e, `Could not download "${attachment.name}".`));
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   if (loading) return <p className="center muted">Loading noticeboard…</p>;
   if (error) return <p className="error">{error}</p>;
@@ -29,6 +43,8 @@ export default function Notices() {
           <p className="page-sub">Announcements from the Meetly admins.</p>
         </div>
       </div>
+
+      {downloadError && <p className="error" role="alert">{downloadError}</p>}
 
       {notices.length === 0 ? (
         <div className="panel center empty-state">
@@ -50,13 +66,30 @@ export default function Notices() {
               {n.attachments.length > 0 && (
                 <div className="notice-files">
                   {n.attachments.map((a) => {
-                    const href =
-                      a.type === 'pdf'
-                        ? `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`
-                        : a.url;
+                    if (a.type === 'pdf') {
+                      const href = `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`;
+                      const busy = downloadingId === a.id;
+                      return (
+                        <span key={a.id} className="notice-file-group">
+                          <a href={href} target="_blank" rel="noreferrer" className="file-chip">
+                            <FileText size={15} /> {a.name}
+                          </a>
+                          <button
+                            type="button"
+                            className="file-chip-btn"
+                            disabled={busy}
+                            onClick={() => handleDownload(a)}
+                            aria-label={`Download ${a.name}`}
+                            title={`Download ${a.name}`}
+                          >
+                            <Download size={14} /> {busy ? 'Downloading…' : 'Download'}
+                          </button>
+                        </span>
+                      );
+                    }
                     return (
-                      <a key={a.id} href={href} target="_blank" rel="noreferrer" className="file-chip">
-                        {a.type === 'pdf' ? <FileText size={15} /> : <Link2 size={15} />} {a.name}
+                      <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="file-chip">
+                        <Link2 size={15} /> {a.name}
                       </a>
                     );
                   })}
