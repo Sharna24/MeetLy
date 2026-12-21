@@ -13,6 +13,8 @@ import { PokesModule } from './modules/pokes.module';
 import { AdminModule } from './modules/admin.module';
 import { ReportsModule } from './modules/reports.module';
 import { NoticesModule } from './modules/notices.module';
+import { LocationModule } from './modules/location.module';
+import { SosModule } from './modules/sos.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -50,6 +52,8 @@ import { NoticesModule } from './modules/notices.module';
     AdminModule,
     ReportsModule,
     NoticesModule,
+    LocationModule,
+    SosModule,
   ],
 })
 export class AppModule {}

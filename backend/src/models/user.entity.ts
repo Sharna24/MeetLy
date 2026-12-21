@@ -20,6 +20,10 @@ export class User {
   @Column({ type: 'varchar', nullable: true })
   avatarUrl: string | null;
 
+  // Optional. Shown only to a user's trusted friends during an SOS alert.
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  phone: string | null;
+
   @Column({ type: 'varchar', default: 'student' })
   role: UserRole;
 
@@ -33,6 +37,10 @@ export class User {
   // Student ID for students, faculty initial for faculty.
   @Column({ type: 'varchar', nullable: true })
   studentId: string | null;
+
+  // Office / desk room number for faculty (e.g. "04F-12A").
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  officeRoom: string | null;
 
   @Column({ type: 'varchar', length: 280, nullable: true })
   bio: string | null;

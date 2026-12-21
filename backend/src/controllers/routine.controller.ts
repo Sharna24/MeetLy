@@ -1,10 +1,11 @@
 import {
-  BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req, UploadedFile, UseGuards,
+  BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UploadedFile, UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CreateEntryDto } from '../dtos/create-entry.dto';
+import { FacultyAvailabilityQueryDto } from '../dtos/faculty-availability-query.dto';
 import { ImportConfirmDto } from '../dtos/import-confirm.dto';
 import { UpdateEntryDto } from '../dtos/update-entry.dto';
 import { FreeTimeService } from '../services/free-time.service';
@@ -30,6 +31,12 @@ export class RoutineController {
   @Get('free-time')
   getFreeTime(@Req() req: any) {
     return this.freeTime.forUser(req.user.sub);
+  }
+
+  // F6: find verified faculty who are free (office hours or open gaps) in my free slots, with room numbers.
+  @Get('faculty-availability')
+  getFacultyAvailability(@Req() req: any, @Query() query: FacultyAvailabilityQueryDto) {
+    return this.freeTime.facultyAvailability(req.user.sub, query);
   }
 
   @Post('entries')

@@ -1,4 +1,12 @@
-import { FreeTimeResponse, ImportPreview, ImportedClass, NewEntry, RoutineEntry } from '../types/routine';
+import {
+  FacultyAvailabilityParams,
+  FacultyAvailabilityResponse,
+  FreeTimeResponse,
+  ImportPreview,
+  ImportedClass,
+  NewEntry,
+  RoutineEntry,
+} from '../types/routine';
 import { api } from './api';
 
 // All calls to the routine part of the backend live here, so pages stay clean.
@@ -40,5 +48,21 @@ export async function previewImport(file: File) {
 export async function confirmImport(classes: ImportedClass[], replace: boolean) {
   const payload = classes.map(({ conflict, ...c }) => c); // "conflict" is only for showing in the preview
   const r = await api.post<{ classes: number; entries: number }>('/routine/import/confirm', { classes: payload, replace });
+  return r.data;
+}
+
+// ---- F6: Faculty availability with room number ----
+export async function getFacultyAvailability(params: FacultyAvailabilityParams = {}) {
+  const r = await api.get<FacultyAvailabilityResponse>('/routine/faculty-availability', {
+    params: {
+      day: params.day || undefined,
+      department: params.department || undefined,
+      q: params.q?.trim() || undefined,
+      onlyOfficeHours: params.onlyOfficeHours ? 'true' : undefined,
+      matchMine: params.matchMine === false ? 'false' : 'true',
+      limit: params.limit,
+      offset: params.offset,
+    },
+  });
   return r.data;
 }

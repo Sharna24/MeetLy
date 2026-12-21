@@ -14,6 +14,7 @@ import SetupProfile from './Pages/SetupProfile';
 import ProtectedRoute from './routes/ProtectedRoute';
 import { navItems } from './routes/navItems';
 import Routine from './Pages/Routine';
+import FacultyAvailability from './Pages/FacultyAvailability';
 
 import AdminLoginPage from './Pages/adminpages/AdminLoginPage';
 import AdminLayout from './layouts/AdminLayout';
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="chat" element={<Chat />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
+        <Route path="faculty" element={<FacultyAvailability />} />
         <Route path="notices" element={<Notices />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="privacy/ghost-mode" element={<Privacy />} />
