@@ -1,10 +1,13 @@
-import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import { PAGE_SIZE, RATE_LIMIT_COUNT, RATE_LIMIT_SECONDS } from '../config/chat.config';
 import { Message } from '../models/message.entity';
+import { MessageImage } from '../models/message-image.entity';
 import { User } from '../models/user.entity';
 import { FriendsService, PersonView, toPerson } from './friends.service';
+import { ImageService } from './image.service';
+import { NotificationsService } from './notifications.service';
 import { RealtimeService } from './realtime.service';
 
 // What a message looks like to the browser. (The browser works out "mine" by comparing senderId.)
@@ -15,18 +18,25 @@ export interface MessageView {
   body: string;
   createdAt: Date;
   read: boolean;
+  imageUrl: string | null; // /chat/messages/ID/image when the message has a picture
 }
 const toMessage = (m: Message): MessageView => ({
   id: m.id, senderId: m.senderId, receiverId: m.receiverId, body: m.body, createdAt: m.createdAt, read: m.readAt !== null,
+  imageUrl: m.hasImage ? `/chat/messages/${m.id}/image` : null,
 });
 
 @Injectable()
 export class ChatService {
+  private readonly log = new Logger('Chat');
+
   constructor(
     @InjectRepository(Message) private readonly messages: Repository<Message>,
     @InjectRepository(User) private readonly users: Repository<User>,
+    @InjectRepository(MessageImage) private readonly pictures: Repository<MessageImage>,
+    private readonly images: ImageService,
     private readonly friends: FriendsService,
     private readonly realtime: RealtimeService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- the list on the left ----------
@@ -39,7 +49,7 @@ export class ChatService {
 
     // The newest message of each conversation.
     const lastRows: Message[] = await this.messages.query(
-      `SELECT DISTINCT ON (peer) id, "senderId", "receiverId", body, "readAt", "createdAt" FROM (
+      `SELECT DISTINCT ON (peer) id, "senderId", "receiverId", body, "hasImage", "readAt", "createdAt" FROM (
          SELECT *, CASE WHEN "senderId" = $1 THEN "receiverId" ELSE "senderId" END AS peer
          FROM messages WHERE "senderId" = $1 OR "receiverId" = $1) m
        ORDER BY peer, "createdAt" DESC, id DESC`,
@@ -107,7 +117,7 @@ export class ChatService {
     };
   }
 
-  async send(me: string, friendId: string, body: string) {
+  async send(me: string, friendId: string, body: string | undefined, picture?: Buffer) {
     await this.assertCanChat(me, friendId);
 
     // Spam brake: at most RATE_LIMIT_COUNT messages in RATE_LIMIT_SECONDS.
@@ -119,9 +129,34 @@ export class ChatService {
       throw new HttpException('You are sending messages too fast. Please wait a few seconds.', HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    const saved = await this.messages.save(this.messages.create({ senderId: me, receiverId: friendId, body, readAt: null }));
+    const text = (body ?? '').trim();
+    if (!text && !picture) throw new BadRequestException('Write a message or add a picture');
+    // The picture is cleaned first (no location, no camera data), so a bad file is refused before anything is saved.
+    const clean = picture ? await this.images.clean(picture) : null;
+    const saved = await this.messages.manager.transaction(async (db) => {
+      const row = await db.save(db.create(Message, { senderId: me, receiverId: friendId, body: text, readAt: null, hasImage: clean !== null }));
+      if (clean) await db.save(db.create(MessageImage, { messageId: row.id, image: clean }));
+      return row;
+    });
     const view = toMessage(saved);
     this.realtime.emitToUsers([me, friendId], 'chat:new', view); // both people (and all their tabs)
+
+    // Keep an unread chat notification in the receiver's Notifications page (deduped per sender).
+    try {
+      const sender = await this.users.findOne({ where: { id: me }, select: ['id', 'name', 'email'] });
+      const who = sender?.name || sender?.email || 'A friend';
+      const snippet = text.length > 80 ? `${text.slice(0, 80)}…` : text;
+      const msg = text ? `${who} sent you a message: "${snippet}"` : `${who} sent you a picture`;
+      await this.notifications.notifyChatMessage({
+        to: friendId,
+        from: me,
+        message: msg,
+        link: `/chat?friend=${me}`,
+      });
+    } catch (e) {
+      this.log.warn(`Could not send chat_message notification: ${(e as Error).message}`);
+    }
+
     return view;
   }
 
@@ -130,6 +165,11 @@ export class ChatService {
     const r = await this.messages.update({ senderId: friendId, receiverId: me, readAt: IsNull() }, { readAt: new Date() });
     const marked = r.affected ?? 0;
     if (marked > 0) this.realtime.emitToUsers([me, friendId], 'chat:read', { readerId: me, friendId });
+    try {
+      await this.notifications.markChatRead(me, friendId);
+    } catch (e) {
+      this.log.warn(`Could not clear chat_message notification: ${(e as Error).message}`);
+    }
     return { marked };
   }
 
@@ -140,6 +180,16 @@ export class ChatService {
     await this.messages.delete(m.id);
     this.realtime.emitToUsers([me, m.receiverId], 'chat:deleted', { id: m.id, senderId: me, receiverId: m.receiverId });
     return { id: m.id, deleted: true };
+  }
+
+  // The picture of one message. Only the two people in the conversation get it.
+  async image(me: string, id: string): Promise<Buffer> {
+    const m = await this.messages.findOneBy({ id });
+    if (!m || !m.hasImage || (m.senderId !== me && m.receiverId !== me)) throw new NotFoundException('Picture not found');
+    await this.assertCanChat(me, m.senderId === me ? m.receiverId : m.senderId); // an ex-friend or blocked person loses access at once
+    const row = await this.pictures.findOneBy({ messageId: id });
+    if (!row) throw new NotFoundException('Picture not found');
+    return row.image;
   }
 
   // ---------- helpers ----------
@@ -154,7 +204,11 @@ export class ChatService {
   // Chatting is only for friends (and never with yourself). Returns the friend.
   private async assertCanChat(me: string, friendId: string): Promise<User> {
     if (friendId === me) throw new BadRequestException('You cannot chat with yourself');
-    if (!(await this.friends.areFriends(me, friendId))) throw new ForbiddenException('You can only message your friends');
+    if (!(await this.friends.areFriends(me, friendId))) {
+      // A block in either direction hides the conversation and stops new messages.
+      if (await this.friends.areBlocked(me, friendId)) throw new ForbiddenException('You cannot message this user because of a block');
+      throw new ForbiddenException('You can only message your friends');
+    }
     const friend = await this.users.findOneBy({ id: friendId });
     if (!friend || friend.status === 'blocked') throw new ForbiddenException('You can only message your friends');
     return friend;

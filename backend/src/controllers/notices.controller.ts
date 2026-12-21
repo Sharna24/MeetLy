@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UploadedFile,
@@ -33,18 +34,23 @@ export class NoticesController {
     return this.notices.listForUser(req.user.sub);
   }
 
-  // Download a notice's PDF (only for recipients and admins).
+  // View or download a notice's PDF (only for recipients and admins).
   @Get('attachments/:id')
   async downloadAttachment(
     @Req() req: AuthRequest,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('download') download: string | undefined,
     @Res() res: Response,
   ) {
-    const file = await this.notices.getPdfAttachment(id, req.user.sub, req.user.role === 'admin');
+    const file = await this.notices.getPdfAttachment(id, req.user.sub, req.user.role === 'admin' && req.user.adm === true);
+    const isDownload = download === '1' || download === 'true';
+    const disposition = isDownload ? 'attachment' : 'inline';
+    const safeName = file.name.replace(/[\r\n"\\]/g, '_').replace(/[^\x20-\x7E]/g, '_') || 'document.pdf';
     res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader(
       'Content-Disposition',
-      `inline; filename="${encodeURIComponent(file.name)}"`,
+      `${disposition}; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
     );
     res.sendFile(file.path);
   }

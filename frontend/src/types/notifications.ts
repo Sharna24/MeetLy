@@ -5,7 +5,17 @@ export type NotificationType =
   | 'poke_accepted'
   | 'poke_rejected'
   | 'poke_counter'
-  | 'poke_cancelled';
+  | 'poke_cancelled'
+  | 'friend_post'
+  | 'post_comment'
+  | 'chat_message'
+  | 'task_assigned'
+  | 'task_due_soon'
+  | 'task_overdue'
+  | 'account_warning'
+  | 'account_suspended'
+  | 'report_outcome'
+  | 'report_received';
 
 // One alert as the backend sends it.
 export interface NotificationItem {

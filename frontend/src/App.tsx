@@ -5,6 +5,7 @@ import MainLayout from './layouts/MainLayout';
 import Home from './Pages/Home';
 import Friends from './Pages/Friends';
 import Pokes from './Pages/Pokes';
+import GroupPokes from './Pages/GroupPokes';
 import Together from './Pages/Together';
 import Notifications from './Pages/Notifications';
 import Chat from './Pages/Chat';
@@ -23,8 +24,14 @@ import AllUsersPage from './Pages/adminpages/AllUsersPage';
 import ReportsPage from './Pages/adminpages/ReportsPage';
 import AdminProfilePage from './Pages/adminpages/AdminProfilePage';
 import AdminNoticesPage from './Pages/adminpages/AdminNoticesPage';
+import AdminNotificationsPage from './Pages/adminpages/AdminNotificationsPage';
+import AdminTasksPage from './Pages/adminpages/AdminTasksPage';
+import AdminBlockReviewsPage from './Pages/adminpages/AdminBlockReviewsPage';
 import Notices from './Pages/Notices';
 import Privacy from './Pages/Privacy';
+import RoutineSharing from './Pages/RoutineSharing';
+import FriendRoutine from './Pages/FriendRoutine';
+import Feed from './Pages/Feed';
 import { AdminRoute } from './routes/AdminRoute';
 
 
@@ -54,6 +61,9 @@ export default function App() {
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="users" element={<AllUsersPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="block-reviews" element={<AdminBlockReviewsPage />} />
+        <Route path="tasks" element={<AdminTasksPage />} />
+        <Route path="notifications" element={<AdminNotificationsPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
         <Route path="notices" element={<AdminNoticesPage />} />
       </Route>
@@ -62,6 +72,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="friends" element={<Friends />} />
         <Route path="pokes" element={<Pokes />} />
+        <Route path="group-pokes" element={<GroupPokes />} />
         <Route path="together" element={<Together />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="chat" element={<Chat />} />
@@ -71,6 +82,10 @@ export default function App() {
         <Route path="notices" element={<Notices />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="privacy/ghost-mode" element={<Privacy />} />
+        <Route path="privacy/blocked-users" element={<Privacy />} />
+        <Route path="privacy/routine-sharing" element={<RoutineSharing />} />
+        <Route path="friends/:id/routine" element={<FriendRoutine />} />
+        <Route path="feed" element={<Feed />} />
         <Route path="profile" element={<Profile />} />
 
         {/* Pages not built yet get a "coming soon" page. Replace the element when you build one. */}

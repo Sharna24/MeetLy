@@ -1,8 +1,8 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from './user.entity';
 
-// What happened. The Notifications page picks an icon for each type.
-export const NOTIFICATION_TYPES = [
+// What happened. The Notifications page and Admin Notification Bell pick an icon for each type.
+export const USER_NOTIFICATION_TYPES = [
   'friend_request',
   'friend_accepted',
   'poke_received',
@@ -10,8 +10,32 @@ export const NOTIFICATION_TYPES = [
   'poke_rejected',
   'poke_counter',
   'poke_cancelled',
+  'friend_post',
+  'post_comment',
+  'chat_message',
+  'account_warning',
+  'account_suspended',
+  'report_outcome',
+] as const;
+export type UserNotificationType = (typeof USER_NOTIFICATION_TYPES)[number];
+
+export const ADMIN_NOTIFICATION_TYPES = [
+  'task_assigned',
+  'task_due_soon',
+  'task_overdue',
+  'report_received',
+] as const;
+export type AdminNotificationType = (typeof ADMIN_NOTIFICATION_TYPES)[number];
+
+export const NOTIFICATION_TYPES = [
+  ...USER_NOTIFICATION_TYPES,
+  ...ADMIN_NOTIFICATION_TYPES,
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+const ADMIN_TYPE_SET = new Set<string>(ADMIN_NOTIFICATION_TYPES);
+export const isAdminNotificationType = (type: string): type is AdminNotificationType =>
+  ADMIN_TYPE_SET.has(type);
 
 // MODEL (M): one row = one alert for one person ("Fatema sent you a friend request").
 @Entity('notifications')

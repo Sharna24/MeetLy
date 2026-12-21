@@ -1,6 +1,33 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  ClipboardList,
+  Flag,
+  House,
+  LayoutDashboard,
+  LockOpen,
+  LogOut,
+  Megaphone,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import AdminNotificationBell from '../components/AdminNotificationBell';
+
+const adminNav = [
+  { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/admin/profile', icon: UserRound, label: 'Admin Profile' },
+  { path: '/admin/users', icon: Users, label: 'All Users' },
+  { path: '/admin/reports', icon: Flag, label: 'All Reports' },
+  { path: '/admin/block-reviews', icon: LockOpen, label: 'Block Reviews' },
+  { path: '/admin/tasks', icon: ClipboardList, label: 'Tasks' },
+  { path: '/admin/notifications', icon: Bell, label: 'Notifications' },
+  { path: '/admin/notices', icon: Megaphone, label: 'Noticeboard' },
+];
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -12,152 +39,79 @@ export default function AdminLayout() {
     navigate('/admin/login');
   };
 
-  const adminNav = [
-    { path: '/admin/profile', icon: '👤', label: 'Admin Profile' },
-    { path: '/admin/users', icon: '👥', label: 'All Users' },
-    { path: '/admin/reports', icon: '🚩', label: 'All Reports' },
-    { path: '/admin/notices', icon: '📢', label: 'Noticeboard' },
-  ];
-
   return (
-    <div
-      className="shell"
-      style={{
-        display: 'flex',
-        minHeight: '100vh',
-        background: '#fdf2f8', // soft blush pink page background
-        color: '#4a044e',
-      }}
-    >
-      <aside
-        className="sidebar"
-        style={{
-          width: sidebarOpen ? 240 : 72,
-          transition: 'width 0.2s ease',
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 16,
-          background: '#fff5f7',
-          borderRight: '1px solid #fbcfe8',
-          boxSizing: 'border-box',
-        }}
-      >
+    <div className="admin-shell">
+      <aside className={`admin-sidebar ${sidebarOpen ? '' : 'collapsed'}`} aria-label="Admin menu">
         <div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: sidebarOpen ? 'space-between' : 'center',
-              marginBottom: 24,
-            }}
-          >
+          <div className="admin-top">
             {sidebarOpen && (
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 18,
-                  color: '#be185d',
-                }}
-              >
-                🛡️ Admin
-              </div>
+              <span className="admin-brand">
+                <span className="brand-mark"><ShieldCheck size={18} /></span>
+                Admin
+              </span>
             )}
             <button
               type="button"
+              className="icon-btn admin-toggle"
               onClick={() => setSidebarOpen(!sidebarOpen)}
               title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              style={{
-                padding: '6px 10px',
-                borderRadius: 8,
-                border: '1px solid #f9a8d4',
-                background: '#fce7f3',
-                color: '#be185d',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              aria-expanded={sidebarOpen}
             >
-              {sidebarOpen ? '◀' : '☰'}
+              {sidebarOpen ? <PanelLeftClose size={20} /> : <PanelLeftOpen size={20} />}
             </button>
           </div>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <nav className="admin-nav">
             {adminNav.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 title={item.label}
-                style={({ isActive }) => ({
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: sidebarOpen ? 'flex-start' : 'center',
-                  gap: 10,
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  textDecoration: 'none',
-                  fontWeight: isActive ? 700 : 500,
-                  color: isActive ? '#be185d' : '#831843',
-                  background: isActive ? '#fce7f3' : 'transparent',
-                  border: isActive ? '1px solid #f9a8d4' : '1px solid transparent',
-                })}
+                aria-label={sidebarOpen ? undefined : item.label}
+                className={({ isActive }) => (isActive ? 'active' : '')}
               >
-                <span>{item.icon}</span>
+                <item.icon size={19} />
                 {sidebarOpen && <span>{item.label}</span>}
               </NavLink>
             ))}
           </nav>
         </div>
 
-        <div
-          style={{
-            borderTop: '1px solid #fbcfe8',
-            paddingTop: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
+        <div className="admin-foot">
+          <nav className="admin-nav">
+            <NavLink
+              to="/"
+              title="Open User App"
+              aria-label={sidebarOpen ? undefined : 'Open User App'}
+            >
+              <House size={19} />
+              {sidebarOpen && <span>Open User App</span>}
+            </NavLink>
+          </nav>
           {sidebarOpen && user && (
-            <div style={{ fontSize: 13 }}>
-              <strong style={{ color: '#9d174d' }}>{user.name || 'Admin'}</strong>
-              <div style={{ color: '#be185d', opacity: 0.75, fontSize: 12 }}>
-                {user.email}
-              </div>
+            <div className="admin-user">
+              <strong>{user.name || 'Admin'}</strong>
+              <span>{user.email}</span>
             </div>
           )}
           <button
             type="button"
+            className="admin-logout"
             onClick={handleLogout}
-            style={{
-              width: '100%',
-              padding: '8px 12px',
-              borderRadius: 8,
-              border: 'none',
-              background: '#db2777',
-              color: '#ffffff',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            title="Log out"
+            aria-label={sidebarOpen ? undefined : 'Log out'}
           >
-            {sidebarOpen ? 'Log out' : '🚪'}
+            <LogOut size={17} />
+            {sidebarOpen && 'Log out'}
           </button>
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 24, overflowX: 'auto' }}>
-        <div
-          style={{
-            marginBottom: 20,
-            paddingBottom: 12,
-            borderBottom: '1px solid #fbcfe8',
-          }}
-        >
-          <h2 style={{ margin: 0, color: '#9d174d' }}>
-            Welcome, Admin {user?.name || 'Admin'}
-          </h2>
+      <main className="admin-main">
+        <div className="admin-header">
+          <h2>Welcome, Admin {user?.name || 'Admin'}</h2>
+          <AdminNotificationBell />
         </div>
         <Outlet />
       </main>

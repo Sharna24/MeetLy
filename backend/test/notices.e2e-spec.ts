@@ -113,7 +113,7 @@ describe('Noticeboard API', () => {
     expect(cseNotice.recipientIds).not.toContain(id.second);
   });
 
-  it('shows an all-users notice to every non-admin user', async () => {
+  it('shows an all-users notice to everyone including an admin viewing the user noticeboard', async () => {
     await admin.post('/admin/notices').send({
       title: 'Campus closed tomorrow',
       body: 'All classes are cancelled due to weather.',
@@ -125,6 +125,9 @@ describe('Noticeboard API', () => {
 
     const other = await second.get('/notices').expect(200);
     expect(other.body.map((n: any) => n.title)).toEqual(['Campus closed tomorrow']);
+
+    const adminAsUser = await admin.get('/notices').expect(200);
+    expect(adminAsUser.body.map((n: any) => n.title)).toContain('Campus closed tomorrow');
   });
 
   it('lets an admin edit a notice (including its audience) and delete it', async () => {
@@ -214,16 +217,25 @@ describe('Noticeboard API', () => {
       url: 'https://example.com/course',
     });
 
-    // Recipient sees the attachments and can download the PDF.
+    // Recipient sees the attachments and can preview or download the PDF.
     const mine = await second.get('/notices').expect(200);
     const notice = mine.body.find((n: any) => n.id === noticeId);
     expect(notice.attachments).toHaveLength(2);
-    const download = await second.get(`/notices/attachments/${pdfId}`).expect(200);
+    const preview = await second.get(`/notices/attachments/${pdfId}`).expect(200);
+    expect(preview.headers['content-type']).toContain('application/pdf');
+    expect(preview.headers['content-disposition']).toContain('inline');
+    expect(preview.headers['content-disposition']).toContain('notice.pdf');
+
+    const download = await second.get(`/notices/attachments/${pdfId}?download=1`).expect(200);
     expect(download.headers['content-type']).toContain('application/pdf');
+    expect(download.headers['content-disposition']).toContain('attachment');
+    expect(download.headers['content-disposition']).toContain('notice.pdf');
 
     // Non-recipient and guest cannot download it.
     await first.get(`/notices/attachments/${pdfId}`).expect(404);
+    await first.get(`/notices/attachments/${pdfId}?download=1`).expect(404);
     await request(app.getHttpServer()).get(`/notices/attachments/${pdfId}`).expect(401);
+    await request(app.getHttpServer()).get(`/notices/attachments/${pdfId}?download=1`).expect(401);
 
     // Links must be http(s).
     await admin.patch(`/admin/notices/${noticeId}`).send({

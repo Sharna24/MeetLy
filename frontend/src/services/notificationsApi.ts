@@ -1,17 +1,19 @@
 import { NotificationsOverview } from '../types/notifications';
 import { api } from './api';
 
-// After any change to an alert, tell the menu to refresh its number right away.
+// Separate events so user notification badges and the admin bell never cross-refresh.
 export const NOTIFICATIONS_CHANGED = 'notifications-changed';
+export const ADMIN_NOTIFICATIONS_CHANGED = 'admin-notifications-changed';
 const announce = () => window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+const announceAdmin = () => window.dispatchEvent(new Event(ADMIN_NOTIFICATIONS_CHANGED));
 
-// All calls to the notifications part of the backend live here, so pages stay clean.
+// ------------------------------------------------------------ user notifications
+
 export async function getNotifications() {
   const r = await api.get<NotificationsOverview>('/notifications');
   return r.data;
 }
 
-// For the number on the menu: how many alerts I have not read.
 export async function getUnreadCount() {
   const r = await api.get<{ unread: number }>('/notifications/summary');
   return r.data.unread;
@@ -32,8 +34,39 @@ export async function removeNotification(id: string) {
   announce();
 }
 
-// Remove every alert I have already read.
 export async function clearRead() {
   await api.delete('/notifications/read');
   announce();
+}
+
+// ----------------------------------------------------------- admin notifications
+
+export async function getAdminNotifications() {
+  const r = await api.get<NotificationsOverview>('/admin/notifications');
+  return r.data;
+}
+
+export async function getAdminUnreadCount() {
+  const r = await api.get<{ unread: number }>('/admin/notifications/summary');
+  return r.data.unread;
+}
+
+export async function markAdminRead(id: string) {
+  await api.post(`/admin/notifications/${id}/read`);
+  announceAdmin();
+}
+
+export async function markAllAdminRead() {
+  await api.post('/admin/notifications/read-all');
+  announceAdmin();
+}
+
+export async function removeAdminNotification(id: string) {
+  await api.delete(`/admin/notifications/${id}`);
+  announceAdmin();
+}
+
+export async function clearAdminRead() {
+  await api.delete('/admin/notifications/read');
+  announceAdmin();
 }

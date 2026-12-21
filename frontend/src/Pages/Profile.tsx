@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Ghost, Pencil, Save, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage } from '../services/api';
 import { User } from '../types/user';
@@ -14,6 +15,7 @@ export default function Profile() {
   const [bio, setBio] = useState(user?.bio ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false); // the "Delete your profile?" popup
 
   if (!user) return null;
 
@@ -36,8 +38,6 @@ export default function Profile() {
   }
 
   async function deleteProfile() {
-    if (!window.confirm('Are you sure you want to permanently delete your profile? This cannot be undone.')) return;
-
     setError('');
     setBusy(true);
     try {
@@ -60,25 +60,44 @@ export default function Profile() {
     setEditing(false);
   }
 
+  const initial = (user.name || user.email).charAt(0).toUpperCase();
+
   return (
-    <div className="panel">
-      <h1>Your profile</h1>
-      <div className="row">
-        {user.avatarUrl && <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
+    <div>
+      <div className="page-head">
         <div>
-          <strong>{user.name}</strong>
-          <div className="muted small">{user.email}</div>
+          <h1>Your profile</h1>
+          <p className="page-sub">How you appear to friends on Meetly.</p>
         </div>
       </div>
-      {editing ? (
-        <form onSubmit={saveProfile}>
-          <label>Department
-            <input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={100} required />
-          </label>
-          <label>{user.role === 'faculty' ? 'Faculty initial' : 'Student ID'}
-            <input value={studentId} onChange={(e) => setStudentId(e.target.value)} maxLength={30} />
-          </label>
-          {user.role === 'faculty' && (
+
+      <div className="panel">
+        <div className="profile-head">
+          {user.avatarUrl ? (
+            <img className="avatar lg" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <div className="avatar lg initial">{initial}</div>
+          )}
+          <div className="profile-who">
+            <h2>{user.name}</h2>
+            <div className="muted">{user.email}</div>
+            <div className="profile-tags">
+              <span className="badge capitalize">{user.role}</span>
+              {user.role === 'faculty' && !user.isVerified && <span className="badge pink">Waiting for admin verification</span>}
+              {user.ghostMode && <span className="tag ghost"><Ghost /> Ghost Mode</span>}
+            </div>
+          </div>
+        </div>
+
+        {editing ? (
+          <form onSubmit={saveProfile}>
+            <label>Department
+              <input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={100} required />
+            </label>
+            <label>{user.role === 'faculty' ? 'Faculty initial' : 'Student ID'}
+              <input value={studentId} onChange={(e) => setStudentId(e.target.value)} maxLength={30} />
+            </label>
+            {user.role === 'faculty' && (
             <label>Office / desk room
               <input
                 value={officeRoom}
@@ -89,37 +108,72 @@ export default function Profile() {
             </label>
           )}
           <label>Bio
-            <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} rows={3} />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <div className="form-actions">
-            <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
-            <button type="button" className="secondary" onClick={cancelEditing} disabled={busy}>Cancel</button>
-          </div>
-        </form>
-      ) : (
-        <>
-          <ul className="info">
-            <li><span>Role</span> {user.role}{user.role === 'faculty' && !user.isVerified ? ' (waiting for admin verification)' : ''}</li>
-            <li><span>Department</span> {user.department}</li>
-            <li><span>{user.role === 'faculty' ? 'Initial' : 'Student ID'}</span> {user.studentId || '-'}</li>
-            {user.role === 'faculty' && (
+              <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} rows={3} />
+            </label>
+            {error && <p className="error">{error}</p>}
+            <div className="form-actions">
+              <button type="submit" disabled={busy}><Save size={16} /> {busy ? 'Saving…' : 'Save changes'}</button>
+              <button type="button" className="secondary" onClick={cancelEditing} disabled={busy}>Cancel</button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <ul className="info">
+              <li><span>Department</span> {user.department || '-'}</li>
+              <li><span>{user.role === 'faculty' ? 'Initial' : 'Student ID'}</span> {user.studentId || '-'}</li>
+              {user.role === 'faculty' && (
               <li><span>Office room</span> {user.officeRoom || '-'}</li>
             )}
             <li><span>Bio</span> {user.bio || '-'}</li>
-            <li>
-              <span>Ghost Mode</span> {user.ghostMode ? '👻 On' : 'Off'} ·{' '}
-              <Link to="/privacy/ghost-mode">Manage privacy</Link>
-            </li>
-          </ul>
-          {error && <p className="error">{error}</p>}
-          <div className="form-actions">
-            <button type="button" onClick={() => { setError(''); setEditing(true); }}>Edit profile</button>
-            <button type="button" className="danger" onClick={deleteProfile} disabled={busy}>
-              {busy ? 'Deleting…' : 'Delete profile'}
-            </button>
+              <li>
+                <span>Ghost Mode</span> {user.ghostMode ? 'On' : 'Off'} ·{' '}
+                <Link to="/privacy/ghost-mode">Manage privacy</Link>
+              </li>
+              <li>
+                <span>Blocked users</span>{' '}
+                <Link to="/privacy/blocked-users">Manage blocked users</Link>
+              </li>
+            </ul>
+            {error && <p className="error">{error}</p>}
+            <div className="form-actions">
+              <button type="button" onClick={() => { setError(''); setEditing(true); }}><Pencil size={16} /> Edit profile</button>
+              <button type="button" className="danger" onClick={() => setConfirmDelete(true)} disabled={busy}>
+                <Trash2 size={16} /> {busy ? 'Deleting…' : 'Delete profile'}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {confirmDelete && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirmDelete(false);
+          }}
+        >
+          <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-profile-title" aria-describedby="delete-profile-text">
+            <div className="modal-head">
+              <div className="modal-icon tone-red"><TriangleAlert size={24} /></div>
+              <button type="button" className="modal-x" aria-label="Close" onClick={() => setConfirmDelete(false)} disabled={busy}>
+                <X size={18} />
+              </button>
+            </div>
+            <h2 id="delete-profile-title" style={{ margin: '0 0 6px', fontSize: '1.2rem' }}>Delete your profile?</h2>
+            <p id="delete-profile-text" className="muted">
+              This permanently deletes your Meetly profile. It cannot be undone.
+            </p>
+            {error && <p className="error">{error}</p>}
+            <div className="modal-actions">
+              <button type="button" className="secondary" onClick={() => setConfirmDelete(false)} disabled={busy} autoFocus>
+                Keep my profile
+              </button>
+              <button type="button" className="danger-solid" onClick={deleteProfile} disabled={busy}>
+                <Trash2 size={16} /> {busy ? 'Deleting…' : 'Delete permanently'}
+              </button>
+            </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

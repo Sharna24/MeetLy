@@ -12,6 +12,7 @@ import { Poke } from '../models/poke.entity';
 import { FreeTimeService } from './free-time.service';
 import { FriendsService, toPerson } from './friends.service';
 import { UsersService } from './users.service';
+import { VisibilityService } from './visibility.service';
 
 @Injectable()
 export class PokesService {
@@ -20,6 +21,7 @@ export class PokesService {
     private readonly friends: FriendsService,
     private readonly freeTime: FreeTimeService,
     private readonly users: UsersService,
+    private readonly visibility: VisibilityService,
   ) {}
 
   // ---------- reading ----------
@@ -27,11 +29,13 @@ export class PokesService {
   // Everything the Pokes page needs in one call, sorted into the boxes the page shows.
   async overview(me: string) {
     const now = nowInZone(POKE_TIMEZONE);
-    const rows = await this.pokes.find({
+    // A block in either direction hides the conversation: drop pokes with that person.
+    const hidden = new Set(await this.friends.hiddenPeerIds(me));
+    const rows = (await this.pokes.find({
       where: [{ senderId: me }, { receiverId: me }],
       relations: { sender: true, receiver: true },
       order: { updatedAt: 'DESC' },
-    });
+    })).filter((p) => !hidden.has(p.senderId === me ? p.receiverId : p.senderId));
     const views = rows.map((p) => this.view(p, me, now));
     const byTime = (a: { date: string; startMin: number }, b: { date: string; startMin: number }) =>
       a.date.localeCompare(b.date) || a.startMin - b.startMin;
@@ -66,6 +70,7 @@ export class PokesService {
     if (await this.users.isGhostMode(friendId)) {
       throw new ForbiddenException('This friend is in Ghost Mode, so their free time is hidden right now');
     }
+    await this.assertShared(me, friendId);
     return { date, day: dayOfDate(date), slots: await this.availableSlots(me, friendId, date) };
   }
 
@@ -77,6 +82,7 @@ export class PokesService {
     if (await this.users.isGhostMode(dto.friendId)) {
       throw new ForbiddenException('This friend is in Ghost Mode and cannot receive pokes right now');
     }
+    await this.assertShared(me, dto.friendId);
     await this.assertSlot(me, dto.friendId, dto.date, dto.startMin, dto.endMin);
 
     const now = nowInZone(POKE_TIMEZONE);
@@ -127,6 +133,8 @@ export class PokesService {
     if (await this.users.isGhostMode(otherId)) {
       throw new ForbiddenException('This friend is in Ghost Mode and cannot receive new pokes right now');
     }
+    // A new time is checked against their free time, so it must respect their routine sharing (R4).
+    await this.assertShared(me, otherId);
     if (poke.round >= MAX_COUNTERS) {
       throw new ConflictException(`The time was already changed ${MAX_COUNTERS} times. Accept it, reject it, or send a new poke`);
     }
@@ -156,10 +164,22 @@ export class PokesService {
 
   // ---------- rules used above ----------
 
+  // R4 Routine sharing: a friend who shares nothing with me hides their free time too,
+  // so I cannot see it or plan a time with them (checking a guessed time would give it away).
+  private async assertShared(me: string, friendId: string) {
+    if (await this.visibility.hidesRoutineFrom(friendId, me)) {
+      throw new ForbiddenException('This friend keeps their routine private, so you cannot see when they are free');
+    }
+  }
+
   // Pokes are only for friends (and never for yourself).
   private async requireFriends(me: string, friendId: string) {
     if (friendId === me) throw new BadRequestException('You cannot poke yourself');
     if (!(await this.friends.areFriends(me, friendId))) {
+      // Blocked pairs cannot see each other's free time or send pokes.
+      if (await this.friends.areBlocked(me, friendId)) {
+        throw new ForbiddenException('You cannot plan with this user because of a block');
+      }
       throw new ForbiddenException('You can only plan with your friends');
     }
   }
@@ -227,6 +247,9 @@ export class PokesService {
     if (poke.status !== 'pending') throw new ConflictException(`This poke was already ${poke.status}`);
     if (this.isExpired(poke, nowInZone(POKE_TIMEZONE))) throw new ConflictException('This poke has passed. Send a new one');
     const otherId = poke.senderId === me ? poke.receiverId : poke.senderId;
+    if (await this.friends.areBlocked(me, otherId)) {
+      throw new ForbiddenException('You cannot respond to this poke because of a block');
+    }
     if (!(await this.friends.areFriends(me, otherId))) throw new ForbiddenException('You are no longer friends');
     if (poke.proposedById === me) throw new ForbiddenException('You are waiting for the other person to answer');
     return poke;

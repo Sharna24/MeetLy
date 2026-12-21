@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Clock3, Download, FileText, Inbox, Link2 } from 'lucide-react';
 import { api, errorMessage } from '../services/api';
-import { getMyNotices, NoticeItem } from '../services/noticesApi';
+import { downloadNoticePdf, getMyNotices, NoticeAttachment, NoticeItem } from '../services/noticesApi';
 
 // User-facing noticeboard: notices an admin addressed to this user.
 export default function Notices() {
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [downloadError, setDownloadError] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     getMyNotices()
@@ -15,83 +18,85 @@ export default function Notices() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleDownload(attachment: NoticeAttachment) {
+    setDownloadingId(attachment.id);
+    setDownloadError('');
+    try {
+      await downloadNoticePdf(attachment);
+    } catch (e) {
+      setDownloadError(errorMessage(e, `Could not download "${attachment.name}".`));
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
   if (loading) return <p className="center muted">Loading noticeboard…</p>;
   if (error) return <p className="error">{error}</p>;
 
   return (
     <div>
       <div className="page-head">
-        <h1>
-          📢 Noticeboard <span className="badge">{notices.length}</span>
-        </h1>
+        <div>
+          <h1>
+            Noticeboard {notices.length > 0 && <span className="badge">{notices.length}</span>}
+          </h1>
+          <p className="page-sub">Announcements from the Meetly admins.</p>
+        </div>
       </div>
 
+      {downloadError && <p className="error" role="alert">{downloadError}</p>}
+
       {notices.length === 0 ? (
-        <div className="panel center">
-          <div className="big-emoji">📭</div>
-          <p className="muted">No notices for you yet.</p>
+        <div className="panel center empty-state">
+          <div className="empty-icon"><Inbox /></div>
+          <h2>No notices yet</h2>
+          <p className="muted">When an admin posts a notice for you, it shows up here.</p>
         </div>
       ) : (
-        <div className="panel">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {notices.map((n) => (
-              <article
-                key={n.id}
-                style={{
-                  border: '2px solid #fbcfe8',
-                  borderRadius: 14,
-                  padding: 16,
-                  background: '#fffafc',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    flexWrap: 'wrap',
-                    gap: 8,
-                  }}
-                >
-                  <h2 style={{ margin: 0, fontSize: '1.05rem' }}>{n.title}</h2>
-                  <span className="muted small">{new Date(n.createdAt).toLocaleString()}</span>
-                </div>
-                <p style={{ margin: '10px 0 0', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
-                  {n.body}
-                </p>
-                {n.attachments.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                    {n.attachments.map((a) => {
-                      const href =
-                        a.type === 'pdf'
-                          ? `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`
-                          : a.url;
+        <div className="notices">
+          {notices.map((n) => (
+            <article key={n.id} className="notice">
+              <div className="notice-head">
+                <h2>{n.title}</h2>
+                <span className="notice-time">
+                  <Clock3 size={14} /> {new Date(n.createdAt).toLocaleString()}
+                </span>
+              </div>
+              <p className="notice-body">{n.body}</p>
+              {n.attachments.length > 0 && (
+                <div className="notice-files">
+                  {n.attachments.map((a) => {
+                    if (a.type === 'pdf') {
+                      const href = `${api.defaults.baseURL ?? ''}/notices/attachments/${a.id}`;
+                      const busy = downloadingId === a.id;
                       return (
-                        <a
-                          key={a.id}
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: 999,
-                            background: '#fce7f3',
-                            color: '#9d174d',
-                            fontSize: 13,
-                            fontWeight: 600,
-                            textDecoration: 'none',
-                            border: '1px solid #fbcfe8',
-                          }}
-                        >
-                          {a.type === 'pdf' ? '📄' : '🔗'} {a.name}
-                        </a>
+                        <span key={a.id} className="notice-file-group">
+                          <a href={href} target="_blank" rel="noreferrer" className="file-chip">
+                            <FileText size={15} /> {a.name}
+                          </a>
+                          <button
+                            type="button"
+                            className="file-chip-btn"
+                            disabled={busy}
+                            onClick={() => handleDownload(a)}
+                            aria-label={`Download ${a.name}`}
+                            title={`Download ${a.name}`}
+                          >
+                            <Download size={14} /> {busy ? 'Downloading…' : 'Download'}
+                          </button>
+                        </span>
                       );
-                    })}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+                    }
+                    return (
+                      <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="file-chip">
+                        <Link2 size={15} /> {a.name}
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </article>
+          ))}
         </div>
       )}
     </div>

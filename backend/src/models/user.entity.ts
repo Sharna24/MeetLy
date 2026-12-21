@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { RoutineDetail, RoutineVisibility } from '../config/visibility.config';
 
 export type UserRole = 'student' | 'faculty' | 'admin';
 
@@ -64,6 +65,18 @@ export class User {
   @Column({ type: 'simple-json', nullable: true })
   warnings: { message: string; category: string; date: string }[] | null;
 
+  // Suspension details from moderation actions. suspendedAt is kept forever so the
+  // report history can show "ever suspended and when"; suspendedUntil is the expiry time
+  // (null for an indefinite block).
+  @Column({ type: 'timestamptz', nullable: true })
+  suspendedAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  suspendedUntil: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  suspensionReason: string | null;
+
   @Column({ default: 0 })
   postCount: number;
 
@@ -83,6 +96,19 @@ export class User {
   // Unlike a block/suspension, the account stays active and admins can still see it.
   @Column({ default: false })
   ghostMode: boolean;
+
+  // R4 Routine sharing (checked by VisibilityService): who may see my routine, and how much.
+  // 'friends' = all my friends, 'selected' = only the friends in routineSharedWith, 'nobody' = no one.
+  @Column({ type: 'varchar', default: 'friends' })
+  routineVisibility: RoutineVisibility;
+
+  // 'busy' = friends only see when I am busy or free; 'details' = they also see course, section and room.
+  @Column({ type: 'varchar', default: 'busy' })
+  routineDetail: RoutineDetail;
+
+  // The friends I picked, used when routineVisibility is 'selected'.
+  @Column({ type: 'simple-json', nullable: true })
+  routineSharedWith: string[] | null;
 
   @CreateDateColumn()
   createdAt: Date;

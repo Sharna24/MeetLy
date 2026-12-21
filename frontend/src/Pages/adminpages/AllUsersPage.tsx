@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Ghost } from 'lucide-react';
 import { api, errorMessage } from '../../services/api';
 
 interface UserRow {
@@ -61,13 +62,22 @@ export default function AllUsersPage() {
   };
 
   const handleToggleBlock = async (user: UserRow) => {
-    const endpoint =
-      user.status === 'blocked'
-        ? `/admin/users/${user.id}/unblock`
-        : `/admin/users/${user.id}/block`;
+    const blocking = user.status !== 'blocked';
+    let reason: string | undefined;
+    if (blocking) {
+      const input = window.prompt(
+        `Reason for blocking ${user.name || user.email} (shown to admins during block review):`,
+        '',
+      );
+      if (input === null) return; // cancelled
+      reason = input.trim() || undefined;
+    }
     await runAction(
-      () => api.patch(endpoint),
-      user.status === 'blocked' ? 'Could not unblock user.' : 'Could not block user.',
+      () =>
+        blocking
+          ? api.patch(`/admin/users/${user.id}/block`, reason ? { reason } : {})
+          : api.patch(`/admin/users/${user.id}/unblock`),
+      blocking ? 'Could not block user.' : 'Could not unblock user.',
     );
   };
 
@@ -102,13 +112,13 @@ export default function AllUsersPage() {
     );
   });
 
-  if (loading) return <p style={{ color: '#9d174d' }}>Loading users...</p>;
+  if (loading) return <p style={{ color: '#5b21b6' }}>Loading users...</p>;
 
   return (
     <div
       style={{
         background: '#ffffff',
-        border: '1px solid #fbcfe8',
+        border: '1px solid #ddd6fe',
         borderRadius: 16,
         padding: 20,
       }}
@@ -132,9 +142,9 @@ export default function AllUsersPage() {
               style={{
                 padding: '6px 14px',
                 borderRadius: 999,
-                border: '1px solid #f9a8d4',
-                background: filter === tab ? '#db2777' : '#fff5f7',
-                color: filter === tab ? '#ffffff' : '#be185d',
+                border: '1px solid #c4b5fd',
+                background: filter === tab ? '#7c3aed' : '#faf9ff',
+                color: filter === tab ? '#ffffff' : '#6d28d9',
                 fontWeight: 600,
                 cursor: 'pointer',
                 textTransform: 'capitalize',
@@ -153,7 +163,7 @@ export default function AllUsersPage() {
           style={{
             padding: '8px 12px',
             borderRadius: 10,
-            border: '1px solid #f9a8d4',
+            border: '1px solid #c4b5fd',
             outline: 'none',
             minWidth: 220,
           }}
@@ -179,7 +189,7 @@ export default function AllUsersPage() {
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '2px solid #fce7f3', color: '#9d174d' }}>
+            <tr style={{ textAlign: 'left', borderBottom: '2px solid #ede9fe', color: '#5b21b6' }}>
               <th style={{ padding: 10 }}>Name</th>
               <th style={{ padding: 10 }}>Department</th>
               <th style={{ padding: 10 }}>Role</th>
@@ -192,7 +202,7 @@ export default function AllUsersPage() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={7} style={{ padding: 20, textAlign: 'center', color: '#be185d' }}>
+                <td colSpan={7} style={{ padding: 20, textAlign: 'center', color: '#6d28d9' }}>
                   No users match this view.
                 </td>
               </tr>
@@ -200,9 +210,9 @@ export default function AllUsersPage() {
             {filtered.map((u) => {
               const status = u.status === 'blocked' ? 'blocked' : 'active';
               return (
-                <tr key={u.id} style={{ borderBottom: '1px solid #fce7f3' }}>
+                <tr key={u.id} style={{ borderBottom: '1px solid #ede9fe' }}>
                   <td style={{ padding: 10 }}>
-                    <div style={{ fontWeight: 600, color: '#831843' }}>
+                    <div style={{ fontWeight: 600, color: '#4c1d95' }}>
                       {u.name || 'Unnamed'}
                       {u.ghostMode && (
                         <span
@@ -218,11 +228,11 @@ export default function AllUsersPage() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          👻 Ghost Mode
+                          <Ghost size={13} className="ico-inline" /> Ghost Mode
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 12, color: '#be185d', opacity: 0.75 }}>{u.email}</div>
+                    <div style={{ fontSize: 12, color: '#6d28d9', opacity: 0.75 }}>{u.email}</div>
                   </td>
                   <td style={{ padding: 10 }}>{u.department || '—'}</td>
                   <td style={{ padding: 10, textTransform: 'capitalize' }}>
@@ -288,9 +298,9 @@ export default function AllUsersPage() {
                         style={{
                           padding: '5px 10px',
                           borderRadius: 8,
-                          border: '1px solid #f9a8d4',
-                          background: '#fff5f7',
-                          color: '#be185d',
+                          border: '1px solid #c4b5fd',
+                          background: '#faf9ff',
+                          color: '#6d28d9',
                           cursor: 'pointer',
                           fontSize: 12,
                           fontWeight: 600,
@@ -306,7 +316,7 @@ export default function AllUsersPage() {
                           padding: '5px 10px',
                           borderRadius: 8,
                           border: 'none',
-                          background: status === 'blocked' ? '#16a34a' : '#db2777',
+                          background: status === 'blocked' ? '#16a34a' : '#7c3aed',
                           color: '#ffffff',
                           cursor: 'pointer',
                           fontSize: 12,
@@ -322,9 +332,9 @@ export default function AllUsersPage() {
                         style={{
                           padding: '5px 10px',
                           borderRadius: 8,
-                          border: '1px solid #fbcfe8',
-                          background: '#fdf2f8',
-                          color: '#9d174d',
+                          border: '1px solid #ddd6fe',
+                          background: '#f5f3ff',
+                          color: '#5b21b6',
                           cursor: 'pointer',
                           fontSize: 12,
                         }}

@@ -1,9 +1,12 @@
 import { NotificationsModule } from './modules/notifications.module';
 import { ChatModule } from './modules/chat.module';
+import { GroupsModule } from './modules/groups.module';
+import { GroupPokesModule } from './modules/group-pokes.module';
 import { AvailabilityModule } from './modules/availability.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth.module';
 import { UsersModule } from './modules/users.module';
@@ -13,12 +16,16 @@ import { PokesModule } from './modules/pokes.module';
 import { AdminModule } from './modules/admin.module';
 import { ReportsModule } from './modules/reports.module';
 import { NoticesModule } from './modules/notices.module';
-import { LocationModule } from './modules/location.module';
-import { SosModule } from './modules/sos.module';
 @Module({
   imports: [
     // Reads the .env file
     ConfigModule.forRoot({ isGlobal: true }),
+
+    // Runs the task reminder cron job every 10 minutes.
+    ScheduleModule.forRoot(),
+
+    // Shared Socket.IO broadcaster used by chat and notifications.
+    RealtimeModule,
 
     // Connects to PostgreSQL. In development, tables are created for you from the models.
     TypeOrmModule.forRootAsync({
@@ -49,11 +56,11 @@ import { SosModule } from './modules/sos.module';
     AvailabilityModule,
     NotificationsModule,
     ChatModule,
+    GroupsModule,
+    GroupPokesModule,
     AdminModule,
     ReportsModule,
     NoticesModule,
-    LocationModule,
-    SosModule,
   ],
 })
 export class AppModule {}

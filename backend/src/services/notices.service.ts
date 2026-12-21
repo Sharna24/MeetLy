@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
@@ -61,9 +61,11 @@ export class NoticesService {
   }
 
   // Works out who should receive a notice based on its audience settings.
+  // Includes admin accounts too so an admin switching into the User App sees notices
+  // targeted to everyone or to their own department.
   private async resolveAudience(dto: Pick<CreateNoticeDto, 'audienceType' | 'departments'>) {
     if (dto.audienceType === 'all') {
-      const recipients = await this.usersRepo.find({ where: { role: Not('admin') } });
+      const recipients = await this.usersRepo.find();
       if (recipients.length === 0) {
         throw new BadRequestException('There are no users to send this notice to');
       }
@@ -77,7 +79,7 @@ export class NoticesService {
       throw new BadRequestException('Choose at least one department');
     }
     const recipients = await this.usersRepo.find({
-      where: { role: Not('admin'), department: In(departments) },
+      where: { department: In(departments) },
     });
     if (recipients.length === 0) {
       throw new BadRequestException('No users found in the selected departments');
@@ -220,14 +222,13 @@ export class NoticesService {
     const { recipients, departments } = await this.resolveAudience(dto);
     const attachments = this.normalizeAttachments(dto.attachments);
 
-    // Remove PDF files that were detached during this edit.
+    // Remove PDF files that were detached during this edit (only after the DB update succeeds).
     const keptPdfIds = new Set(
       attachments.filter((a) => a.type === 'pdf').map((a) => a.id),
     );
     const removedPdfs = (notice.attachments || []).filter(
       (a) => a.type === 'pdf' && !keptPdfIds.has(a.id),
     );
-    this.deletePdfFiles(removedPdfs);
 
     notice.title = title;
     notice.body = body;
@@ -237,6 +238,7 @@ export class NoticesService {
     notice.recipients = recipients;
 
     const saved = await this.noticesRepo.save(notice);
+    this.deletePdfFiles(removedPdfs);
     return this.toView({ ...saved, recipients });
   }
 
@@ -257,11 +259,39 @@ export class NoticesService {
   }
 
   async listForUser(userId: string): Promise<NoticeView[]> {
-    const notices = await this.noticesRepo.find({
-      where: { recipients: { id: userId } },
-      relations: { recipients: true },
-      order: { createdAt: 'DESC' },
-    });
-    return notices.map((n) => this.toView(n));
+    const [direct, user] = await Promise.all([
+      this.noticesRepo.find({
+        where: { recipients: { id: userId } },
+        relations: { recipients: true },
+        order: { createdAt: 'DESC' },
+      }),
+      this.usersRepo.findOne({ where: { id: userId }, select: ['id', 'role', 'department'] }),
+    ]);
+
+    // Backwards compatibility for notices posted before admins were included in audiences:
+    // an admin viewing the User App also sees earlier "all" notices and notices for their department.
+    if (user?.role === 'admin') {
+      const byId = new Map(direct.map((n) => [n.id, n]));
+      const allNotices = await this.noticesRepo.find({
+        where: [{ audienceType: 'all' }, { audienceType: 'departments' }],
+        relations: { recipients: true },
+        order: { createdAt: 'DESC' },
+      });
+      const dept = (user.department || '').trim();
+      for (const n of allNotices) {
+        if (byId.has(n.id)) continue;
+        const matchesAll = n.audienceType === 'all';
+        const matchesDept =
+          n.audienceType === 'departments' &&
+          Boolean(dept) &&
+          (n.audienceDepartments || []).some((d) => d.trim() === dept);
+        if (matchesAll || matchesDept) byId.set(n.id, n);
+      }
+      return [...byId.values()]
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .map((n) => this.toView(n));
+    }
+
+    return direct.map((n) => this.toView(n));
   }
 }

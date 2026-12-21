@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, errorMessage } from '../services/api';
 import { User } from '../types/user';
@@ -35,9 +36,11 @@ export default function SetupProfile() {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="card auth-card" onSubmit={submit}>
+      <span className="auth-step"><UserRound size={14} /> One last step</span>
       <h1>Complete your profile</h1>
-      <div className="row">
+      <p className="muted" style={{ margin: '0 0 8px' }}>Tell your classmates who you are. You can change this later.</p>
+      <div className="row profile-mini">
         {user?.avatarUrl && <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
         <div>
           <strong>{user?.name}</strong>
@@ -66,7 +69,7 @@ export default function SetupProfile() {
       </label>
 
       {error && <p className="error">{error}</p>}
-      <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save and continue'}</button>
+      <button type="submit" className="block" disabled={saving}>{saving ? 'Saving…' : 'Save and continue'} <ArrowRight size={16} /></button>
     </form>
   );
 }

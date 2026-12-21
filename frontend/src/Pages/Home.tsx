@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BookOpen, CalendarSearch, CalendarX2, Clock3, Ghost, HandHeart, Lock, UserPlus, Users } from 'lucide-react';
 import PersonCard from '../components/PersonCard';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
@@ -29,31 +30,34 @@ export default function Home() {
   const firstName = user.name?.split(' ')[0] ?? 'there';
   const dayName = data ? DAYS.find((d) => d.key === data.day)?.label : '';
 
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
   return (
     <div>
       <div className="page-head">
         <div>
-          <h1>Hi, {firstName} 🌸</h1>
-          {data && <div className="muted">{dayName} · {formatMin(data.nowMin)}</div>}
+          <h1>Hi, {firstName}</h1>
+          {data && <p className="page-sub">{dayName} · {formatMin(data.nowMin)}</p>}
         </div>
-        <Link to="/together"><button>🔎 Find a time together</button></Link>
+        <Link to="/together" className="btn"><CalendarSearch size={16} /> Find a time together</Link>
       </div>
 
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="center muted">Looking at your friends' routines…</p>}
 
       {data && data.totalFriends === 0 && (
-        <div className="panel center">
-          <div className="big-emoji">👯</div>
+        <div className="panel center empty-state">
+          <div className="empty-icon"><Users /></div>
+          <h2>See who is free</h2>
           <p className="muted">You have no friends on Meetly yet. Add a classmate, then you will see here who is free.</p>
-          <Link to="/friends"><button>Find friends</button></Link>
+          <Link to="/friends" className="btn"><UserPlus size={16} /> Find friends</Link>
         </div>
       )}
 
       {data && data.totalFriends > 0 && (
         <>
           <div className="panel">
-            <h2>🟢 Free right now <span className="badge">{data.free.length}</span></h2>
+            <h2><span className="live-dot" aria-hidden="true" /> Free right now <span className="badge green">{data.free.length}</span></h2>
             {data.free.length === 0 ? (
               <p className="muted">Nobody is free at the moment. Check "Free later today" below, or find a time on another day.</p>
             ) : (
@@ -64,7 +68,7 @@ export default function Home() {
                     person={f.person}
                     note={`free until ${formatMin(f.freeUntilMin)} (${durationText(f.minutesLeft)} left)`}
                   >
-                    <Link to={`/pokes?friend=${f.person.id}`}><button>💌 Poke</button></Link>
+                    <Link to={`/pokes?friend=${f.person.id}`} className="btn"><HandHeart size={16} /> Poke</Link>
                   </PersonCard>
                 ))}
               </div>
@@ -73,22 +77,31 @@ export default function Home() {
 
           {data.later.length > 0 && (
             <div className="panel">
-              <h2>🕒 Free later today <span className="badge">{data.later.length}</span></h2>
+              <h2><Clock3 size={18} /> Free later today <span className="badge">{data.later.length}</span></h2>
               <div className="people">
                 {data.later.map((f) => (
                   <PersonCard key={f.person.id} person={f.person} note={`free from ${formatMin(f.freeFromMin)}`}>
-                    <Link to={`/pokes?friend=${f.person.id}`}><button className="secondary">💌 Poke</button></Link>
+                    <Link to={`/pokes?friend=${f.person.id}`} className="btn secondary"><HandHeart size={16} /> Poke</Link>
                   </PersonCard>
                 ))}
               </div>
             </div>
           )}
 
-          <p className="muted small home-notes">
-            {data.busyCount > 0 && <>📚 {data.busyCount} {data.busyCount === 1 ? 'friend is' : 'friends are'} busy for the rest of today. </>}
-            {data.hiddenCount > 0 && <>👻 {data.hiddenCount} {data.hiddenCount === 1 ? 'friend is' : 'friends are'} in Ghost Mode. </>}
-            {data.noRoutineCount > 0 && <>📅 {data.noRoutineCount} {data.noRoutineCount === 1 ? 'friend has' : 'friends have'} not added a routine yet.</>}
-          </p>
+          <ul className="home-notes">
+            {data.busyCount > 0 && (
+              <li><BookOpen size={16} /> {data.busyCount} {plural(data.busyCount, 'friend is', 'friends are')} busy for the rest of today.</li>
+            )}
+            {data.hiddenCount > 0 && (
+              <li><Ghost size={16} /> {data.hiddenCount} {plural(data.hiddenCount, 'friend is', 'friends are')} in Ghost Mode.</li>
+            )}
+            {data.notSharedCount > 0 && (
+              <li><Lock size={16} /> {data.notSharedCount} {plural(data.notSharedCount, 'friend keeps their', 'friends keep their')} routine private.</li>
+            )}
+            {data.noRoutineCount > 0 && (
+              <li><CalendarX2 size={16} /> {data.noRoutineCount} {plural(data.noRoutineCount, 'friend has', 'friends have')} not added a routine yet.</li>
+            )}
+          </ul>
         </>
       )}
     </div>

@@ -49,6 +49,23 @@ export async function getMyNotices() {
   return data;
 }
 
+// Download a notice's PDF attachment using the authenticated API client.
+export async function downloadNoticePdf(attachment: Pick<NoticeAttachment, 'id' | 'name'>) {
+  const { data } = await api.get<Blob>(`/notices/attachments/${attachment.id}`, {
+    params: { download: '1' },
+    responseType: 'blob',
+  });
+  const blobUrl = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  const rawName = (attachment.name || 'document.pdf').trim() || 'document.pdf';
+  link.href = blobUrl;
+  link.download = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
 // Admin: every notice ever created, newest first.
 export async function getAdminNotices() {
   const { data } = await api.get<NoticeItem[]>('/admin/notices');

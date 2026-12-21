@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BellRing, CheckCheck, Eraser, X } from 'lucide-react';
+import { NotificationIcon } from '../components/notificationIcons';
 import { errorMessage } from '../services/api';
-import { clearRead, getNotifications, markAllRead, markRead, removeNotification } from '../services/notificationsApi';
-import { NotificationItem, NotificationsOverview, NotificationType } from '../types/notifications';
-
-const ICONS: Record<NotificationType, string> = {
-  friend_request: '👋',
-  friend_accepted: '🎉',
-  poke_received: '💌',
-  poke_accepted: '✅',
-  poke_rejected: '🙅',
-  poke_counter: '🔁',
-  poke_cancelled: '↩️',
-};
+import { clearRead, getNotifications, markAllRead, markRead, NOTIFICATIONS_CHANGED, removeNotification } from '../services/notificationsApi';
+import { getSocket } from '../services/socket';
+import { NotificationItem, NotificationsOverview } from '../types/notifications';
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", or the date for older alerts.
 function timeAgo(iso: string): string {
@@ -41,11 +34,20 @@ export default function Notifications() {
     }
   }, []);
 
-  // Load now, and again every 30 seconds so new alerts show up by themselves.
+  // Load now, every 30 seconds, and immediately on live updates.
   useEffect(() => {
     load();
     const timer = setInterval(load, 30_000);
-    return () => clearInterval(timer);
+    const onChange = () => load();
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
+    const socket = getSocket();
+    const onNew = () => load();
+    socket.on('notification:new', onNew);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onChange);
+      socket.off('notification:new', onNew);
+    };
   }, [load]);
 
   async function act(job: () => Promise<void>) {
@@ -68,19 +70,20 @@ export default function Notifications() {
   return (
     <div>
       <div className="page-head">
-        <h1>Notifications {data.unread > 0 && <span className="badge">{data.unread} new</span>}</h1>
+        <h1>Notifications {data.unread > 0 && <span className="badge pink">{data.unread} new</span>}</h1>
         <div className="head-actions">
-          {data.unread > 0 && <button className="secondary" disabled={busy} onClick={() => act(markAllRead)}>✓ Mark all as read</button>}
-          {hasRead && <button className="secondary" disabled={busy} onClick={() => act(clearRead)}>🧹 Clear read</button>}
+          {data.unread > 0 && <button className="secondary" disabled={busy} onClick={() => act(markAllRead)}><CheckCheck size={16} /> Mark all as read</button>}
+          {hasRead && <button className="secondary" disabled={busy} onClick={() => act(clearRead)}><Eraser size={16} /> Clear read</button>}
         </div>
       </div>
 
       {error && <p className="error">{error}</p>}
 
       {data.items.length === 0 ? (
-        <div className="panel center">
-          <div className="big-emoji">🔔</div>
-          <p className="muted">Nothing yet. You will see friend requests and poke replies here.</p>
+        <div className="panel center empty-state">
+          <div className="empty-icon"><BellRing /></div>
+          <h2>You're all caught up</h2>
+          <p className="muted">Nothing yet. You will see friend requests, comments, friends&apos; posts, poke replies, and unread chats here.</p>
         </div>
       ) : (
         <div className="panel">
@@ -88,12 +91,12 @@ export default function Notifications() {
             {data.items.map((n) => (
               <div key={n.id} className={`notif ${n.read ? '' : 'unread'}`}>
                 <button type="button" className="notif-main" onClick={() => open(n)}>
-                  <span className="notif-icon">{ICONS[n.type] ?? '🔔'}</span>
+                  <NotificationIcon type={n.type} />
                   <span className="notif-text">
                     <span className="notif-message">{n.message}</span>
                     <span className="muted small">{timeAgo(n.createdAt)}</span>
                   </span>
-                  {!n.read && <span className="notif-dot" aria-label="Not read yet" />}
+                  {!n.read && <span className="notif-dot" role="img" aria-label="Not read yet" />}
                 </button>
                 <button
                   type="button"
@@ -103,7 +106,7 @@ export default function Notifications() {
                   disabled={busy}
                   onClick={() => act(() => removeNotification(n.id))}
                 >
-                  ✕
+                  <X size={17} />
                 </button>
               </div>
             ))}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../../services/api';
 
@@ -56,9 +57,9 @@ export default function AdminDashboardPage() {
     }
   };
 
-  if (loading) return <p style={{ color: '#9d174d' }}>Loading summary...</p>;
+  if (loading) return <p style={{ color: '#5b21b6' }}>Loading summary...</p>;
   if (!stats) {
-    return <p style={{ color: '#be185d' }}>{error || 'Could not load summary.'}</p>;
+    return <p style={{ color: '#6d28d9' }}>{error || 'Could not load summary.'}</p>;
   }
 
   const cards = [
@@ -98,17 +99,17 @@ export default function AdminDashboardPage() {
             key={c.label}
             style={{
               background: '#ffffff',
-              border: '1px solid #fbcfe8',
+              border: '1px solid #ddd6fe',
               borderRadius: 16,
               padding: 20,
-              boxShadow: '0 4px 14px rgba(219, 39, 119, 0.05)',
+              boxShadow: '0 4px 14px rgba(124, 58, 237, 0.05)',
             }}
           >
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#be185d' }}>{c.label}</div>
-            <div style={{ fontSize: 30, fontWeight: 700, color: '#831843', margin: '6px 0' }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#6d28d9' }}>{c.label}</div>
+            <div style={{ fontSize: 30, fontWeight: 700, color: '#4c1d95', margin: '6px 0' }}>
               {c.value}
             </div>
-            <div style={{ fontSize: 12, color: '#9d174d', opacity: 0.75 }}>{c.sub}</div>
+            <div style={{ fontSize: 12, color: '#5b21b6', opacity: 0.75 }}>{c.sub}</div>
           </div>
         ))}
       </div>
@@ -116,8 +117,8 @@ export default function AdminDashboardPage() {
       {stats.mvp && (
         <div
           style={{
-            background: '#fff5f7',
-            border: '1px solid #f9a8d4',
+            background: '#faf9ff',
+            border: '1px solid #c4b5fd',
             borderRadius: 16,
             padding: 20,
             display: 'flex',
@@ -128,10 +129,10 @@ export default function AdminDashboardPage() {
           }}
         >
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#db2777', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#7c3aed', textTransform: 'uppercase' }}>
               Most Active Student (MVP)
             </div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#831843', marginTop: 4 }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#4c1d95', marginTop: 4 }}>
               {stats.mvp.name || 'Unnamed'} ({stats.mvp.email})
             </div>
           </div>
@@ -139,8 +140,8 @@ export default function AdminDashboardPage() {
             style={{
               padding: '6px 14px',
               borderRadius: 999,
-              background: '#fce7f3',
-              color: '#be185d',
+              background: '#ede9fe',
+              color: '#6d28d9',
               fontWeight: 700,
               fontSize: 14,
             }}
@@ -153,16 +154,16 @@ export default function AdminDashboardPage() {
       <div
         style={{
           background: '#ffffff',
-          border: '1px solid #fbcfe8',
+          border: '1px solid #ddd6fe',
           borderRadius: 16,
           padding: 20,
         }}
       >
-        <h3 style={{ margin: '0 0 12px', color: '#9d174d' }}>
+        <h3 style={{ margin: '0 0 12px', color: '#5b21b6' }}>
           Unverified Faculty ({unverifiedFaculty.length})
         </h3>
         {unverifiedFaculty.length === 0 ? (
-          <p style={{ margin: 0, color: '#be185d', fontSize: 14 }}>
+          <p style={{ margin: 0, color: '#6d28d9', fontSize: 14 }}>
             All faculty accounts are verified.
           </p>
         ) : (
@@ -178,13 +179,13 @@ export default function AdminDashboardPage() {
                   gap: 10,
                   padding: '10px 12px',
                   borderRadius: 10,
-                  background: '#fff5f7',
-                  border: '1px solid #fce7f3',
+                  background: '#faf9ff',
+                  border: '1px solid #ede9fe',
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, color: '#831843' }}>{f.name || 'Unnamed'}</div>
-                  <div style={{ fontSize: 12, color: '#be185d' }}>
+                  <div style={{ fontWeight: 600, color: '#4c1d95' }}>{f.name || 'Unnamed'}</div>
+                  <div style={{ fontSize: 12, color: '#6d28d9' }}>
                     {f.email}
                     {f.department ? ` · ${f.department}` : ''}
                   </div>
@@ -218,14 +219,14 @@ export default function AdminDashboardPage() {
           style={{
             padding: '10px 18px',
             borderRadius: 10,
-            background: '#db2777',
+            background: '#7c3aed',
             color: '#ffffff',
             textDecoration: 'none',
             fontWeight: 600,
             fontSize: 14,
           }}
         >
-          Go to All Users →
+          Go to All Users <ArrowRight size={15} className="ico-inline" />
         </Link>
         <Link
           to="/admin/reports"
@@ -233,14 +234,14 @@ export default function AdminDashboardPage() {
             padding: '10px 18px',
             borderRadius: 10,
             background: '#ffffff',
-            border: '1px solid #f9a8d4',
-            color: '#be185d',
+            border: '1px solid #c4b5fd',
+            color: '#6d28d9',
             textDecoration: 'none',
             fontWeight: 600,
             fontSize: 14,
           }}
         >
-          Review Open Reports →
+          Review Open Reports <ArrowRight size={15} className="ico-inline" />
         </Link>
       </div>
     </div>
