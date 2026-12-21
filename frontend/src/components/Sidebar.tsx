@@ -38,7 +38,15 @@ export default function Sidebar({ open, onNavigate }: Props) {
     socket.on('chat:new', bump);
     socket.on('chat:read', bump);
     socket.on('chat:deleted', bump);
-    return () => { socket.off('chat:new', bump); socket.off('chat:read', bump); socket.off('chat:deleted', bump); closeSocket(); };
+    socket.on('group:new', bump);
+    socket.on('group:read', bump);
+    socket.on('group:deleted', bump);
+    socket.on('group:changed', bump);
+    return () => {
+      socket.off('chat:new', bump); socket.off('chat:read', bump); socket.off('chat:deleted', bump);
+      socket.off('group:new', bump); socket.off('group:read', bump); socket.off('group:deleted', bump); socket.off('group:changed', bump);
+      closeSocket();
+    };
   }, []);
 
   // Same idea for the notification number: now, on every page change, after a change, every 30 seconds.

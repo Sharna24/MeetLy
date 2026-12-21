@@ -29,6 +29,10 @@ export class Message {
   @Column({ type: 'text' })
   body: string;
 
+  // true when the message has a picture (kept in message_images)
+  @Column({ default: false })
+  hasImage: boolean;
+
   // null = the receiver has not opened the chat yet. This becomes "Seen" for the sender.
   @Column({ type: 'timestamptz', nullable: true })
   readAt: Date | null;

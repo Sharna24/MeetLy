@@ -8,6 +8,7 @@ export interface ChatMessage {
   body: string;
   createdAt: string;
   read: boolean; // for my own messages: has my friend opened the chat?
+  imageUrl: string | null; // a path like /chat/messages/ID/image; show it with <ChatPicture>
 }
 
 // One row in the list on the left.
