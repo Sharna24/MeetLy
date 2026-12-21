@@ -5,7 +5,7 @@ import { join } from 'path';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 jest.setTimeout(120_000);
 

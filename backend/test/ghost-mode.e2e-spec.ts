@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { addDays, nowInZone } from '../src/common/dates';
 import { POKE_TIMEZONE } from '../src/config/poke.config';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   a: { sub: 'gh-a', email: 'e2e-ghost-a@g.bracu.ac.bd', emailVerified: true, name: 'Zzghost Alpha' },

@@ -5,10 +5,10 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { clock } from '../src/common/dates';
-import { FacultyProfile } from '../src/models/faculty-profile.entity';
-import { FacultyScheduleEntry } from '../src/models/faculty-schedule-entry.entity';
-import { User } from '../src/models/user.entity';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { FacultyProfile } from '../../models/entities/faculty-profile.entity';
+import { FacultyScheduleEntry } from '../../models/entities/faculty-schedule-entry.entity';
+import { User } from '../../models/entities/user.entity';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   student: { sub: 'fa-s', email: 'e2e-fac-student@g.bracu.ac.bd', emailVerified: true, name: 'Student One' },

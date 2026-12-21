@@ -1,6 +1,7 @@
 {
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": "..",
+  "modulePaths": ["<rootDir>/node_modules"],
   "testRegex": "test/.*spec\\.ts$",
   "transform": { "^.+\\.ts$": "ts-jest" },
   "testEnvironment": "node",

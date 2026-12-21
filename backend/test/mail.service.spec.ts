@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { MailService, parseFrom } from '../src/services/mail.service';
+import { MailService, parseFrom } from '../../controllers/services/mail.service';
 
 const make = (env: Record<string, string>) => new MailService({ get: (k: string) => env[k] } as any);
 const realFetch = global.fetch;

@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { GoogleVerifier, GoogleProfile } from '../src/services/google-verifier.service';
+import { GoogleVerifier, GoogleProfile } from '../../controllers/services/google-verifier.service';
 
 // Fake Google: these "tokens" stand in for what Google would return.
 const FAKE: Record<string, GoogleProfile> = {

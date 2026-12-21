@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ChatController } from '../controllers/chat.controller';
-import { ChatGateway } from '../gateways/chat.gateway';
-import { Message } from '../models/message.entity';
-import { MessageImage } from '../models/message-image.entity';
-import { User } from '../models/user.entity';
-import { ChatService } from '../services/chat.service';
-import { ImageService } from '../services/image.service';
+import { ChatController } from '../../../controllers/api/chat.controller';
+import { ChatGateway } from '../../../controllers/gateways/chat.gateway';
+import { Message } from '../../../models/entities/message.entity';
+import { MessageImage } from '../../../models/entities/message-image.entity';
+import { User } from '../../../models/entities/user.entity';
+import { ChatService } from '../../../controllers/services/chat.service';
+import { ImageService } from '../../../controllers/services/image.service';
 import { FriendsModule } from './friends.module';
 import { NotificationsModule } from './notifications.module';
 

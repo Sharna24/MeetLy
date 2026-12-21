@@ -4,10 +4,10 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { Friendship } from '../src/models/friendship.entity';
-import { SosAlert } from '../src/models/sos-alert.entity';
-import { SosResponse } from '../src/models/sos-response.entity';
-import { User } from '../src/models/user.entity';
+import { Friendship } from '../../models/entities/friendship.entity';
+import { SosAlert } from '../../models/entities/sos-alert.entity';
+import { SosResponse } from '../../models/entities/sos-response.entity';
+import { User } from '../../models/entities/user.entity';
 import cookieParser from 'cookie-parser';
 
 const COOKIE_NAME =  'token'; 
@@ -24,13 +24,12 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
   const as = (u: User) => `${COOKIE_NAME}=${jwt.sign({ sub: u.id })}`;
   const http = () => request(app.getHttpServer());
-  const token = (u: User) => jwt.sign({ sub: u.id });
-    const get = (u: User, path: string) => http().get(path).set('Authorization', `Bearer ${token(u)}`);
-    const post = (u: User, path: string, body: object = {}) =>
-    http().post(path).set('Authorization', `Bearer ${token(u)}`).send(body);
-    const put = (u: User, path: string, body: object = {}) =>
-    http().put(path).set('Authorization', `Bearer ${token(u)}`).send(body);
-    const del = (u: User, path: string) => http().delete(path).set('Authorization', `Bearer ${token(u)}`);
+  const get = (u: User, path: string) => http().get(path).set('Cookie', as(u));
+  const post = (u: User, path: string, body: object = {}) =>
+    http().post(path).set('Cookie', as(u)).send(body);
+  const put = (u: User, path: string, body: object = {}) =>
+    http().put(path).set('Cookie', as(u)).send(body);
+  const del = (u: User, path: string) => http().delete(path).set('Cookie', as(u));
 
   // Every test makes its own users, so tests never depend on each other's leftovers.
   const makeUser = (name: string) => {
@@ -261,7 +260,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
       // Unfriend through the API, the way a user would.
       const friends = await get(alice, '/friends').expect(200);
-      const link = friends.body.find((f: { user: { id: string } }) => f.user.id === bob.id);
+      const link = friends.body.friends.find((f: { user: { id: string } }) => f.user.id === bob.id);
       await del(alice, `/friends/${link.friendshipId}`).expect(200);
 
       expect((await get(bob, '/sos/alerts/incoming').expect(200)).body).toEqual([]);
@@ -272,7 +271,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
     it('refuses to send a new alert when the only trusted friend is gone (400)', async () => {
       const { alice, bob } = await scenario();
       const friends = await get(alice, '/friends').expect(200);
-      const link = friends.body.find((f: { user: { id: string } }) => f.user.id === bob.id);
+      const link = friends.body.friends.find((f: { user: { id: string } }) => f.user.id === bob.id);
       await del(alice, `/friends/${link.friendshipId}`).expect(200);
 
       await post(alice, '/sos/alerts', HERE).expect(400);

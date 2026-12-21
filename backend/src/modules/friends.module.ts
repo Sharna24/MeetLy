@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { FriendsController } from '../controllers/friends.controller';
-import { Friendship } from '../models/friendship.entity';
-import { User } from '../models/user.entity';
-import { FriendsService } from '../services/friends.service';
+import { FriendsController } from '../../../controllers/api/friends.controller';
+import { Friendship } from '../../../models/entities/friendship.entity';
+import { User } from '../../../models/entities/user.entity';
+import { FriendsService } from '../../../controllers/services/friends.service';
 import { BlocksModule } from './blocks.module';
 
 @Module({

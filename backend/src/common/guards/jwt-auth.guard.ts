@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
-import { User } from '../../models/user.entity';
+import { User } from '../../../../models/entities/user.entity';
 import { adminOtpRequired } from '../../config/admin-otp.config';
 
 // Runs before a protected route: reads the login cookie, checks it is valid,

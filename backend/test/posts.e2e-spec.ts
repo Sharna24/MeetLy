@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 // R10 posts and 24-hour instants (EXIF and location removed from every picture),
 // R17 likes and comments.

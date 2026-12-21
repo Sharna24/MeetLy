@@ -1,5 +1,12 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/**/*"],
+  "include": [
+    "src/**/*",
+    "../models/entities/**/*",
+    "../models/dtos/**/*",
+    "../controllers/api/**/*",
+    "../controllers/services/**/*",
+    "../controllers/gateways/**/*"
+  ],
   "exclude": ["node_modules", "dist", "test"]
 }

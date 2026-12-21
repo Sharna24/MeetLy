@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RoutineController } from '../controllers/routine.controller';
-import { FacultyProfile } from '../models/faculty-profile.entity';
-import { FacultyScheduleEntry } from '../models/faculty-schedule-entry.entity';
-import { RoutineEntry } from '../models/routine-entry.entity';
-import { User } from '../models/user.entity';
-import { FreeTimeService } from '../services/free-time.service';
-import { RoutineService } from '../services/routine.service';
-import { ScheduleImportService } from '../services/schedule-import.service';
+import { RoutineController } from '../../../controllers/api/routine.controller';
+import { FacultyProfile } from '../../../models/entities/faculty-profile.entity';
+import { FacultyScheduleEntry } from '../../../models/entities/faculty-schedule-entry.entity';
+import { RoutineEntry } from '../../../models/entities/routine-entry.entity';
+import { User } from '../../../models/entities/user.entity';
+import { FreeTimeService } from '../../../controllers/services/free-time.service';
+import { RoutineService } from '../../../controllers/services/routine.service';
+import { ScheduleImportService } from '../../../controllers/services/schedule-import.service';
 import { VisibilityModule } from './visibility.module';
 
 @Module({

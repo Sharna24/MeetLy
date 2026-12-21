@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { SocketIoAdapter } from '../src/common/socket-io.adapter';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const names = ['a', 'b', 'c', 'd', 'e', 'f'] as const;
 const FAKE: Record<string, GoogleProfile> = {};

@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { LocationController } from '../controllers/location.controller';
-import { CheckIn } from '../models/check-in.entity';
-import { Friendship } from '../models/friendship.entity';
-import { User } from '../models/user.entity';
-import { LocationService } from '../services/location.service';
-import { LocationVisibilityService } from '../services/visibility.service';
+import { LocationController } from '../../../controllers/api/location.controller';
+import { CheckIn } from '../../../models/entities/check-in.entity';
+import { Friendship } from '../../../models/entities/friendship.entity';
+import { User } from '../../../models/entities/user.entity';
+import { LocationService } from '../../../controllers/services/location.service';
+import { LocationVisibilityService } from '../../../controllers/services/visibility.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([CheckIn, Friendship, User])],

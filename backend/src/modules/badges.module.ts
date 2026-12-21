@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AdminBadgesController, BadgesController } from '../controllers/badges.controller';
-import { BadgeRequest } from '../models/badge-request.entity';
-import { User } from '../models/user.entity';
-import { BadgesService } from '../services/badges.service';
+import { AdminBadgesController, BadgesController } from '../../../controllers/api/badges.controller';
+import { BadgeRequest } from '../../../models/entities/badge-request.entity';
+import { User } from '../../../models/entities/user.entity';
+import { BadgesService } from '../../../controllers/services/badges.service';
 import { NotificationsModule } from './notifications.module';
 
 @Module({

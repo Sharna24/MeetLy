@@ -1,4 +1,4 @@
-import { computeFreeSlots } from '../src/services/free-time.service';
+import { computeFreeSlots } from '../../controllers/services/free-time.service';
 
 // Times in minutes after midnight. 8:00 am = 480, 9:20 am = 560, 9:30 am = 570, 11:00 am = 660.
 const entry = (dayOfWeek: any, startMin: number, endMin: number) => ({ dayOfWeek, startMin, endMin });

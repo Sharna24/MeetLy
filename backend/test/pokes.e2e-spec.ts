@@ -5,7 +5,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { clock } from '../src/common/dates';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   a: { sub: 'p-a', email: 'e2e-pokes-a@g.bracu.ac.bd', emailVerified: true, name: 'Zzpoke Alpha' },

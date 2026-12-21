@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PostsController } from '../controllers/posts.controller';
-import { Comment } from '../models/comment.entity';
-import { PostLike } from '../models/post-like.entity';
-import { Post } from '../models/post.entity';
-import { User } from '../models/user.entity';
-import { ImageService } from '../services/image.service';
-import { PostsService } from '../services/posts.service';
+import { PostsController } from '../../../controllers/api/posts.controller';
+import { Comment } from '../../../models/entities/comment.entity';
+import { PostLike } from '../../../models/entities/post-like.entity';
+import { Post } from '../../../models/entities/post.entity';
+import { User } from '../../../models/entities/user.entity';
+import { ImageService } from '../../../controllers/services/image.service';
+import { PostsService } from '../../../controllers/services/posts.service';
 import { FriendsModule } from './friends.module';
 import { NotificationsModule } from './notifications.module';
 

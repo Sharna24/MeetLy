@@ -9,7 +9,12 @@
     "esModuleInterop": true,
     "target": "ES2021",
     "sourceMap": true,
+    "rootDir": "..",
     "outDir": "./dist",
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "*": ["./node_modules/*"]
+    },
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
@@ -17,5 +22,13 @@
     "noImplicitAny": true,
     "types": ["jest", "node"]
   },
-  "include": ["src/**/*", "test/**/*"]
+  "include": [
+    "src/**/*",
+    "test/**/*",
+    "../models/entities/**/*",
+    "../models/dtos/**/*",
+    "../controllers/api/**/*",
+    "../controllers/services/**/*",
+    "../controllers/gateways/**/*"
+  ]
 }

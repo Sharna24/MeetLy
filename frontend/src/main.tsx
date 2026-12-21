@@ -3,11 +3,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider } from '../../controllers/client/context/AuthContext';
 import '@fontsource-variable/inter';
-import './styles.css';
-import './groups.css';
-import './admin-theme.css';
+import '../../views/styles/styles.css';
+import '../../views/styles/groups.css';
+import '../../views/styles/admin-theme.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

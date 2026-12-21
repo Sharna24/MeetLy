@@ -3,7 +3,7 @@ import {
   parseClockTime,
   resolveRoomForDay,
   splitFacultyInitials,
-} from '../src/services/bracu-schedule-pdf';
+} from '../../controllers/services/bracu-schedule-pdf';
 
 describe('bracu-schedule-pdf helpers', () => {
   it('parses 12-hour clock times accurately', () => {

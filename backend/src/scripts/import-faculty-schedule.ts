@@ -3,13 +3,18 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { DataSource, In } from 'typeorm';
 import { DAYS, Day, DEFAULT_SEMESTER } from '../config/routine.config';
-import { FacultyProfile } from '../models/faculty-profile.entity';
-import { FacultyScheduleEntry } from '../models/faculty-schedule-entry.entity';
-import { parseBracuSchedulePdf, parseClockTime } from '../services/bracu-schedule-pdf';
+import { FacultyProfile } from '../../../models/entities/faculty-profile.entity';
+import { FacultyScheduleEntry } from '../../../models/entities/faculty-schedule-entry.entity';
+import { parseBracuSchedulePdf, parseClockTime } from '../../../controllers/services/bracu-schedule-pdf';
 
 // Load backend/.env if DATABASE_URL isn't already in the environment.
 function loadDotEnv() {
-  const candidates = [path.resolve(process.cwd(), '.env'), path.resolve(__dirname, '../../.env')];
+  const candidates = [
+    path.resolve(process.cwd(), '.env'),
+    path.resolve(process.cwd(), 'backend/.env'),
+    path.resolve(__dirname, '../../../../.env'),
+    path.resolve(__dirname, '../../.env'),
+  ];
   for (const file of candidates) {
     if (!fs.existsSync(file)) continue;
     const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);

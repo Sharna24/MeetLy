@@ -2,7 +2,7 @@ import {
   computeFacultyAvailabilitySlots,
   computeFacultyWindows,
   FacultyEntryInput,
-} from '../src/services/free-time.service';
+} from '../../controllers/services/free-time.service';
 
 const makeEntry = (
   dayOfWeek: FacultyEntryInput['dayOfWeek'],

@@ -1,10 +1,10 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { TextItem } from '../src/common/text-items';
-import { OcrReader } from '../src/services/ocr-reader';
-import { readPdf } from '../src/services/pdf-reader';
+import { OcrReader } from '../../controllers/services/ocr-reader';
+import { readPdf } from '../../controllers/services/pdf-reader';
 import { Day } from '../src/config/routine.config';
-import { ParsedClass, ParseResult, mergeParseResults, parseSchedule } from '../src/services/schedule-parser';
+import { ParsedClass, ParseResult, mergeParseResults, parseSchedule } from '../../controllers/services/schedule-parser';
 
 jest.setTimeout(120_000);
 

@@ -8,7 +8,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { EVIDENCE_UPLOAD_DIR } from '../src/common/storage';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 // Reporting posts/instants (R10) and comments (R17) through the same trust & safety flow
 // as chat messages and pokes: server-side evidence snapshot, admin notification, review task.

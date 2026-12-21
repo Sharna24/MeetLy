@@ -6,8 +6,8 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { addDays, nowInZone } from '../src/common/dates';
 import { POKE_TIMEZONE } from '../src/config/poke.config';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
-import { routineAccess } from '../src/services/visibility.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
+import { routineAccess } from '../../controllers/services/visibility.service';
 
 // R4 Routine sharing: share with all friends, picked friends or nobody,
 // showing the classes themselves or only busy/free.

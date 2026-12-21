@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { GroupPokesController } from '../controllers/group-pokes.controller';
-import { GroupPoke } from '../models/group-poke.entity';
-import { GroupPokeInvitee } from '../models/group-poke-invitee.entity';
-import { User } from '../models/user.entity';
-import { GroupPokesService } from '../services/group-pokes.service';
+import { GroupPokesController } from '../../../controllers/api/group-pokes.controller';
+import { GroupPoke } from '../../../models/entities/group-poke.entity';
+import { GroupPokeInvitee } from '../../../models/entities/group-poke-invitee.entity';
+import { User } from '../../../models/entities/user.entity';
+import { GroupPokesService } from '../../../controllers/services/group-pokes.service';
 import { FriendsModule } from './friends.module';
 import { NotificationsModule } from './notifications.module';
 import { RoutineModule } from './routine.module';

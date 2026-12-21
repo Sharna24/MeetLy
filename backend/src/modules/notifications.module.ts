@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { AdminNotificationsController, NotificationsController } from '../controllers/notifications.controller';
-import { AdminNotification } from '../models/admin-notification.entity';
-import { Notification } from '../models/notification.entity';
-import { FriendshipNotifier, PokeNotifier } from '../services/notification-events.subscriber';
-import { NotificationsService } from '../services/notifications.service';
+import { AdminNotificationsController, NotificationsController } from '../../../controllers/api/notifications.controller';
+import { AdminNotification } from '../../../models/entities/admin-notification.entity';
+import { Notification } from '../../../models/entities/notification.entity';
+import { FriendshipNotifier, PokeNotifier } from '../../../controllers/services/notification-events.subscriber';
+import { NotificationsService } from '../../../controllers/services/notifications.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Notification, AdminNotification])],

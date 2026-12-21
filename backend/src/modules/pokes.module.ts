@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PokesController } from '../controllers/pokes.controller';
-import { Poke } from '../models/poke.entity';
-import { PokesService } from '../services/pokes.service';
+import { PokesController } from '../../../controllers/api/pokes.controller';
+import { Poke } from '../../../models/entities/poke.entity';
+import { PokesService } from '../../../controllers/services/pokes.service';
 import { FriendsModule } from './friends.module';
 import { RoutineModule } from './routine.module';
 import { UsersModule } from './users.module';

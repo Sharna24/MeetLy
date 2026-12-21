@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AvailabilityController } from '../controllers/availability.controller';
-import { Poke } from '../models/poke.entity';
-import { User } from '../models/user.entity';
-import { AvailabilityService } from '../services/availability.service';
+import { AvailabilityController } from '../../../controllers/api/availability.controller';
+import { Poke } from '../../../models/entities/poke.entity';
+import { User } from '../../../models/entities/user.entity';
+import { AvailabilityService } from '../../../controllers/services/availability.service';
 import { FriendsModule } from './friends.module';
 import { RoutineModule } from './routine.module';
 

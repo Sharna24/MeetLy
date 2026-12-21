@@ -4,8 +4,8 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { AdminTasksScheduler } from '../src/services/admin-tasks.scheduler';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { AdminTasksScheduler } from '../../controllers/services/admin-tasks.scheduler';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   admin: { sub: 't-admin', email: 'e2e-task-admin@g.bracu.ac.bd', emailVerified: true, name: 'Zztask Admin' },

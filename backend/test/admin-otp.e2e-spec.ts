@@ -4,8 +4,8 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
-import { MailService } from '../src/services/mail.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
+import { MailService } from '../../controllers/services/mail.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   admin: { sub: 'otp-1', email: 'e2e-otp-admin@g.bracu.ac.bd', emailVerified: true, name: 'Otp Admin' },

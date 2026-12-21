@@ -4,8 +4,8 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { FriendsService } from '../src/services/friends.service';
-import { GoogleProfile, GoogleVerifier } from '../src/services/google-verifier.service';
+import { FriendsService } from '../../controllers/services/friends.service';
+import { GoogleProfile, GoogleVerifier } from '../../controllers/services/google-verifier.service';
 
 const FAKE: Record<string, GoogleProfile> = {
   a: { sub: 'f-a', email: 'e2e-friends-a@g.bracu.ac.bd', emailVerified: true, name: 'Zzfriend Alpha' },

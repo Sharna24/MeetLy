@@ -4,13 +4,13 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource, In } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { CheckIn } from '../src/models/check-in.entity';
-import { Friendship } from '../src/models/friendship.entity';
-import { User } from '../src/models/user.entity';
+import { CheckIn } from '../../models/entities/check-in.entity';
+import { Friendship } from '../../models/entities/friendship.entity';
+import { User } from '../../models/entities/user.entity';
 import cookieParser from 'cookie-parser'; 
 
 
-const COOKIE_NAME = "token:"
+const COOKIE_NAME = 'token';
 
 describe('Campus location sharing', () => {
   let app: INestApplication;
