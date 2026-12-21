@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Unauthor
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
 import { User } from '../../models/user.entity';
+import { adminOtpRequired } from '../../config/admin-otp.config';
 
 // Runs before a protected route: reads the login cookie, checks it is valid,
 // and reloads the user so blocks and role changes take effect immediately.
@@ -13,7 +14,7 @@ export class JwtAuthGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const token = req.cookies?.token;
     if (!token) throw new UnauthorizedException('Not logged in');
-    let payload: { sub: string; role?: string };
+    let payload: { sub: string; role?: string; adm?: boolean };
     try {
       payload = await this.jwt.verifyAsync(token);
     } catch {
@@ -33,7 +34,8 @@ export class JwtAuthGuard implements CanActivate {
       }
     }
 
-    req.user = { sub: user.id, role: user.role };
+    // adm = a verified admin (signed in with the emailed code). Only the tests switch the code off.
+    req.user = { sub: user.id, role: user.role, adm: user.role === 'admin' && (payload.adm === true || !adminOtpRequired()) };
     return true;
   }
 }

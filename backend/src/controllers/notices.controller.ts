@@ -42,7 +42,7 @@ export class NoticesController {
     @Query('download') download: string | undefined,
     @Res() res: Response,
   ) {
-    const file = await this.notices.getPdfAttachment(id, req.user.sub, req.user.role === 'admin');
+    const file = await this.notices.getPdfAttachment(id, req.user.sub, req.user.role === 'admin' && req.user.adm === true);
     const isDownload = download === '1' || download === 'true';
     const disposition = isDownload ? 'attachment' : 'inline';
     const safeName = file.name.replace(/[\r\n"\\]/g, '_').replace(/[^\x20-\x7E]/g, '_') || 'document.pdf';
