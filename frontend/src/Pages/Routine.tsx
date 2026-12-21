@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CalendarDays, Clock3, FileUp, MousePointerClick, Plus } from 'lucide-react';
 import EntryForm from '../components/EntryForm';
 import FreeTimeList from '../components/FreeTimeList';
-import Icon from '../components/Icon';
 import ImportPanel from '../components/ImportPanel';
 import RoutineGrid from '../components/RoutineGrid';
 import { errorMessage } from '../services/api';
@@ -52,11 +52,14 @@ export default function Routine() {
   return (
     <div className="wide">
       <div className="page-head">
-        <h1>My routine <span className="badge">{semester}</span></h1>
+        <div>
+          <h1>My routine <span className="badge semester">{semester}</span></h1>
+          <p className="page-sub">Your weekly classes, and the free time Meetly finds between them.</p>
+        </div>
         {editing === null && !importing && (
           <div className="head-actions">
-            <button className="secondary" onClick={() => setImporting(true)}><Icon name="download" size={15} /> Import PDF / picture</button>
-            <button onClick={() => setEditing('new')}>+ Add class</button>
+            <button className="secondary" onClick={() => setImporting(true)}><FileUp size={16} /> Import PDF / picture</button>
+            <button onClick={() => setEditing('new')}><Plus size={16} /> Add class</button>
           </div>
         )}
       </div>
@@ -81,13 +84,13 @@ export default function Routine() {
       )}
 
       {entries.length === 0 && editing === null && !importing && (
-        <div className="panel center">
-          <div className="big-emoji"><Icon name="calendar" size={44} /></div>
+        <div className="panel center empty-state">
+          <div className="empty-icon"><CalendarDays /></div>
           <h2>Add your first class</h2>
-          <p>Import your BRAC class schedule (PDF or picture) in one step, or add classes one by one. Meetly then finds your free time.</p>
-          <div className="form-actions" style={{ justifyContent: 'center' }}>
-            <button onClick={() => setImporting(true)}><Icon name="download" size={15} /> Import PDF / picture</button>
-            <button className="secondary" onClick={() => setEditing('new')}>+ Add class</button>
+          <p className="muted">Import your BRAC class schedule (PDF or picture) in one step, or add classes one by one. Meetly then finds your free time.</p>
+          <div className="form-actions">
+            <button onClick={() => setImporting(true)}><FileUp size={16} /> Import PDF / picture</button>
+            <button className="secondary" onClick={() => setEditing('new')}><Plus size={16} /> Add class</button>
           </div>
         </div>
       )}
@@ -106,14 +109,14 @@ export default function Routine() {
             <span><i className="dot lab" /> Lab</span>
             <span><i className="dot office_hours" /> Office hours</span>
             <span><i className="dot free" /> Free time (at least {free.minFreeMinutes} minutes)</span>
-            <span className="muted">Click a class to edit or delete it.</span>
+            <span className="muted"><MousePointerClick size={14} /> Click a class to edit or delete it.</span>
           </div>
         </div>
       )}
 
       {free && entries.length > 0 && (
         <div className="panel">
-          <h2>Your free time</h2>
+          <h2><Clock3 size={18} /> Your free time</h2>
           <FreeTimeList slots={free.slots} entries={entries} />
         </div>
       )}

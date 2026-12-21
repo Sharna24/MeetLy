@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   getNotifications,
@@ -8,9 +9,8 @@ import {
 } from '../services/notificationsApi';
 import { closeSocket, getSocket } from '../services/socket';
 import { NotificationItem, NotificationsOverview } from '../types/notifications';
-import Icon, { IconName, NOTIFICATION_ICON } from './Icon';
+import { NOTIFICATION_ICONS } from './notificationIcons';
 
-const icons: Record<string, IconName> = NOTIFICATION_ICON;
 
 function timeAgo(iso: string): string {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -21,6 +21,12 @@ function timeAgo(iso: string): string {
   const days = Math.round(hours / 24);
   if (days < 7) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
   return new Date(iso).toLocaleDateString();
+}
+
+// The small icon for one alert, from the same set the user's Notifications page uses.
+function NotifGlyph({ type }: { type: NotificationItem['type'] }) {
+  const Icon = NOTIFICATION_ICONS[type]?.icon ?? Bell;
+  return <Icon size={16} aria-hidden="true" />;
 }
 
 export default function AdminNotificationBell() {
@@ -132,7 +138,7 @@ export default function AdminNotificationBell() {
           boxShadow: '0 2px 8px rgba(219, 39, 119, 0.08)',
         }}
       >
-        <Icon name="bell" size={20} />
+        <Bell size={19} />
         {overview.unread > 0 && (
           <span
             style={{
@@ -249,12 +255,13 @@ export default function AdminNotificationBell() {
                       flexShrink: 0,
                       borderRadius: 10,
                       background: '#fce7f3',
+                      color: '#be185d',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 15,
                     }}
                   >
-                    <Icon name={icons[item.type] ?? 'bell'} size={17} />
+                    <NotifGlyph type={item.type} />
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span

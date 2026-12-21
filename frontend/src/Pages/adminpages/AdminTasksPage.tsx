@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlarmClock, CircleCheck, ClipboardList, Flag, Ghost, Medal, PartyPopper, TriangleAlert, Unlock, UserRound, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../services/api';
@@ -19,7 +20,6 @@ import {
   TaskUser,
 } from '../../types/adminTasks';
 import FullReportModal from '../../components/FullReportModal';
-import Icon from '../../components/Icon';
 
 type TabKey = 'pending' | 'in_progress' | 'done' | 'overdue';
 
@@ -503,8 +503,8 @@ export default function AdminTasksPage() {
             color: '#be185d',
           }}
         >
-          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', color: '#be185d' }}>
-            <Icon name={activeTab === 'done' ? 'check-circle' : activeTab === 'overdue' ? 'award' : 'clipboard'} size={30} />
+          <div style={{ fontSize: 28, marginBottom: 8 }}>
+            {activeTab === 'done' ? <CircleCheck size={30} /> : activeTab === 'overdue' ? <PartyPopper size={30} /> : <ClipboardList size={30} />}
           </div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'overdue'
@@ -600,15 +600,7 @@ export default function AdminTasksPage() {
                     }}
                     title={new Date(task.dueDate).toLocaleString()}
                   >
-                    {overdue ? (
-                      <>
-                        <Icon name="alert-triangle" size={13} /> Overdue ·{' '}
-                      </>
-                    ) : (
-                      <>
-                        <Icon name="clock" size={13} /> Due{' '}
-                      </>
-                    )}
+                    {overdue ? <><TriangleAlert size={13} className="ico-inline" /> Overdue · </> : <><AlarmClock size={13} className="ico-inline" /> Due </>}
                     {formatDate(task.dueDate)}
                   </span>
                 </div>
@@ -640,7 +632,7 @@ export default function AdminTasksPage() {
                           textDecoration: 'none',
                         }}
                       >
-                        <Icon name="unlock" size={13} /> Open block reviews
+                        <Unlock size={13} className="ico-inline" /> Open block reviews
                       </Link>
                     )}
                     {task.relatedReport && (
@@ -658,7 +650,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        <Icon name="flag" size={13} /> View report
+                        <Flag size={14} className="ico-inline" /> View report
                       </button>
                     )}
                     {task.relatedUser && (
@@ -676,7 +668,7 @@ export default function AdminTasksPage() {
                           cursor: 'pointer',
                         }}
                       >
-                        <Icon name="user" size={13} /> View user
+                        <UserRound size={14} className="ico-inline" /> View user
                       </button>
                     )}
                   </div>
@@ -953,7 +945,7 @@ export default function AdminTasksPage() {
                   flexShrink: 0,
                 }}
               >
-                <Icon name="x" size={16} />
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -969,7 +961,7 @@ export default function AdminTasksPage() {
               </span>
               {taskIsOverdue(viewing) && (
                 <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5' }}>
-                  <Icon name="alert-triangle" size={13} /> Overdue
+                  <TriangleAlert size={13} className="ico-inline" /> Overdue
                 </span>
               )}
             </div>
@@ -1037,7 +1029,7 @@ export default function AdminTasksPage() {
                       textDecoration: 'none',
                     }}
                   >
-                    <Icon name="unlock" size={15} /> Open block reviews
+                    <Unlock size={14} className="ico-inline" /> Open block reviews
                   </Link>
                 )}
                 {viewing.relatedReport && (
@@ -1055,7 +1047,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    <Icon name="flag" size={15} /> Open related report
+                    <Flag size={14} className="ico-inline" /> Open related report
                   </button>
                 )}
                 {viewing.relatedUser && (
@@ -1073,7 +1065,7 @@ export default function AdminTasksPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    <Icon name="user" size={15} /> Open related user
+                    <UserRound size={14} className="ico-inline" /> Open related user
                   </button>
                 )}
               </div>
@@ -1207,9 +1199,7 @@ export default function AdminTasksPage() {
         >
           <div style={{ ...modalCard, width: 'min(480px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-              <h3 style={{ margin: 0, color: '#831843', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="user" size={18} /> Related User
-              </h3>
+              <h3 style={{ margin: 0, color: '#831843' }}><UserRound size={18} className="ico-inline" /> Related User</h3>
               <button
                 type="button"
                 onClick={() => setUserPopup(null)}
@@ -1225,7 +1215,7 @@ export default function AdminTasksPage() {
                   fontWeight: 700,
                 }}
               >
-                <Icon name="x" size={16} />
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -1248,7 +1238,7 @@ export default function AdminTasksPage() {
                     fontSize: 20,
                   }}
                 >
-                  <Icon name="user" size={22} />
+                  <UserRound size={22} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -1286,12 +1276,12 @@ export default function AdminTasksPage() {
               </span>
               {userPopup.ghostMode && (
                 <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                  <Icon name="ghost" size={13} /> Ghost Mode
+                  <Ghost size={13} className="ico-inline" /> Ghost Mode
                 </span>
               )}
               {userPopup.badgeTitle && (
                 <span style={{ ...badgeBase, background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>
-                  <Icon name="award" size={13} /> {userPopup.badgeTitle}
+                  <Medal size={13} className="ico-inline" /> {userPopup.badgeTitle}
                 </span>
               )}
             </div>

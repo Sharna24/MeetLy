@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, X } from 'lucide-react';
 import {
   applyReportAction,
   getAdminReport,
@@ -15,7 +16,6 @@ import {
 } from '../types/reports';
 import { formatMin } from '../utils/time';
 import BlobImage from './BlobImage';
-import Icon from './Icon';
 
 interface Props {
   reportId: string;
@@ -91,22 +91,16 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
         <div className="ev-poke">
           <div className="ev-poke-route">
             <strong>{item.senderLabel || 'Unknown'}</strong>
-            <span aria-hidden="true"> </span>
-            <Icon name="arrow-right" size={14} />
-            <span aria-hidden="true"> </span>
+            <ArrowRight size={14} aria-hidden="true" />
             <strong>{item.receiverLabel || 'Unknown'}</strong>
           </div>
           <div className="ev-poke-motive">{item.textContent || '(no motive)'}</div>
           <div className="ev-poke-when">
             {typeof meta.date === 'string' && (
-              <>
-                <Icon name="calendar" size={13} /> {String(meta.date)}{' '}
-              </>
+              <span><CalendarDays size={14} /> {String(meta.date)}</span>
             )}
             {typeof meta.startMin === 'number' && typeof meta.endMin === 'number' && (
-              <>
-                · <Icon name="clock" size={13} /> {formatMin(meta.startMin)} – {formatMin(meta.endMin)}
-              </>
+              <span><Clock3 size={14} /> {formatMin(meta.startMin)} – {formatMin(meta.endMin)}</span>
             )}
             {typeof meta.status === 'string' && <> · status: {String(meta.status)}</>}
             {typeof meta.round === 'number' && meta.round > 0 && <> · round {String(meta.round)}</>}
@@ -404,7 +398,7 @@ export default function FullReportModal({ reportId, onClose, onChanged }: Props)
           <div className="fr-top-right">
             {detail && <span className={`status-pill status-${detail.status}`}>{detail.status}</span>}
             <button type="button" className="modal-x" aria-label="Close full report" onClick={onClose} disabled={submitting}>
-              <Icon name="x" size={18} />
+              <X size={18} />
             </button>
           </div>
         </div>
@@ -426,7 +420,7 @@ export default function FullReportModal({ reportId, onClose, onChanged }: Props)
           <>
             {outcome && (
               <p className="success-note" role="status">
-                <Icon name="check-circle" size={16} /> {outcome}
+                <CheckCircle2 size={16} /> {outcome}
               </p>
             )}
             {loadError && (

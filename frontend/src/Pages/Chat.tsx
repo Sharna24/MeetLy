@@ -1,10 +1,10 @@
 import { KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft, CheckCheck, Hand, History, MessagesSquare, SendHorizontal, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../services/api';
 import { announceChat, deleteMessage, getConversations, getThread, markThreadRead, sendMessage } from '../services/chatApi';
 import ReportFlow from '../components/ReportFlow';
-import Icon from '../components/Icon';
 import { getSocket } from '../services/socket';
 import { ChatMessage, Conversation, Thread } from '../types/chat';
 import { ReportTarget } from '../types/reports';
@@ -192,15 +192,16 @@ export default function Chat() {
   return (
     <div>
       <div className="page-head">
-        <h1>Chat <Icon name="comment" size={22} /></h1>
-        <span className={`live ${live ? 'on' : ''}`} title={live ? 'Messages arrive instantly' : 'Checking for new messages every 10 seconds'}>
-          {live ? '● Live' : '○ Reconnecting…'}
+        <h1>Chat</h1>
+        <span className={`live ${live ? 'on' : ''}`} role="status" title={live ? 'Messages arrive instantly' : 'Checking for new messages every 10 seconds'}>
+          {live ? 'Live' : 'Reconnecting…'}
         </span>
       </div>
 
       <div className={`chat ${friendId ? 'open' : ''}`}>
         {/* ---- the friends on the left ---- */}
         <div className="chat-list">
+          <div className="chat-list-head">Friends</div>
           {!list && <p className="muted small pad">Loading…</p>}
           {list && list.length === 0 && (
             <p className="muted small pad">You have no friends to chat with yet. Add friends first, then message them here.</p>
@@ -226,16 +227,26 @@ export default function Chat() {
 
         {/* ---- the conversation ---- */}
         <div className="chat-thread">
-          {!friendId && <div className="chat-empty muted">Choose a friend on the left to start chatting.</div>}
+          {!friendId && (
+            <div className="chat-empty">
+              <div className="empty-icon"><MessagesSquare /></div>
+              <p className="muted">Choose a friend on the left to start chatting.</p>
+            </div>
+          )}
 
           {friendId && (
             <>
               <div className="chat-head">
-                <button type="button" className="secondary chat-back" onClick={() => setParams({})}>← Back</button>
+                <button type="button" className="icon-btn chat-back" aria-label="Back to all chats" onClick={() => setParams({})}>
+                  <ArrowLeft size={20} />
+                </button>
                 {thread ? (
                   <>
                     <Avatar person={thread.friend} />
-                    <strong>{nameOf(thread.friend)}</strong>
+                    <span className="chat-head-text">
+                      <strong>{nameOf(thread.friend)}</strong>
+                      <span className="muted small">{thread.friend.email}</span>
+                    </span>
                   </>
                 ) : (
                   <span className="muted">Opening…</span>
@@ -244,9 +255,14 @@ export default function Chat() {
 
               <div className="chat-messages">
                 {thread?.hasMore && (
-                  <div className="center"><button type="button" className="secondary" onClick={loadOlder}>Load older messages</button></div>
+                  <div className="center"><button type="button" className="secondary sm" onClick={loadOlder}><History size={15} /> Load older messages</button></div>
                 )}
-                {thread && thread.messages.length === 0 && <p className="muted center small">No messages yet. Say hello!</p>}
+                {thread && thread.messages.length === 0 && (
+                  <div className="chat-empty">
+                    <div className="empty-icon"><Hand /></div>
+                    <p className="muted small">No messages yet. Say hello!</p>
+                  </div>
+                )}
 
                 {thread?.messages.map((m, i) => {
                   const mine = m.senderId === me;
@@ -276,7 +292,7 @@ export default function Chat() {
                           <div className="bubble-text">{m.body}</div>
                           <div className="bubble-meta">
                             {clock(m.createdAt)}
-                            {mine && m.id === lastMine?.id && m.read && ' · Seen'}
+                            {mine && m.id === lastMine?.id && m.read && <><CheckCheck size={13} aria-hidden="true" /> Seen</>}
                           </div>
                         </div>
                         {!mine && <span className="report-hint">Double-click to report</span>}
@@ -288,7 +304,9 @@ export default function Chat() {
                               <button type="button" className="link-btn" onClick={() => setConfirmId(null)}>No</button>
                             </span>
                           ) : (
-                            <button type="button" className="bubble-x" title="Unsend" aria-label="Unsend this message" onClick={() => setConfirmId(m.id)}><Icon name="x" size={14} /></button>
+                            <button type="button" className="bubble-x" title="Unsend" aria-label="Unsend this message" onClick={() => setConfirmId(m.id)}>
+                              <Trash2 size={15} />
+                            </button>
                           )
                         )}
                       </div>
@@ -305,14 +323,21 @@ export default function Chat() {
                   value={text}
                   maxLength={MAX_LENGTH}
                   rows={2}
-                  placeholder="Write a message… (Enter to send, Shift+Enter for a new line)"
+                  aria-label="Message"
+                  aria-describedby="chat-hint"
+                  placeholder="Write a message…"
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={onKey}
                   disabled={!thread}
                 />
-                <button type="button" onClick={send} disabled={!thread || sending || text.trim() === ''}>Send</button>
+                <button type="button" onClick={send} disabled={!thread || sending || text.trim() === ''} aria-label="Send message">
+                  <SendHorizontal size={18} /> <span className="send-label">Send</span>
+                </button>
               </div>
-              {text.length > MAX_LENGTH - 100 && <div className="muted small chat-count">{text.length} / {MAX_LENGTH}</div>}
+              <div className="chat-foot">
+                <span id="chat-hint" className="chat-hint">Enter to send · Shift + Enter for a new line</span>
+                {text.length > MAX_LENGTH - 100 && <span className="chat-count">{text.length} / {MAX_LENGTH}</span>}
+              </div>
             </>
           )}
         </div>

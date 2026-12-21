@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Flag, Ghost, ShieldCheck, UserRound, X } from 'lucide-react';
 import { errorMessage } from '../../services/api';
 import {
   getBlockReviews,
@@ -7,7 +8,6 @@ import {
 } from '../../services/blockReviewsApi';
 import { NOTIFICATIONS_CHANGED } from '../../services/notificationsApi';
 import { BlockReviewItem, BlockReviewStatus } from '../../types/blockReviews';
-import Icon from '../../components/Icon';
 
 type TabKey = 'pending' | 'approved' | 'rejected' | 'all';
 
@@ -263,9 +263,7 @@ export default function AdminBlockReviewsPage() {
             color: '#be185d',
           }}
         >
-          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', color: '#be185d' }}>
-            <Icon name="shield-check" size={30} />
-          </div>
+          <div style={{ marginBottom: 8 }}><ShieldCheck size={30} /></div>
           <strong style={{ color: '#9d174d' }}>
             {activeTab === 'pending' ? 'No pending block review requests' : 'Nothing here yet'}
           </strong>
@@ -324,7 +322,7 @@ export default function AdminBlockReviewsPage() {
                         flexShrink: 0,
                       }}
                     >
-                      <Icon name="user" size={18} />
+                      <UserRound size={20} />
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
@@ -344,7 +342,7 @@ export default function AdminBlockReviewsPage() {
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {request.report ? (
                   <span style={{ ...badgeBase, background: '#fff5f7', color: '#9d174d', border: '1px solid #fbcfe8' }}>
-                    <Icon name="flag" size={12} /> {request.report.category}
+                    <Flag size={13} className="ico-inline" /> {request.report.category}
                   </span>
                 ) : (
                   <span style={{ ...badgeBase, background: '#f3f4f6', color: '#4b5563', border: '1px solid #e5e7eb' }}>
@@ -358,7 +356,7 @@ export default function AdminBlockReviewsPage() {
                 )}
                 {request.user?.ghostMode && (
                   <span style={{ ...badgeBase, background: '#ede9fe', color: '#5b21b6', border: '1px solid #ddd6fe' }}>
-                    <Icon name="ghost" size={12} /> Ghost Mode
+                    <Ghost size={13} className="ico-inline" /> Ghost Mode
                   </span>
                 )}
               </div>
@@ -377,8 +375,7 @@ export default function AdminBlockReviewsPage() {
                   fontWeight: 700,
                 }}
               >
-                {request.status === 'pending' ? 'Click to review' : 'View details'}{' '}
-                <Icon name="arrow-right" size={13} />
+                {request.status === 'pending' ? 'Click to review' : 'View details'} <ArrowRight size={14} className="ico-inline" />
               </div>
             </button>
           ))}
@@ -424,7 +421,7 @@ export default function AdminBlockReviewsPage() {
                   flexShrink: 0,
                 }}
               >
-                <Icon name="x" size={16} />
+                <X size={16} className="ico-block" />
               </button>
             </div>
 
@@ -474,7 +471,7 @@ export default function AdminBlockReviewsPage() {
                     fontSize: 22,
                   }}
                 >
-                  <Icon name="user" size={24} />
+                  <UserRound size={22} />
                 </div>
               )}
               <div style={{ minWidth: 0 }}>
@@ -601,7 +598,7 @@ export default function AdminBlockReviewsPage() {
                 >
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={{ ...badgeBase, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}>
-                      <Icon name="flag" size={12} /> {selected.report.category}
+                      <Flag size={13} className="ico-inline" /> {selected.report.category}
                     </span>
                     <span style={{ ...badgeBase, background: '#fce7f3', color: '#9d174d', border: '1px solid #fbcfe8', textTransform: 'capitalize' }}>
                       Report status: {selected.report.status}

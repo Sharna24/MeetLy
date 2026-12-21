@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, CheckCircle2, RefreshCw } from 'lucide-react';
 import { listAdminReports } from '../services/adminReportsApi';
 import { errorMessage } from '../services/api';
 import {
@@ -13,7 +14,6 @@ import {
   ReportValidatedStatus,
 } from '../types/reports';
 import FullReportModal from './FullReportModal';
-import Icon from './Icon';
 
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], {
@@ -119,7 +119,7 @@ export default function ReportsTable() {
 
         <div className="reports-filter-actions">
           <button type="button" className="secondary" onClick={() => load(false)} disabled={loading}>
-            <Icon name="refresh" size={15} /> Refresh
+            <RefreshCw size={15} /> Refresh
           </button>
           {hasFilters && (
             <button type="button" className="secondary" onClick={clearFilters}>
@@ -136,7 +136,7 @@ export default function ReportsTable() {
 
       {flash && (
         <p className="success-note" role="status">
-          <Icon name="check-circle" size={16} /> {flash}
+          <CheckCircle2 size={16} /> {flash}
         </p>
       )}
 
@@ -181,7 +181,7 @@ export default function ReportsTable() {
                     onClick={() => setSort((s) => (s === 'desc' ? 'asc' : 'desc'))}
                     title="Sort by date"
                   >
-                    Date <Icon name={sort === 'desc' ? 'arrow-down' : 'arrow-up'} size={14} />
+                    <span className="th-sort-label">Date {sort === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}</span>
                     <span className="th-sort-sub">{sort === 'desc' ? 'Newest first' : 'Oldest first'}</span>
                   </button>
                 </th>

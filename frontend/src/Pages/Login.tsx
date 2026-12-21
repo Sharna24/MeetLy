@@ -1,67 +1,12 @@
 import { GoogleLogin } from '@react-oauth/google';
-import { CSSProperties, FormEvent, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import Icon from '../components/Icon';
+import { Ban, BookUser, CalendarDays, CircleCheck, Flower2, GraduationCap, HandHeart, Hourglass, Lock, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { blockedLoginInfo, errorMessage } from '../services/api';
 import { requestBlockReview } from '../services/blockReviewsApi';
 
 type BlockView = 'prompt' | 'form' | 'sent' | 'pending' | 'rejected';
-
-const overlayStyle: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  background: 'rgba(74, 4, 78, 0.45)',
-  display: 'grid',
-  placeItems: 'center',
-  padding: 16,
-  zIndex: 100,
-};
-
-const dialogStyle: CSSProperties = {
-  width: 'min(430px, 100%)',
-  background: '#ffffff',
-  borderRadius: 20,
-  border: '1px solid #fbcfe8',
-  padding: 26,
-  boxSizing: 'border-box',
-  boxShadow: '0 24px 60px rgba(74, 4, 78, 0.25)',
-  color: '#4a044e',
-};
-
-const primaryBtn: CSSProperties = {
-  padding: '10px 16px',
-  borderRadius: 10,
-  border: 'none',
-  background: '#db2777',
-  color: '#ffffff',
-  fontWeight: 700,
-  fontSize: 14,
-  cursor: 'pointer',
-};
-
-const secondaryBtn: CSSProperties = {
-  padding: '10px 16px',
-  borderRadius: 10,
-  border: '1px solid #f9a8d4',
-  background: '#ffffff',
-  color: '#9d174d',
-  fontWeight: 600,
-  fontSize: 14,
-  cursor: 'pointer',
-};
-
-const inputStyle: CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  padding: '10px 12px',
-  borderRadius: 10,
-  border: '1px solid #f9a8d4',
-  outline: 'none',
-  fontSize: 14,
-  color: '#4a044e',
-  background: '#ffffff',
-};
 
 export default function Login() {
   const { user, loading, loginWithGoogle } = useAuth();
@@ -113,12 +58,27 @@ export default function Login() {
         ? 'Review your block'
         : 'Account blocked';
 
+  const icon =
+    blockView === 'rejected' ? { el: <Ban size={24} />, tone: 'red' }
+      : blockView === 'sent' ? { el: <CircleCheck size={24} />, tone: 'green' }
+        : blockView === 'pending' ? { el: <Hourglass size={24} />, tone: 'amber' }
+          : { el: <Lock size={24} />, tone: 'pink' };
+
   return (
     <>
-      <div className="card center">
-        <h1><Icon name="flower" size={28} style={{ color: '#db2777' }} /> Meetly</h1>
-        <p className="muted">Find out who is free, and hang out!</p>
-        <p>Sign in with your BRAC University Google account</p>
+      <div className="card center auth-card">
+        <div className="brand-mark lg auth-logo"><Flower2 size={30} strokeWidth={2.1} /></div>
+        <h1>Meetly</h1>
+        <p className="muted auth-tagline">Find out who is free, and hang out!</p>
+
+        <ul className="auth-features">
+          <li><span className="feature-icon"><CalendarDays size={18} /></span> Import your class routine in one step</li>
+          <li><span className="feature-icon"><Users size={18} /></span> See which friends are free right now</li>
+          <li><span className="feature-icon"><HandHeart size={18} /></span> Poke a friend to plan a hangout</li>
+        </ul>
+
+        <div className="auth-divider" />
+        <p className="auth-signin">Sign in with your BRAC University Google account</p>
 
         <div className="google-btn">
           <GoogleLogin
@@ -145,60 +105,38 @@ export default function Login() {
         </div>
 
         {error && <p className="error">{error}</p>}
-        <p className="muted small">Students: @g.bracu.ac.bd · Faculty: @bracu.ac.bd</p>
+        <p className="auth-domains">
+          <span><GraduationCap size={14} /> Students: @g.bracu.ac.bd</span>
+          <span><BookUser size={14} /> Faculty: @bracu.ac.bd</span>
+        </p>
       </div>
 
       {blockView && (
         <div
-          style={overlayStyle}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="block-dialog-title"
+          className="modal-backdrop"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeBlockDialog();
           }}
         >
-          <div style={dialogStyle}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 14,
-                background: blockView === 'rejected' ? '#fee2e2' : '#fce7f3',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: 22,
-                marginBottom: 12,
-              }}
-            >
-              {blockView === 'rejected' ? (
-                <Icon name="ban" size={22} />
-              ) : blockView === 'sent' ? (
-                <Icon name="check-circle" size={22} />
-              ) : blockView === 'pending' ? (
-                <Icon name="hourglass" size={22} />
-              ) : (
-                <Icon name="lock" size={22} />
-              )}
+          <div className="modal block-dialog" role="dialog" aria-modal="true" aria-labelledby="block-dialog-title">
+            <div className="modal-head">
+              <div className={`modal-icon tone-${icon.tone}`}>{icon.el}</div>
+              <button type="button" className="modal-x" aria-label="Close" onClick={closeBlockDialog} disabled={reviewBusy}>
+                <X size={18} />
+              </button>
             </div>
 
-            <h2 id="block-dialog-title" style={{ margin: '0 0 8px', color: '#831843', fontSize: 20 }}>
-              {title}
-            </h2>
+            <h2 id="block-dialog-title">{title}</h2>
 
             {blockView === 'prompt' && (
               <>
-                <p style={{ margin: '0 0 6px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
-                  Sorry, you&apos;re blocked by admin.
-                </p>
-                <p style={{ margin: '0 0 20px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
-                  Do you want to review your block?
-                </p>
-                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                  <button type="button" style={secondaryBtn} onClick={closeBlockDialog}>
+                <p className="muted">Sorry, you&apos;re blocked by admin.</p>
+                <p className="muted">Do you want to review your block?</p>
+                <div className="modal-actions">
+                  <button type="button" className="secondary" onClick={closeBlockDialog}>
                     No, close
                   </button>
-                  <button type="button" style={primaryBtn} onClick={openReviewForm}>
+                  <button type="button" onClick={openReviewForm}>
                     Yes, review block
                   </button>
                 </div>
@@ -207,45 +145,35 @@ export default function Login() {
 
             {blockView === 'form' && (
               <form onSubmit={submitReview}>
-                <p style={{ margin: '0 0 14px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
+                <p className="muted">
                   Enter the email linked to your blocked Meetly account. Your request will be sent
                   to the admins for review.
                 </p>
-                <label
-                  htmlFor="block-review-email"
-                  style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#9d174d', marginBottom: 6 }}
-                >
+                <label htmlFor="block-review-email">
                   Your email
+                  <input
+                    id="block-review-email"
+                    type="email"
+                    required
+                    autoFocus
+                    value={reviewEmail}
+                    onChange={(e) => setReviewEmail(e.target.value)}
+                    placeholder="you@g.bracu.ac.bd"
+                    disabled={reviewBusy}
+                  />
                 </label>
-                <input
-                  id="block-review-email"
-                  type="email"
-                  required
-                  autoFocus
-                  value={reviewEmail}
-                  onChange={(e) => setReviewEmail(e.target.value)}
-                  placeholder="you@g.bracu.ac.bd"
-                  style={inputStyle}
-                  disabled={reviewBusy}
-                />
-                {reviewError && (
-                  <p style={{ margin: '8px 0 0', color: '#b91c1c', fontSize: 13 }}>{reviewError}</p>
-                )}
-                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap', marginTop: 18 }}>
+                {reviewError && <p className="error" role="alert">{reviewError}</p>}
+                <div className="modal-actions">
                   <button
                     type="button"
-                    style={secondaryBtn}
+                    className="secondary"
                     disabled={reviewBusy}
                     onClick={() => setBlockView('prompt')}
                   >
                     Back
                   </button>
-                  <button
-                    type="submit"
-                    style={{ ...primaryBtn, opacity: reviewBusy ? 0.7 : 1, cursor: reviewBusy ? 'wait' : 'pointer' }}
-                    disabled={reviewBusy}
-                  >
-                    {reviewBusy ? 'Submitting...' : 'Submit request'}
+                  <button type="submit" disabled={reviewBusy}>
+                    {reviewBusy ? 'Submitting…' : 'Submit request'}
                   </button>
                 </div>
               </form>
@@ -253,12 +181,12 @@ export default function Login() {
 
             {blockView === 'sent' && (
               <>
-                <p style={{ margin: '0 0 20px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
+                <p className="muted">
                   Your review request has been sent to the admins. Once your account is unblocked,
                   you can sign in again.
                 </p>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <button type="button" style={primaryBtn} onClick={closeBlockDialog}>
+                <div className="modal-actions">
+                  <button type="button" onClick={closeBlockDialog}>
                     Got it
                   </button>
                 </div>
@@ -267,12 +195,12 @@ export default function Login() {
 
             {blockView === 'pending' && (
               <>
-                <p style={{ margin: '0 0 20px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
+                <p className="muted">
                   Your block review request is already pending with the admins. Please wait for
                   their decision.
                 </p>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <button type="button" style={primaryBtn} onClick={closeBlockDialog}>
+                <div className="modal-actions">
+                  <button type="button" onClick={closeBlockDialog}>
                     Close
                   </button>
                 </div>
@@ -281,14 +209,12 @@ export default function Login() {
 
             {blockView === 'rejected' && (
               <>
-                <p style={{ margin: '0 0 20px', color: '#6b2153', fontSize: 14, lineHeight: 1.5 }}>
-                  Sorry, your review got rejected.
-                </p>
-                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                  <button type="button" style={secondaryBtn} onClick={closeBlockDialog}>
+                <p className="muted">Sorry, your review got rejected.</p>
+                <div className="modal-actions">
+                  <button type="button" className="secondary" onClick={closeBlockDialog}>
                     Close
                   </button>
-                  <button type="button" style={primaryBtn} onClick={openReviewForm}>
+                  <button type="button" onClick={openReviewForm}>
                     Submit a new review
                   </button>
                 </div>

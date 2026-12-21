@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Icon, { IconName } from '../components/Icon';
+import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, EyeOff, Ghost, ListChecks, LucideIcon, Save, SquareDashed, Users } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { getFriends } from '../services/friendsApi';
 import { getRoutineSharing, saveRoutineSharing } from '../services/sharingApi';
 import { FriendRow } from '../types/friends';
 import { RoutineDetail, RoutineSharing as Settings, RoutineVisibility } from '../types/sharing';
 
-const WHO: { value: RoutineVisibility; label: string; icon: IconName; hint: string }[] = [
-  { value: 'friends', label: 'All friends', icon: 'users', hint: 'Every friend can see it.' },
-  { value: 'selected', label: 'Selected friends', icon: 'check-circle', hint: 'Only the friends you tick below.' },
-  { value: 'nobody', label: 'Nobody', icon: 'eye-off', hint: 'Your routine and your free time stay private. Friends cannot plan a time with you.' },
+const WHO: { value: RoutineVisibility; label: string; hint: string; icon: LucideIcon }[] = [
+  { value: 'friends', label: 'All friends', hint: 'Every friend can see it.', icon: Users },
+  { value: 'selected', label: 'Selected friends', hint: 'Only the friends you tick below.', icon: ListChecks },
+  { value: 'nobody', label: 'Nobody', hint: 'Your routine and your free time stay private. Friends cannot plan a time with you.', icon: EyeOff },
 ];
 
-const WHAT: { value: RoutineDetail; label: string; icon: IconName; hint: string }[] = [
-  { value: 'busy', label: 'Only busy / free', icon: 'square', hint: 'Friends see when you are busy, but not which class.' },
-  { value: 'details', label: 'Class details', icon: 'book', hint: 'Friends also see the course, section and room.' },
+const WHAT: { value: RoutineDetail; label: string; hint: string; icon: LucideIcon }[] = [
+  { value: 'busy', label: 'Only busy / free', hint: 'Friends see when you are busy, but not which class.', icon: SquareDashed },
+  { value: 'details', label: 'Class details', hint: 'Friends also see the course, section and room.', icon: BookOpen },
 ];
 
 // The settings in one plain sentence.
@@ -76,13 +76,15 @@ export default function RoutineSharing() {
     <div>
       <div className="page-head">
         <div>
-          <div className="muted small">
-            <Icon name="lock" size={13} /> User Privacy › <Icon name="calendar" size={13} /> Routine sharing
-          </div>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link to="/privacy">User Privacy</Link>
+            <ChevronRight size={14} />
+            <span aria-current="page">Routine sharing</span>
+          </nav>
           <h1>Routine sharing</h1>
+          <p className="page-sub">Choose who can see your routine, and how much of it they see.</p>
         </div>
       </div>
-      <p className="muted">Choose who can see your routine, and how much of it they see.</p>
 
       <section className="panel">
         <h2>Who can see my routine?</h2>
@@ -90,7 +92,8 @@ export default function RoutineSharing() {
           {WHO.map((o) => (
             <label key={o.value} className={`choice ${settings.visibility === o.value ? 'on' : ''}`}>
               <input type="radio" name="who" checked={settings.visibility === o.value} onChange={() => change({ visibility: o.value })} />
-              <span><strong><Icon name={o.icon} size={15} /> {o.label}</strong><br /><span className="muted small">{o.hint}</span></span>
+              <span className="choice-icon"><o.icon size={18} /></span>
+              <span className="choice-text"><strong>{o.label}</strong><span className="muted small">{o.hint}</span></span>
             </label>
           ))}
         </div>
@@ -118,7 +121,8 @@ export default function RoutineSharing() {
             {WHAT.map((o) => (
               <label key={o.value} className={`choice ${settings.detail === o.value ? 'on' : ''}`}>
                 <input type="radio" name="what" checked={settings.detail === o.value} onChange={() => change({ detail: o.value })} />
-                <span><strong><Icon name={o.icon} size={15} /> {o.label}</strong><br /><span className="muted small">{o.hint}</span></span>
+                <span className="choice-icon"><o.icon size={18} /></span>
+                <span className="choice-text"><strong>{o.label}</strong><span className="muted small">{o.hint}</span></span>
               </label>
             ))}
           </div>
@@ -126,16 +130,18 @@ export default function RoutineSharing() {
       )}
 
       <section className="panel">
-        <p><strong>{summary(settings, settings.friendIds.length)}</strong></p>
-        <p className="muted small"><Icon name="ghost" size={14} /> Ghost Mode still hides everything while it is on.</p>
-        <button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+        <p className="summary-line"><Users size={18} /> {summary(settings, settings.friendIds.length)}</p>
+        <p className="muted small composer-note"><Ghost size={14} /> Ghost Mode still hides everything while it is on.</p>
+        <div className="form-actions">
+          <button disabled={busy} onClick={save}><Save size={16} /> {busy ? 'Saving…' : 'Save'}</button>
+        </div>
         {error && <p className="error">{error}</p>}
         {message && <p className="success-note">{message}</p>}
       </section>
 
-      <div className="ghost-links">
-        <Link to="/privacy">← Back to User Privacy</Link>
-        <Link to="/routine"><Icon name="calendar" size={15} /> My routine</Link>
+      <div className="link-row">
+        <Link to="/privacy" className="btn secondary"><ArrowLeft size={16} /> Back to User Privacy</Link>
+        <Link to="/routine" className="btn secondary"><CalendarDays size={16} /> My routine</Link>
       </div>
     </div>
   );

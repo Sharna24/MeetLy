@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Icon from '../components/Icon';
+import { ArrowLeft, BookOpen, ChevronRight, HandHeart, Lock, SquareDashed } from 'lucide-react';
 import RoutineGrid from '../components/RoutineGrid';
 import { errorMessage } from '../services/api';
 import { getFriendRoutine } from '../services/sharingApi';
@@ -21,10 +21,10 @@ export default function FriendRoutine() {
 
   if (error) {
     return (
-      <div className="panel center">
-        <div className="big-emoji"><Icon name="lock" size={44} /></div>
+      <div className="panel center empty-state">
+        <div className="empty-icon"><Lock /></div>
         <p>{error}</p>
-        <Link to="/friends">← Back to friends</Link>
+        <Link to="/friends" className="btn secondary"><ArrowLeft size={16} /> Back to friends</Link>
       </div>
     );
   }
@@ -42,13 +42,15 @@ export default function FriendRoutine() {
     <div>
       <div className="page-head">
         <div>
-          <div className="muted small"><Link to="/friends"><Icon name="users" size={14} /> Friends</Link> › {name}</div>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link to="/friends">Friends</Link>
+            <ChevronRight size={14} />
+            <span aria-current="page">{name}</span>
+          </nav>
           <h1>{name}'s routine</h1>
         </div>
-        <span className="chip">
-          {data.access === 'details'
-            ? <><Icon name="book" size={14} /> Class details shared</>
-            : <><Icon name="square" size={13} /> Busy / free only</>}
+        <span className="chip neutral">
+          {data.access === 'details' ? <><BookOpen size={14} /> Class details shared</> : <><SquareDashed size={14} /> Busy / free only</>}
         </span>
       </div>
 
@@ -63,9 +65,9 @@ export default function FriendRoutine() {
         )}
       </div>
 
-      <div className="ghost-links">
-        <Link to={`/pokes?friend=${data.person.id}`}><Icon name="mail" size={15} /> Poke {name}</Link>
-        <Link to="/friends">← Back to friends</Link>
+      <div className="link-row">
+        <Link to={`/pokes?friend=${data.person.id}`} className="btn"><HandHeart size={16} /> Poke {name}</Link>
+        <Link to="/friends" className="btn secondary"><ArrowLeft size={16} /> Back to friends</Link>
       </div>
     </div>
   );

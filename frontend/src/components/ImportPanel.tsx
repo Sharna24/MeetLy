@@ -1,9 +1,9 @@
 import { DragEvent, useEffect, useRef, useState } from 'react';
+import { FileUp, ScanSearch } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { confirmImport, previewImport } from '../services/routineApi';
 import { ImportPreview } from '../types/routine';
 import { DAYS, formatMin } from '../utils/time';
-import Icon from './Icon';
 
 interface Props {
   existingCount: number;          // how many classes are in the routine now
@@ -97,13 +97,13 @@ export default function ImportPanel({ existingCount, onImported, onCancel }: Pro
           >
             {busy === 'reading' ? (
               <>
-                <div className="big-emoji"><Icon name="search" size={44} /></div>
+                <div className="empty-icon"><ScanSearch /></div>
                 <p><strong>Reading your file…</strong></p>
                 <p className="muted small">A picture can take 10 to 30 seconds the first time.</p>
               </>
             ) : (
               <>
-                <div className="big-emoji"><Icon name="file-text" size={44} /></div>
+                <div className="empty-icon"><FileUp /></div>
                 <p><strong>Drop your class schedule here</strong>, or click to choose a file</p>
                 <p className="muted small">PDF, PNG or JPG, up to {MAX_MB} MB. You can also paste a screenshot with Ctrl+V.</p>
               </>
