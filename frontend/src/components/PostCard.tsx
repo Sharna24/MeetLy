@@ -3,6 +3,7 @@ import { Heart, MessageCircle, Send, Timer, Trash2 } from 'lucide-react';
 import { errorMessage } from '../services/api';
 import { addComment, deleteComment, deletePost, getComments, postImageSrc, setLike } from '../services/postsApi';
 import { FeedPost, PostComment } from '../types/posts';
+import { ReportTarget } from '../types/reports';
 
 // "just now", "5 min ago", "3 h ago", then the date.
 function timeAgo(iso: string) {
@@ -16,20 +17,50 @@ function timeAgo(iso: string) {
 
 const hoursLeft = (iso: string) => Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 3600000));
 
+// Clicks on buttons/links/inputs inside a reportable post or comment should not open the Report popup.
+function isInteractive(target: EventTarget | null) {
+  return target instanceof HTMLElement && Boolean(target.closest('button, a, input, select, textarea, label'));
+}
+
 interface Props {
   post: FeedPost;
   onChange: (post: FeedPost) => void; // the like or comment count changed
   onDelete: (id: string) => void;
+  // Opens the Report popup for this post or one of its comments (double-click).
+  onReport?: (target: ReportTarget) => void;
 }
 
 // One post in the feed: who, when, text, picture (R10), likes and comments (R17).
-export default function PostCard({ post, onChange, onDelete }: Props) {
+// Double-clicking a friend's post or someone else's comment opens the Report popup.
+export default function PostCard({ post, onChange, onDelete, onReport }: Props) {
   const [comments, setComments] = useState<PostComment[] | null>(null); // null = comments closed
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false); // "Delete this post?"
   const [error, setError] = useState('');
   const author = post.author.name || post.author.email;
+  // Only friends who can see the post can report it: never the author's own post.
+  const reportablePost = !post.mine && Boolean(onReport);
+
+  function reportPost() {
+    onReport?.({
+      itemType: 'post',
+      itemId: post.id,
+      accusedId: post.author.id,
+      accusedName: author,
+      preview: post.body || (post.imageUrl ? 'Picture post' : undefined),
+    });
+  }
+
+  function reportComment(c: PostComment) {
+    onReport?.({
+      itemType: 'comment',
+      itemId: c.id,
+      accusedId: c.author.id,
+      accusedName: c.author.name || c.author.email,
+      preview: c.body,
+    });
+  }
 
   async function run(action: () => Promise<void>, fallback: string) {
     setBusy(true);
@@ -79,7 +110,20 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
     }, 'Could not delete the post');
 
   return (
-    <article className={`post ${post.kind}`}>
+    <article
+      className={`post ${post.kind} ${reportablePost ? 'reportable' : ''}`}
+      title={reportablePost ? 'Double-click to report' : undefined}
+      onDoubleClick={
+        reportablePost
+          ? (e) => {
+              if (isInteractive(e.target)) return;
+              // Double-clicks inside the comments area (including my own comments) must not report the post.
+              if (e.target instanceof HTMLElement && e.target.closest('.comments')) return;
+              reportPost();
+            }
+          : undefined
+      }
+    >
       <header className="post-head">
         {post.author.avatarUrl ? (
           <img className="avatar small-avatar" src={post.author.avatarUrl} alt="" referrerPolicy="no-referrer" />
@@ -97,6 +141,7 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
             )}
           </div>
         </div>
+        {reportablePost && <span className="report-hint">Double-click to report</span>}
         {post.mine && (confirming ? (
           <>
             <button className="danger sm" disabled={busy} onClick={removePost}>Yes, delete</button>
@@ -134,20 +179,38 @@ export default function PostCard({ post, onChange, onDelete }: Props) {
       {comments && (
         <div className="comments">
           {comments.length === 0 && <p className="muted small">No comments yet. Say something nice!</p>}
-          {comments.map((c) => (
-            <div className="comment" key={c.id}>
-              <div className="comment-top">
-                <strong>{c.author.name || c.author.email}</strong>
-                <span className="muted small">{timeAgo(c.createdAt)}</span>
-                {c.canDelete && (
-                  <button className="link-btn comment-delete" disabled={busy} onClick={() => removeComment(c)}>
-                    Delete
-                  </button>
-                )}
+          {comments.map((c) => {
+            // Anyone who can see the post may report a comment, except its own writer.
+            const reportableComment = !c.mine && Boolean(onReport);
+            return (
+              <div
+                className={`comment ${reportableComment ? 'reportable' : ''}`}
+                key={c.id}
+                title={reportableComment ? 'Double-click to report' : undefined}
+                onDoubleClick={
+                  reportableComment
+                    ? (e) => {
+                        if (isInteractive(e.target)) return;
+                        e.stopPropagation();
+                        reportComment(c);
+                      }
+                    : undefined
+                }
+              >
+                <div className="comment-top">
+                  <strong>{c.author.name || c.author.email}</strong>
+                  <span className="muted small">{timeAgo(c.createdAt)}</span>
+                  {reportableComment && <span className="report-hint">Double-click to report</span>}
+                  {c.canDelete && (
+                    <button className="link-btn comment-delete" disabled={busy} onClick={() => removeComment(c)}>
+                      Delete
+                    </button>
+                  )}
+                </div>
+                <p>{c.body}</p>
               </div>
-              <p>{c.body}</p>
-            </div>
-          ))}
+            );
+          })}
           <form className="comment-form" onSubmit={send}>
             <input
               value={draft}

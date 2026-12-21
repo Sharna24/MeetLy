@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CalendarClock,
   ClipboardList,
+  Flag,
   HandHeart,
   LucideIcon,
   MailCheck,
@@ -32,6 +33,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, { icon: LucideIcon; to
   account_warning: { icon: TriangleAlert, tone: 'amber' },
   account_suspended: { icon: Ban, tone: 'red' },
   report_outcome: { icon: MailCheck, tone: 'blue' },
+  report_received: { icon: Flag, tone: 'red' },
 };
 
 export function NotificationIcon({ type, size = 20 }: { type: NotificationType; size?: number }) {

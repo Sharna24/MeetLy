@@ -2,9 +2,11 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, ImagePlus, Images, Lock, PenLine, Send, Timer, Trash2 } from 'lucide-react';
 import PostCard from '../components/PostCard';
+import ReportFlow from '../components/ReportFlow';
 import { errorMessage } from '../services/api';
 import { createPost, getFeed } from '../services/postsApi';
 import { FeedPost, PostKind } from '../types/posts';
+import { ReportTarget } from '../types/reports';
 
 const MAX_MB = 5;
 
@@ -18,6 +20,7 @@ export default function Feed() {
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null); // post/comment being reported
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -123,10 +126,20 @@ export default function Feed() {
       {posts && posts.length > 0 && (
         <div className="feed">
           {posts.map((p) => (
-            <PostCard key={p.id} post={p} onChange={replace} onDelete={remove} />
+            <PostCard key={p.id} post={p} onChange={replace} onDelete={remove} onReport={setReportTarget} />
           ))}
         </div>
       )}
+
+      {/* Report popup + optional "Do you also want to block...?" prompt */}
+      <ReportFlow
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onBlocked={() => {
+          // Blocking hides the blocked person's posts from the feed.
+          getFeed().then(setPosts).catch(() => undefined);
+        }}
+      />
     </div>
   );
 }

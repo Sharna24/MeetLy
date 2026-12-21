@@ -9,9 +9,15 @@ export interface BlockReviewReport {
   category: string;
   note: string;
   status: string;
+  actionTaken?: string | null;
   adminNote: string | null;
+  resolvedAt?: string | null;
   createdAt: string;
   reporter: { id: string; name: string | null; email: string } | null;
+  // Admin who applied the moderation action that blocked the user.
+  handledBy?: { id: string; name: string | null; email: string } | null;
+  handledAt?: string | null;
+  handledAction?: string | null;
 }
 
 export interface BlockReviewItem {

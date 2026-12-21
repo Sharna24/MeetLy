@@ -4,6 +4,7 @@ import { AdminGuard } from '../common/guards/admin.guard';
 import { AdminService } from '../services/admin.service';
 import { AdminUpdateProfileDto } from '../dtos/admin-update-profile.dto';
 import { WarnUserDto } from '../dtos/warn-user.dto';
+import { BlockUserDto } from '../dtos/block-user.dto';
 import { AssignBadgeDto } from '../dtos/assign-badge.dto';
 import { ResolveReportDto } from '../dtos/resolve-report.dto';
 import type { AuthRequest } from '../common/auth-request';
@@ -39,8 +40,8 @@ export class AdminController {
   }
 
   @Patch('users/:id/block')
-  blockUser(@Param('id') id: string) {
-    return this.adminService.blockUser(id);
+  blockUser(@Param('id') id: string, @Body() dto: BlockUserDto) {
+    return this.adminService.blockUser(id, dto?.reason);
   }
 
   @Patch('users/:id/unblock')

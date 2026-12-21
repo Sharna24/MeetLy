@@ -86,19 +86,28 @@ describe('Block Review API', () => {
     await db.query(`UPDATE users SET role = 'admin' WHERE id = $1`, [id.admin]);
     await agent.admin.post('/auth/google').send({ credential: 'admin' }).expect(200);
 
-    // Reporter reports the target, and the admin blocks the target from the report.
+    // Reporter reports the target, and the admin suspends (blocks) the target from the report,
+    // giving a separate suspension reason and admin note.
     const report = await agent.reporter
       .post('/reports')
       .send({ reportedUserId: id.target, category: 'Harassment', note: 'Threatening messages after a poke.' })
       .expect(201);
     state.reportId = report.body.id;
     await agent.admin
-      .patch(`/admin/reports/${state.reportId}`)
-      .send({ status: 'blocked', adminNote: 'Confirmed harassment.' })
+      .patch(`/admin/reports/${state.reportId}/action`)
+      .send({
+        action: 'suspend',
+        durationDays: 7,
+        note: 'Confirmed harassment.',
+        reason: 'Sent threatening messages after a poke.',
+      })
       .expect(200);
 
-    // A second user is blocked directly (without a report).
-    await agent.admin.patch(`/admin/users/${id.direct}/block`).expect(200);
+    // A second user is blocked directly (without a report), with a reason note.
+    await agent.admin
+      .patch(`/admin/users/${id.direct}/block`)
+      .send({ reason: 'Repeated spam in pokes.' })
+      .expect(200);
   });
 
   afterAll(async () => {
@@ -164,14 +173,24 @@ describe('Block Review API', () => {
       reviewedAt: null,
       reviewedBy: null,
     });
-    expect(row.user).toMatchObject({ id: id.target, status: 'blocked', name: 'Zzblock Target' });
+    expect(row.user).toMatchObject({
+      id: id.target,
+      status: 'blocked',
+      name: 'Zzblock Target',
+      suspensionReason: 'Sent threatening messages after a poke.',
+    });
+    expect(row.user.suspendedAt).toBeTruthy();
+    expect(row.user.suspendedUntil).toBeTruthy();
     expect(row.report).toMatchObject({
       id: state.reportId,
       category: 'Harassment',
       note: 'Threatening messages after a poke.',
       status: 'blocked',
       adminNote: 'Confirmed harassment.',
+      actionTaken: 'suspended',
+      handledBy: { id: id.admin },
     });
+    expect(row.report.handledAt).toBeTruthy();
     expect(row.report.reporter).toMatchObject({
       id: id.reporter,
       email: FAKE.reporter.email,
@@ -229,6 +248,11 @@ describe('Block Review API', () => {
 
     await clearReadNotifications();
     expect((await adminNotifications()).items).toHaveLength(0);
+
+    // The task cannot be checked off manually while the appeal is still pending.
+    await agent.admin.patch(`/admin/tasks/${state.taskId}/done`).expect(400);
+    await agent.admin.patch(`/admin/tasks/${state.taskId}`).send({ status: 'done' }).expect(400);
+    expect((await agent.admin.get(`/admin/tasks/${state.taskId}`).expect(200)).body.status).toBe('pending');
 
     const first = await scheduler.runChecks(now);
     expect(first.overdue).toBe(1);
@@ -340,11 +364,19 @@ describe('Block Review API', () => {
     const row = list.body.find((r: any) => r.id === state.directRequestId);
     expect(row).toBeDefined();
     expect(row.report).toBeNull();
-    expect(row.user).toMatchObject({ id: id.direct, status: 'blocked' });
+    expect(row.user).toMatchObject({
+      id: id.direct,
+      status: 'blocked',
+      suspensionReason: 'Repeated spam in pokes.',
+    });
+    expect(row.user.suspendedAt).toBeTruthy();
+    expect(row.user.suspendedUntil).toBeNull();
 
+    // The review task also carries the reason note for admins working from the Tasks board.
     const tasks = await agent.admin.get('/admin/tasks?type=block_review&status=pending').expect(200);
     const task = tasks.body.find((t: any) => t.relatedUserId === id.direct);
     expect(task).toBeDefined();
+    expect(task.description).toContain('Repeated spam in pokes.');
 
     // Unblocking from the All Users page also approves the pending appeal and closes the task.
     await agent.admin.patch(`/admin/users/${id.direct}/unblock`).expect(200);
@@ -360,5 +392,10 @@ describe('Block Review API', () => {
       .send({ credential: 'direct' })
       .expect(200);
     expect(login.body.id).toBe(id.direct);
+
+    // Blocking the same account again without a reason must not show the old reason.
+    await agent.admin.patch(`/admin/users/${id.direct}/block`).send({}).expect(200);
+    const [reblocked] = await db.query(`SELECT "suspensionReason" FROM users WHERE id = $1`, [id.direct]);
+    expect(reblocked.suspensionReason).toBe('Blocked by admin');
   });
 });

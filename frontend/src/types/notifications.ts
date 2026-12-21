@@ -11,7 +11,8 @@ export type NotificationType =
   | 'task_overdue'
   | 'account_warning'
   | 'account_suspended'
-  | 'report_outcome';
+  | 'report_outcome'
+  | 'report_received';
 
 // One alert as the backend sends it.
 export interface NotificationItem {

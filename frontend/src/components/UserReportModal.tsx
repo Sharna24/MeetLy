@@ -17,7 +17,6 @@ export default function UserReportModal({ user, onClose, onSubmitted }: Props) {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const reasonRequired = category === 'Other';
 
   // Escape closes the popup (unless the report is being sent).
   useEffect(() => {
@@ -33,7 +32,7 @@ export default function UserReportModal({ user, onClose, onSubmitted }: Props) {
     if (busy) return;
     const text = reason.trim();
     if (!category) return setError('Please choose a category.');
-    if (reasonRequired && !text) return setError('Please describe what happened when choosing "Other".');
+    if (!text) return setError('Please describe what happened.');
     setBusy(true);
     setError('');
     try {
@@ -89,14 +88,15 @@ export default function UserReportModal({ user, onClose, onSubmitted }: Props) {
           </fieldset>
 
           <label className="report-reason-label" htmlFor="user-report-reason">
-            What happened? {reasonRequired ? <span className="req">*</span> : <span className="muted small">(optional)</span>}
+            What happened? <span className="req">*</span>
             <textarea
               id="user-report-reason"
               value={reason}
               rows={3}
               maxLength={500}
               disabled={busy}
-              placeholder="Add any details that may help the admins"
+              required
+              placeholder="Describe what happened so admins can review it"
               onChange={(e) => {
                 setReason(e.target.value);
                 if (error) setError('');

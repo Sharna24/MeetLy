@@ -19,6 +19,7 @@ const ITEM_LABEL: Record<ReportTarget['itemType'], string> = {
   message: 'message',
   poke: 'poke',
   post: 'post',
+  comment: 'comment',
 };
 
 // "Report" popup opened by double-clicking a chat message, poke or post.

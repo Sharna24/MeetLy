@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, FindOptionsWhere, In, Repository } from 'typeorm';
+import { AdminAuditLog } from '../models/admin-audit-log.entity';
 import { BlockReviewRequest } from '../models/block-review-request.entity';
 import { Report } from '../models/report.entity';
 import { User } from '../models/user.entity';
@@ -22,6 +23,7 @@ export class BlockReviewsService {
     @InjectRepository(BlockReviewRequest) private readonly requests: Repository<BlockReviewRequest>,
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(Report) private readonly reports: Repository<Report>,
+    @InjectRepository(AdminAuditLog) private readonly auditLogs: Repository<AdminAuditLog>,
     private readonly dataSource: DataSource,
     private readonly tasks: AdminTasksService,
   ) {}
@@ -92,13 +94,15 @@ export class BlockReviewsService {
       order: { createdAt: 'DESC' },
     });
     const reporters = await this.reporterMap(rows);
-    return rows.map((r) => this.serialize(r, reporters));
+    const actions = await this.actionMap(rows);
+    return rows.map((r) => this.serialize(r, reporters, actions));
   }
 
   async get(id: string) {
     const row = await this.findOne(id);
     const reporters = await this.reporterMap([row]);
-    return this.serialize(row, reporters);
+    const actions = await this.actionMap([row]);
+    return this.serialize(row, reporters, actions);
   }
 
   // Admin clicks "Unblock": the request is approved and the user can log in again.
@@ -202,8 +206,32 @@ export class BlockReviewsService {
     return new Map(users.map((u) => [u.id, u]));
   }
 
-  private serialize(request: BlockReviewRequest, reporters: Map<string, User>) {
+  // Latest moderation action (who suspended/warned, when) for each linked report,
+  // so the block-review popup can show who blocked the user and their note.
+  private async actionMap(rows: BlockReviewRequest[]) {
+    const ids = [
+      ...new Set(rows.map((r) => r.report?.id).filter((v): v is string => Boolean(v))),
+    ];
+    if (ids.length === 0) return new Map<string, AdminAuditLog>();
+    const logs = await this.auditLogs.find({
+      where: { reportId: In(ids), action: In(['suspend', 'warn', 'block', 'mark_resolved']) },
+      relations: { admin: true },
+      order: { createdAt: 'DESC' },
+    });
+    const map = new Map<string, AdminAuditLog>();
+    for (const log of logs) {
+      if (log.reportId && !map.has(log.reportId)) map.set(log.reportId, log);
+    }
+    return map;
+  }
+
+  private serialize(
+    request: BlockReviewRequest,
+    reporters: Map<string, User>,
+    actions: Map<string, AdminAuditLog>,
+  ) {
     const reporter = request.report ? reporters.get(request.report.reporterId) : undefined;
+    const action = request.report ? actions.get(request.report.id) : undefined;
     return {
       id: request.id,
       status: request.status,
@@ -219,9 +247,15 @@ export class BlockReviewsService {
             category: request.report.category,
             note: request.report.note,
             status: request.report.status,
+            actionTaken: request.report.actionTaken ?? null,
             adminNote: request.report.adminNote,
+            resolvedAt: request.report.resolvedAt ?? null,
             createdAt: request.report.createdAt,
             reporter: reporter ? this.briefUser(reporter) : null,
+            // The admin who applied the suspension/warning and their audit note.
+            handledBy: action?.admin ? this.briefUser(action.admin) : null,
+            handledAt: action?.createdAt ?? null,
+            handledAction: action?.action ?? null,
           }
         : null,
       reviewedBy: request.reviewedBy ? this.briefUser(request.reviewedBy) : null,
@@ -247,6 +281,10 @@ export class BlockReviewsService {
       warningCount: user.warningCount,
       blockCount: user.blockCount,
       badgeTitle: user.badgeTitle,
+      // Why and until when the account is blocked (shown during block review).
+      suspendedAt: user.suspendedAt ?? null,
+      suspendedUntil: user.suspendedUntil ?? null,
+      suspensionReason: user.suspensionReason ?? null,
     };
   }
 }

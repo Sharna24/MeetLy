@@ -140,10 +140,22 @@ export class AdminService {
     return this.usersRepo.save(user);
   }
 
-  async blockUser(userId: string) {
+  async blockUser(userId: string, note?: string) {
     const user = await this.usersRepo.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
+    const reason = note?.trim();
+    const wasBlocked = user.status === 'blocked';
     this.applyBlock(user);
+    // Direct blocks are indefinite, but remember when and why for the block-review popup.
+    // Always refresh the reason for a newly blocked user so an old suspension's reason
+    // cannot leak into a later, unrelated block.
+    if (!wasBlocked) {
+      user.suspendedAt = new Date();
+      user.suspensionReason = reason || 'Blocked by admin';
+    } else if (reason) {
+      user.suspensionReason = reason;
+    }
+    user.suspendedUntil = null;
     return this.usersRepo.save(user);
   }
 

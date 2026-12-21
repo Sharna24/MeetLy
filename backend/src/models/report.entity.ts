@@ -19,7 +19,7 @@ export const REPORT_CATEGORIES = [
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
 // What was reported. Older user-level reports have no item type (null).
-export const REPORT_ITEM_TYPES = ['message', 'poke', 'post'] as const;
+export const REPORT_ITEM_TYPES = ['message', 'poke', 'post', 'comment'] as const;
 export type ReportItemType = (typeof REPORT_ITEM_TYPES)[number];
 
 // Workflow status shown in the admin reports table.

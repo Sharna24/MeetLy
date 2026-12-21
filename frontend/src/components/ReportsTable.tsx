@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, RefreshCw } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, CheckCircle2, RefreshCw } from 'lucide-react';
 import { listAdminReports } from '../services/adminReportsApi';
 import { errorMessage } from '../services/api';
 import {
@@ -36,6 +37,14 @@ export default function ReportsTable() {
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // "New report received" notifications link to /admin/reports?report=<id>.
+  // Open that report's full popup straight away.
+  useEffect(() => {
+    const reportId = searchParams.get('report');
+    if (reportId) setSelectedId(reportId);
+  }, [searchParams]);
 
   const load = useCallback(
     async (showSpinner = true) => {
@@ -127,7 +136,7 @@ export default function ReportsTable() {
 
       {flash && (
         <p className="success-note" role="status">
-          {flash}
+          <CheckCircle2 size={16} /> {flash}
         </p>
       )}
 
@@ -236,6 +245,11 @@ export default function ReportsTable() {
           reportId={selectedId}
           onClose={() => {
             setSelectedId(null);
+            if (searchParams.has('report')) {
+              const next = new URLSearchParams(searchParams);
+              next.delete('report');
+              setSearchParams(next, { replace: true });
+            }
             load(false); // opening the full report may have moved it to "reviewed"
           }}
           onChanged={(msg) => {

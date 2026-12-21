@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Clock3, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, X } from 'lucide-react';
 import {
   applyReportAction,
   getAdminReport,
@@ -113,6 +113,7 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
           <div className="ev-sender muted small">
             <strong>{item.senderLabel || 'Unknown author'}</strong>
             {item.senderId === reporterId ? ' (reporter)' : ''}
+            {meta.kind === 'instant' && ' · 24-hour instant'}
           </div>
           {item.textContent && <div className="ev-text">{item.textContent}</div>}
           {item.evidenceImageUrl ? (
@@ -126,6 +127,20 @@ function EvidenceItemView({ item, reporterId }: { item: EvidenceItem; reporterId
           ) : item.imageUrl ? (
             <p className="muted small">The post image could not be copied when the report was submitted.</p>
           ) : null}
+        </div>
+      )}
+
+      {item.itemType === 'comment' && (
+        <div className="ev-comment">
+          <div className="ev-sender muted small">
+            <strong>{item.senderLabel || 'Unknown commenter'}</strong>
+            {item.senderId === reporterId ? ' (reporter)' : ''}
+            {typeof meta.postAuthorLabel === 'string' && (
+              <> · on a post by <strong>{meta.postAuthorLabel}</strong></>
+            )}
+          </div>
+          <div className="ev-text">{item.textContent ?? '(empty comment)'}</div>
+          <div className="ev-meta">{fmtTime(item.originalCreatedAt)}</div>
         </div>
       )}
 
@@ -405,7 +420,7 @@ export default function FullReportModal({ reportId, onClose, onChanged }: Props)
           <>
             {outcome && (
               <p className="success-note" role="status">
-                {outcome}
+                <CheckCircle2 size={16} /> {outcome}
               </p>
             )}
             {loadError && (

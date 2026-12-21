@@ -530,6 +530,56 @@ export default function AdminBlockReviewsPage() {
               </div>
             </div>
 
+            {/* Why the account was blocked: the note/reason recorded at moderation time. */}
+            <div style={{ marginBottom: 16 }}>
+              <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
+                Why this account is blocked
+              </h4>
+              <div
+                style={{
+                  border: '1px solid #fbcfe8',
+                  borderRadius: 12,
+                  padding: 14,
+                  background: '#fffafc',
+                  display: 'grid',
+                  gap: 8,
+                  fontSize: 13,
+                  color: '#6b2153',
+                }}
+              >
+                <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
+                  <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                    Block / suspension reason
+                  </div>
+                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                    {selected.user?.suspensionReason ||
+                      selected.report?.adminNote ||
+                      'No reason note was recorded when this account was blocked.'}
+                  </div>
+                </div>
+                <div style={{ color: '#9d174d', display: 'grid', gap: 2 }}>
+                  <div>
+                    <strong>Blocked on:</strong> {formatDate(selected.user?.suspendedAt ?? null)}
+                  </div>
+                  <div>
+                    <strong>Blocked until:</strong>{' '}
+                    {selected.user?.suspendedUntil
+                      ? formatDate(selected.user.suspendedUntil)
+                      : 'Indefinite — until an admin unblocks the account'}
+                  </div>
+                  {selected.report?.handledBy && (
+                    <div>
+                      <strong>Action taken by:</strong>{' '}
+                      {selected.report.handledBy.name
+                        ? `${selected.report.handledBy.name} (${selected.report.handledBy.email})`
+                        : selected.report.handledBy.email}
+                      {selected.report.handledAt ? ` on ${formatDate(selected.report.handledAt)}` : ''}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <div style={{ marginBottom: 16 }}>
               <h4 style={{ margin: '0 0 8px', color: '#9d174d', fontSize: 14 }}>
                 Report behind this block
@@ -565,6 +615,12 @@ export default function AdminBlockReviewsPage() {
                   <div style={{ color: '#9d174d' }}>
                     <strong>Reported on:</strong> {formatDate(selected.report.createdAt)}
                   </div>
+                  {selected.report.actionTaken && (
+                    <div style={{ color: '#9d174d' }}>
+                      <strong>Action taken:</strong> {selected.report.actionTaken}
+                      {selected.report.resolvedAt ? ` on ${formatDate(selected.report.resolvedAt)}` : ''}
+                    </div>
+                  )}
                   <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
                     <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Report details</div>
                     <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
@@ -573,7 +629,9 @@ export default function AdminBlockReviewsPage() {
                   </div>
                   {selected.report.adminNote && (
                     <div style={{ background: '#ffffff', borderRadius: 10, padding: 10, border: '1px solid #fce7f3' }}>
-                      <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>Admin note</div>
+                      <div style={{ color: '#be185d', fontWeight: 700, marginBottom: 4 }}>
+                        Admin note (why the report was actioned)
+                      </div>
                       <div style={{ color: '#6b2153', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                         {selected.report.adminNote}
                       </div>
@@ -591,7 +649,9 @@ export default function AdminBlockReviewsPage() {
                     background: '#fffafc',
                   }}
                 >
-                  This account was blocked directly by an admin, so there is no report attached.
+                  {selected.user?.suspensionReason
+                    ? `This account was blocked directly by an admin. No report is attached. Reason recorded: ${selected.user.suspensionReason}`
+                    : 'This account was blocked directly by an admin, so there is no report attached and no reason note was recorded.'}
                 </div>
               )}
             </div>
