@@ -59,3 +59,83 @@ export interface ImportPreview {
   classes: ImportedClass[];
   warnings: string[];
 }
+
+// ---- F6: Faculty availability with room number ----
+export type FacultySlotKind = 'office_hours' | 'gap';
+export type RoomSource = 'office_hours' | 'office' | 'prev_class' | 'next_class' | null;
+
+export interface AdjacentClass {
+  courseCode: string;
+  room: string | null;
+  startMin?: number;
+  endMin?: number;
+}
+
+export interface FacultyAvailableSlot {
+  day: Day;
+  startMin: number;
+  endMin: number;
+  facultyStartMin: number;
+  facultyEndMin: number;
+  kind: FacultySlotKind;
+  room: string | null;
+  roomSource: RoomSource;
+  courseCode: string | null;
+  prevClass: AdjacentClass | null;
+  nextClass: AdjacentClass | null;
+}
+
+export interface FacultyFreeNow {
+  kind: FacultySlotKind;
+  room: string | null;
+  roomSource: RoomSource;
+  untilMin: number;
+  minutesLeft: number;
+  courseCode: string | null;
+}
+
+export interface FacultyAvailabilityItem {
+  id: string;
+  source: 'verified' | 'schedule_import';
+  name: string | null;
+  email: string | null;
+  initial: string | null;
+  designation: string | null;
+  department: string | null;
+  avatarUrl: string | null;
+  officeRoom: string | null;
+  notes: string | null;
+  freeNow: FacultyFreeNow | null;
+  slots: FacultyAvailableSlot[];
+}
+
+export interface FacultyAvailabilityResponse {
+  semester: string;
+  today: string;
+  day: Day;
+  nowMin: number;
+  dayStartMin: number;
+  dayEndMin: number;
+  minFreeMinutes: number;
+  studentHasRoutine: boolean;
+  myFreeSlots: FreeSlot[];
+  departments: string[];
+  hiddenCount: number;
+  noRoutineCount: number;
+  totalMatched: number;
+  limit: number;
+  offset: number;
+  freeNowCount: number;
+  freeNowFaculty: FacultyAvailabilityItem[];
+  faculty: FacultyAvailabilityItem[];
+}
+
+export interface FacultyAvailabilityParams {
+  day?: Day;
+  department?: string;
+  q?: string;
+  onlyOfficeHours?: boolean;
+  matchMine?: boolean;
+  limit?: number;
+  offset?: number;
+}

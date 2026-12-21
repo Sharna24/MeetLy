@@ -22,6 +22,8 @@ import { BlocksModule } from './modules/blocks.module';
 import { RealtimeModule } from './modules/realtime.module';
 import { PostsModule } from './modules/posts.module';
 import { BadgesModule } from './modules/badges.module';
+import { LocationModule } from './modules/location.module';
+import { SosModule } from './modules/sos.module';
 @Module({
   imports: [
     // Reads the .env file
@@ -72,6 +74,8 @@ import { BadgesModule } from './modules/badges.module';
     BlocksModule,
     PostsModule,
     BadgesModule,
+    LocationModule,
+    SosModule,
   ],
 })
 export class AppModule {}

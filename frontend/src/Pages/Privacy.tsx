@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ToggleRight,
   UserRound,
+  ShieldAlert,
 } from 'lucide-react';
 import BlockedUsers from '../components/BlockedUsers';
 import { useAuth } from '../context/AuthContext';
@@ -96,6 +97,14 @@ export default function Privacy() {
             <span className="setting-text">
               <strong>Routine sharing</strong>
               <span className="muted small">Choose who can see your routine, and how much of it.</span>
+            </span>
+            <ChevronRight size={18} />
+          </Link>
+                    <Link to="/privacy/safety" className="setting-link">
+            <span className="setting-icon"><ShieldAlert size={20} /></span>
+            <span className="setting-text">
+              <strong>Safety &amp; location</strong>
+              <span className="muted small">Choose trusted friends for SOS alerts and manage location sharing.</span>
             </span>
             <ChevronRight size={18} />
           </Link>

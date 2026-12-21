@@ -7,6 +7,9 @@ import { errorMessage } from '../services/api';
 import { getFreeNow } from '../services/availabilityApi';
 import { FreeNow } from '../types/availability';
 import { DAYS, durationText, formatMin } from '../utils/time';
+import CheckInCard from '../components/CheckInCard';
+import FriendLocations from '../components/FriendLocations';
+import IncomingSos from '../components/IncomingSos';
 
 // The first page: which of my friends are free right now?
 export default function Home() {
@@ -35,6 +38,8 @@ export default function Home() {
   return (
     <div>
       <div className="page-head">
+        
+        
         <div>
           <h1 style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <span>Hi, {firstName}</span>
@@ -75,8 +80,9 @@ export default function Home() {
           {data && <p className="page-sub">{dayName} · {formatMin(data.nowMin)}</p>}
         </div>
         <Link to="/together" className="btn"><CalendarSearch size={16} /> Find a time together</Link>
+        
       </div>
-
+      <IncomingSos />
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="center muted">Looking at your friends' routines…</p>}
 
@@ -138,7 +144,10 @@ export default function Home() {
             )}
           </ul>
         </>
+        
       )}
+      <CheckInCard />
+      <FriendLocations />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import SetupProfile from './Pages/SetupProfile';
 import ProtectedRoute from './routes/ProtectedRoute';
 import { navItems } from './routes/navItems';
 import Routine from './Pages/Routine';
+import FacultyAvailability from './Pages/FacultyAvailability';
 
 import AdminLoginPage from './Pages/adminpages/AdminLoginPage';
 import AdminLayout from './layouts/AdminLayout';
@@ -33,7 +34,8 @@ import RoutineSharing from './Pages/RoutineSharing';
 import FriendRoutine from './Pages/FriendRoutine';
 import Feed from './Pages/Feed';
 import { AdminRoute } from './routes/AdminRoute';
-
+import Sos from './Pages/Sos';
+import SafetySettings from './Pages/SafetySettings';
 
 
 export default function App() {
@@ -79,11 +81,14 @@ export default function App() {
         <Route path="chat" element={<Chat />} />
         <Route path="profile" element={<Profile />} />
         <Route path="routine" element={<Routine />} />
+        <Route path="faculty" element={<FacultyAvailability />} />
         <Route path="notices" element={<Notices />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="privacy/ghost-mode" element={<Privacy />} />
         <Route path="privacy/blocked-users" element={<Privacy />} />
         <Route path="privacy/routine-sharing" element={<RoutineSharing />} />
+        <Route path="sos" element={<Sos />} />
+        <Route path="privacy/safety" element={<SafetySettings />} />
         <Route path="friends/:id/routine" element={<FriendRoutine />} />
         <Route path="feed" element={<Feed />} />
         <Route path="profile" element={<Profile />} />

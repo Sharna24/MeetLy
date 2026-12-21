@@ -14,6 +14,11 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(30)
+  officeRoom?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(280)
   bio?: string;
 }

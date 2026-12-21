@@ -22,12 +22,16 @@ export class UsersService {
   }
 
   async updateProfile(id: string, dto: UpdateProfileDto) {
-    await this.users.update(id, {
+    const patch: Partial<User> = {
       department: dto.department,
       studentId: dto.studentId ?? null,
       bio: dto.bio ?? null,
       profileComplete: true,
-    });
+    };
+    if (dto.officeRoom !== undefined) {
+      patch.officeRoom = dto.officeRoom.trim() || null;
+    }
+    await this.users.update(id, patch);
     return this.findById(id);
   }
 
