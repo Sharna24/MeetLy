@@ -256,7 +256,7 @@ async function main() {
     type: 'postgres',
     url: databaseUrl,
     entities: [FacultyProfile, FacultyScheduleEntry],
-    synchronize: true,
+    synchronize: false,
   });
 
   await ds.initialize();

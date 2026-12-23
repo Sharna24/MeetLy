@@ -24,15 +24,13 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
   const as = (u: User) => `${COOKIE_NAME}=${jwt.sign({ sub: u.id })}`;
   const http = () => request(app.getHttpServer());
-  const token = (u: User) => jwt.sign({ sub: u.id });
-    const get = (u: User, path: string) => http().get(path).set('Authorization', `Bearer ${token(u)}`);
-    const post = (u: User, path: string, body: object = {}) =>
-    http().post(path).set('Authorization', `Bearer ${token(u)}`).send(body);
-    const put = (u: User, path: string, body: object = {}) =>
-    http().put(path).set('Authorization', `Bearer ${token(u)}`).send(body);
-    const del = (u: User, path: string) => http().delete(path).set('Authorization', `Bearer ${token(u)}`);
+  const get = (u: User, path: string) => http().get(path).set('Cookie', as(u));
+  const post = (u: User, path: string, body: object = {}) =>
+    http().post(path).set('Cookie', as(u)).send(body);
+  const put = (u: User, path: string, body: object = {}) =>
+    http().put(path).set('Cookie', as(u)).send(body);
+  const del = (u: User, path: string) => http().delete(path).set('Cookie', as(u));
 
-  // Every test makes its own users, so tests never depend on each other's leftovers.
   const makeUser = (name: string) => {
     const users = db.getRepository(User);
     counter += 1;
@@ -45,7 +43,6 @@ describe('SOS: trusted friends and emergency alerts', () => {
     );
   };
 
-  // The only helper that touches the Friendship entity. Adapt it if your entity differs.
   const befriend = async (a: User, b: User) => {
     const friendships = db.getRepository(Friendship);
     await friendships.save(friendships.create({ requester: a, addressee: b, status: 'accepted' }));
@@ -85,11 +82,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     app.use(cookieParser());
-    app.use((req: any, _res: any, next: () => void) => {
-      console.log('COOKIE HEADER:', req.headers.cookie, '| PARSED:', req.cookies);
-      next();
-    });
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true })); // copy your main.ts pipes here
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true })); // use your main.ts pipes here
     await app.init();
 
     db = app.get(DataSource);
@@ -121,12 +114,6 @@ describe('SOS: trusted friends and emergency alerts', () => {
       await post(alice, '/sos/alerts', HERE).expect(400);
       expect(await alertsInDb(alice)).toHaveLength(0);
     });
-      it('DEBUG login', async () => {
-    const user = await makeUser('debug');
-    const res = await get(user, '/sos/trusted');
-    console.log('STATUS', res.status, 'BODY', JSON.stringify(res.body));
-    });
-
     it('still sends the alert when GPS is unavailable (no coordinates)', async () => {
       const { alice, bob } = await scenario();
 
@@ -240,7 +227,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
     });
 
     it('still reaches trusted friends when the sender is in ghost mode', async () => {
-      // Needs the ghostMode column from your teammate. Delete this test if it is not merged yet.
+      
       const { alice, bob } = await scenario();
       await db.query(`UPDATE users SET "ghostMode" = true WHERE id = $1`, [alice.id]);
 
@@ -261,7 +248,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
 
       // Unfriend through the API, the way a user would.
       const friends = await get(alice, '/friends').expect(200);
-      const link = friends.body.find((f: { user: { id: string } }) => f.user.id === bob.id);
+      const link = friends.body.friends.find((f: { user: { id: string } }) => f.user.id === bob.id);
       await del(alice, `/friends/${link.friendshipId}`).expect(200);
 
       expect((await get(bob, '/sos/alerts/incoming').expect(200)).body).toEqual([]);
@@ -272,7 +259,7 @@ describe('SOS: trusted friends and emergency alerts', () => {
     it('refuses to send a new alert when the only trusted friend is gone (400)', async () => {
       const { alice, bob } = await scenario();
       const friends = await get(alice, '/friends').expect(200);
-      const link = friends.body.find((f: { user: { id: string } }) => f.user.id === bob.id);
+      const link = friends.body.friends.find((f: { user: { id: string } }) => f.user.id === bob.id);
       await del(alice, `/friends/${link.friendshipId}`).expect(200);
 
       await post(alice, '/sos/alerts', HERE).expect(400);

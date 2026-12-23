@@ -153,8 +153,25 @@ The first rule means the browser only ever talks to one address, so the login co
 
 **Updating the live site:** Render isn't hooked up to GitHub pushes. After merging into `main`, open each service on Render and choose **Manual Deploy → Deploy latest commit**.
 
+### Importing faculty schedules
+
+The faculty PDF parser runs in the backend, not in the browser. The import script reads a PDF from a local path or public URL, parses it, and writes faculty profiles and schedule entries to the PostgreSQL database selected by `DATABASE_URL`. Local imports go to the local database; importing on your computer does not copy data to Neon.
+
+For Neon:
+
+1. Apply [`backend/migrations/20261223_faculty_schedule.sql`](backend/migrations/20261223_faculty_schedule.sql) to the Neon database using the Neon SQL Editor or `psql`.
+2. In a trusted terminal, set `DATABASE_URL` to the Neon connection string (do not commit it or share it). Confirm the backend's `CURRENT_SEMESTER` value.
+3. From `backend`, build and run the importer with the official schedule PDF and the exact same semester value:
+
+   ```sh
+   npm run build
+   npm run import:faculty -- --pdf "<PDF URL or local path>" --semester "<CURRENT_SEMESTER>"
+   ```
+
+The importer reports how many entries it parsed and saved. Check that the schedule appears on the live Faculty page afterward. The import script does not create tables automatically; the migration must be applied first.
+
 **Good to know**
-- The backend runs with `NODE_ENV=development` for now, so its tables are created automatically (we don't have migrations yet). Switch to migrations before a real launch, as section 11 of [`docs/LOGIN_GUIDE.md`](docs/LOGIN_GUIDE.md) explains.
+- The backend currently runs with `NODE_ENV=development`, so TypeORM schema synchronization is enabled. Production database changes are also tracked as SQL files under `backend/migrations`; apply relevant migrations to Neon before deploying features that need new tables.
 - Our Google Client ID allows `https://meetly-501n.onrender.com` and `http://localhost:5173`. New testers go under **Google Auth Platform → Audience → Test users** (100 people max). Opening sign-in to everyone needs a home page and a privacy policy first.
 
 ## 🗂️ Folders

@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { Friendship } from '../models/friendship.entity';
+import { TrustedContact } from '../models/trusted-contact.entity';
 import { User } from '../models/user.entity';
 import { BlocksService } from './blocks.service';
 
@@ -33,6 +34,7 @@ export const toPerson = (u: User): PersonView => ({
 export class FriendsService {
   constructor(
     @InjectRepository(Friendship) private readonly links: Repository<Friendship>,
+    @InjectRepository(TrustedContact) private readonly trusted: Repository<TrustedContact>,
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly blocks: BlocksService,
   ) {}
@@ -149,6 +151,10 @@ export class FriendsService {
     const link = await this.mine(me, id);
     if (link.status !== 'accepted') throw new ConflictException('This is a request, not a friendship. Decline or cancel it instead');
     await this.links.delete(link.id);
+    await this.trusted.delete([
+      { userId: link.requesterId, trustedUserId: link.addresseeId },
+      { userId: link.addresseeId, trustedUserId: link.requesterId },
+    ]);
     // R4: an ex-friend leaves each other's "selected friends" list, so becoming friends again
     // does not silently bring back access to a routine.
     for (const [owner, other] of [[link.requesterId, link.addresseeId], [link.addresseeId, link.requesterId]]) {

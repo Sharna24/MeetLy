@@ -10,7 +10,7 @@ import { User } from '../src/models/user.entity';
 import cookieParser from 'cookie-parser'; 
 
 
-const COOKIE_NAME = "token:"
+const COOKIE_NAME = 'token';
 
 describe('Campus location sharing', () => {
   let app: INestApplication;
