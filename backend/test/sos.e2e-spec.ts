@@ -124,6 +124,20 @@ describe('SOS: trusted friends and emergency alerts', () => {
       expect(seen.body).toHaveLength(1);
     });
 
+    it('adds one notification for each trusted friend, and none for other friends', async () => {
+      const { alice, bob, carol } = await scenario();
+      await post(alice, '/sos/alerts', HERE).expect(201);
+      await post(alice, '/sos/alerts', HERE).expect(201); // a second tap must not notify again
+
+      const sosNotifications = async (u: User) =>
+        (await get(u, '/notifications').expect(200)).body.items.filter((n: { type: string }) => n.type === 'sos_alert');
+
+      const forBob = await sosNotifications(bob);
+      expect(forBob).toHaveLength(1);
+      expect(forBob[0]).toMatchObject({ message: 'alice needs help and sent you an SOS alert', link: '/sos', read: false });
+      expect(await sosNotifications(carol)).toHaveLength(0);
+    });
+
     it('rejects a latitude without a longitude (400)', async () => {
       const { alice } = await scenario();
       await post(alice, '/sos/alerts', { latitude: 23.78 }).expect(400);

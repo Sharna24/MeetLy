@@ -41,6 +41,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, { icon: LucideIcon; to
   account_suspended: { icon: Ban, tone: 'red' },
   report_outcome: { icon: MailCheck, tone: 'blue' },
   badge_request: { icon: Award, tone: 'amber' },
+  sos_alert: { icon: Siren, tone: 'red' },
   report_received: { icon: Flag, tone: 'red' },
 };
 

@@ -78,6 +78,8 @@ export default function SosButton() {
       // Do not make someone in danger wait for GPS: accept a recent fix, give up after 3 seconds.
       const coords = await new Promise<Coords | undefined>((resolve) => {
         if (!navigator.geolocation) return resolve(undefined);
+        // The browser's own timeout stops while it asks 'Allow location?', so count the seconds here too.
+        setTimeout(() => resolve(undefined), 4000);
         navigator.geolocation.getCurrentPosition((p) => resolve(toCoords(p)), () => resolve(undefined), {
           enableHighAccuracy: true, timeout: 3000, maximumAge: 15000,
         });

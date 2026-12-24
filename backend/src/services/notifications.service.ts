@@ -38,6 +38,7 @@ export function describe(type: NotificationType, who: string, extra?: string): {
     case 'account_suspended': return { message: `Your account was suspended by ${who}`, link: '/notifications' };
     case 'report_outcome': return { message: `${who}: update on your report`, link: '/notifications' };
     case 'badge_request': return { message: `${who} offered you a badge${extra ? `: ${extra}` : ''}`, link: '/profile' };
+    case 'sos_alert': return { message: `${who} needs help and sent you an SOS alert`, link: '/sos' };
     case 'report_received': return { message: `${who} filed a report that needs review`, link: '/admin/reports' };
   }
 }

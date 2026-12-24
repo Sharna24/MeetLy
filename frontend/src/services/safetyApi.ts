@@ -1,4 +1,5 @@
 import { api } from './api';
+import { getFriends } from './friendsApi';
 import {
   Building, CheckInInput, FriendCheckIn, FriendRow, IncomingAlert, MyLocation, MySosAlert, PublicUser,
 } from '../types/safety';
@@ -11,7 +12,8 @@ export const stopSharing = () => api.delete('/location/me');
 export const getFriendLocations = () => api.get<FriendCheckIn[]>('/location/friends').then((r) => r.data);
 
 // ----- trusted friends and SOS (F14) -----
-export const listFriends = () => api.get<FriendRow[]>('/friends').then((r) => r.data);
+// GET /friends sends { friends, incoming, outgoing }. Only the accepted friends can be chosen here.
+export const listFriends = (): Promise<FriendRow[]> => getFriends().then((r) => r.friends);
 export const listTrusted = () => api.get<PublicUser[]>('/sos/trusted').then((r) => r.data);
 export const addTrusted = (userId: string) => api.post<PublicUser[]>('/sos/trusted', { userId }).then((r) => r.data);
 export const removeTrusted = (userId: string) => api.delete(`/sos/trusted/${userId}`);

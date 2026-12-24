@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { SosLocationDto, TriggerSosDto } from '../dtos/sos.dto';
@@ -6,6 +6,7 @@ import { SosAlert } from '../models/sos-alert.entity';
 import { SosResponse } from '../models/sos-response.entity';
 import { TrustedContact } from '../models/trusted-contact.entity';
 import { User } from '../models/user.entity';
+import { describe, NotificationsService } from './notifications.service';
 import { LocationVisibilityService } from './visibility.service';
 
 const MAX_TRUSTED = 5;
@@ -19,12 +20,15 @@ const publicUser = (u: User) => ({
 
 @Injectable()
 export class SosService {
+  private readonly log = new Logger('SOS');
+
   constructor(
     @InjectRepository(TrustedContact) private readonly trusted: Repository<TrustedContact>,
     @InjectRepository(SosAlert) private readonly alerts: Repository<SosAlert>,
     @InjectRepository(SosResponse) private readonly responses: Repository<SosResponse>,
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly visibility: LocationVisibilityService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- trusted friends ----------
@@ -79,7 +83,8 @@ export class SosService {
 
     // A second tap while an alert is active just returns the existing alert.
     if (!(await this.alerts.existsBy({ userId: meId, status: 'active' }))) {
-      if ((await this.activeTrustedIds(meId)).length === 0) {
+      const trustedIds = await this.activeTrustedIds(meId);
+      if (trustedIds.length === 0) {
         throw new BadRequestException('Add at least one trusted friend before sending an alert');
       }
       const now = new Date();
@@ -94,12 +99,24 @@ export class SosService {
           startedAt: now,
           locationUpdatedAt: hasLocation ? now : null,
         });
+        await this.notifyTrusted(meId, trustedIds);
       } catch (e) {
         // 23505 = unique violation: two taps at once, the first one wins.
         if ((e as { code?: string }).code !== '23505') throw e;
       }
     }
     return this.mine(meId);
+  }
+
+  /** Reaches trusted friends on any page (menu number and Notifications). A problem here never stops the alert. */
+  private async notifyTrusted(meId: string, trustedIds: string[]) {
+    try {
+      const me = await this.users.findOneBy({ id: meId });
+      const { message, link } = describe('sos_alert', me?.name || me?.email || 'A friend');
+      await this.notifications.notify({ to: trustedIds, type: 'sos_alert', message, link, actorId: meId });
+    } catch (e) {
+      this.log.warn(`Could not send the SOS notifications: ${(e as Error).message}`);
+    }
   }
 
   async mine(meId: string) {

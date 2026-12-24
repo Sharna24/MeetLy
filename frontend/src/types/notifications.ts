@@ -16,6 +16,7 @@ export type NotificationType =
   | 'account_suspended'
   | 'report_outcome'
   | 'badge_request'
+  | 'sos_alert'
   | 'report_received';
 
 // One alert as the backend sends it.
