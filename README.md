@@ -170,6 +170,15 @@ For Neon:
 
 The importer reports how many entries it parsed and saved. Check that the schedule appears on the live Faculty page afterward. The import script does not create tables automatically; the migration must be applied first.
 
+### Sample data
+
+[`backend/seeds/sample-data.sql`](backend/seeds/sample-data.sql) fills every page with something to try: friends, routines, pokes, chats, posts, notices, an SOS alert, faculty hours, reports and admin tasks. Every sample person has an `@example.com` address.
+
+1. Sign in once, then put your own MeetLy email in `my_emails` near the top of your copy of the file. Don't commit your email.
+2. **Live:** paste the whole file into the Neon SQL Editor and run it. **Local:** `psql "<DATABASE_URL>" -f backend/seeds/sample-data.sql`
+
+It is safe to run again, because it first removes only its own old rows. To remove the sample data, run only Part 1 of the file. Do that before you import the official faculty schedule, so the sample teachers don't stay on the Faculty page.
+
 **Good to know**
 - The backend currently runs with `NODE_ENV=development`, so TypeORM schema synchronization is enabled. Production database changes are also tracked as SQL files under `backend/migrations`; apply relevant migrations to Neon before deploying features that need new tables.
 - Our Google Client ID allows `https://meetly-501n.onrender.com` and `http://localhost:5173`. New testers go under **Google Auth Platform → Audience → Test users** (100 people max). Opening sign-in to everyone needs a home page and a privacy policy first.
